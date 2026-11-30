@@ -6,10 +6,10 @@ created: 2026-11-28
 ---
 
 # TODO
-- [ ] Practice Coding
+- [x] Practice Coding
 - [x] Mental Math
-- [ ] Leetcode
-- [ ] Linux Quiz
-- [ ] Git Quiz
+- [x] Leetcode
+- [x] Linux Quiz
+- [x] Git Quiz
  
 # Shard Log

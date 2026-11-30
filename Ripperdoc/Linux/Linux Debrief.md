@@ -10,7 +10,7 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-11-27 Linux Quiz]]
+Built from: [[2026-11-28 Linux Quiz]]
 
 ## Notes
 
@@ -19,7 +19,7 @@ Built from: [[2026-11-27 Linux Quiz]]
 #### Searching text
 
 ##### `grep -l`: just the file names
-Missed: 11-21 ❌ · 11-23 ❌ · ✅ 11-24 · 11-26 ❌ · 11-27 🟡 (quoted the glob) (0 of 2 to clear)
+Missed: 11-21 ❌ · 11-23 ❌ · ✅ 11-24 · 11-26 ❌ · 11-27 🟡 (quoted the glob) · ✅ 11-28 (1 of 2 to clear)
 
 By default grep prints every matching line. `-l` prints each matching **file name** once instead.
 
@@ -92,21 +92,10 @@ Plain grep treats `|` as a literal character. `-E` makes it mean "or". Put the w
 > [!question]- Self-check: lines with `fail` or `panic` in `dmesg` output, any case.
 > `dmesg | grep -iE 'fail|panic'`
 
-##### `grep -rn`: recursive with line numbers
-Missed: 11-19 ❌ · ✅ 11-20 (1 of 2 to clear)
-
-```bash
-grep -rn "TODO" .
-```
-`-r` searches every file under the folder, and `-n` adds the line number to each match.
-
-> [!question]- Self-check: what does `-n` add to the output?
-> `file:LINE:` before each match.
-
 #### Keyboard & jobs
 
 ##### `Ctrl+Z` suspend → `jobs` → `fg` / `Ctrl+L` clear
-Missed: 11-17 🟡 · 11-18 🟡 · ✅ 11-19 · 11-27 🟡 (no `jobs`) (0 of 2 to clear)
+Missed: 11-17 🟡 · 11-18 🟡 · ✅ 11-19 · 11-27 🟡 (no `jobs`) · 11-28 🟡 (wrote `jobs -c`) (0 of 2 to clear)
 
 `Ctrl+Z` pauses (suspends) the running program and gives you the prompt back. It's still alive. `Ctrl+C` is the one that kills it. `Ctrl+L` clears the screen.
 
@@ -115,9 +104,32 @@ jobs      # [1]+  Stopped   vim notes.txt
 fg        # resume the current job (same as fg %1 / fg %)
 bg        # resume it in the background instead
 ```
+`jobs` needs no flags, and `-c` isn't one. Use the number it prints after `%`: `fg %1`.
 
 > [!question]- Self-check: you hit `Ctrl+Z` in vim by accident. Confirm it's still there, then get back in.
 > `jobs`, then `fg`. Don't reopen the file, or you'll get a swap-file warning.
+
+#### Permissions
+
+##### `chmod 750`: turning `rwx` into numbers
+Missed: 11-27 🟡 (wrote 710) · 11-28 🟡 (no file name) · 11-28 🟡 (wrote 750 for 760)
+
+Each of the three groups (owner, group, others) gets one digit: add up **r=4, w=2, x=1**.
+
+```bash
+# -rwxr-x---  →  rwx | r-x | ---  →  7 | 5 | 0
+chmod 750 deploy.sh
+stat -c '%a %n' deploy.sh   # prints: 750 deploy.sh
+```
+`rw-` = 4+2+0 = **6**, so `rwxrw----` is `760`. Even digit = no execute, odd = execute. And give `chmod` a file: `chmod 754` alone is `missing operand`.
+
+`r-x` = 4+0+1 = **5**. A `1` would be `--x`: run but not read, which doesn't work for scripts because bash has to read the file to run it.
+
+> [!question]- Self-check: what number is `rw-r-----`?
+> `640` (rw = 6, r = 4, nothing = 0)
+
+> [!question]- Self-check: `x.sh` is `-rw-r-----`. You run `chmod u+x,g+w x.sh`. What number is it now?
+> `760` (`rwx` = 7, `rw-` = 6, nothing = 0)
 
 #### Processes
 
@@ -136,7 +148,7 @@ kill -9 1234         # force-kill one PID
 > `pgrep -a qemu`. No output means none.
 
 ##### `kill` vs `kill -9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`)
+Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 (1 of 2 to clear)
 
 ```bash
 kill 1234       # SIGTERM (15): "please quit", the default
@@ -148,6 +160,45 @@ Try plain `kill` first. SIGTERM lets the program **clean up** (save, release loc
 
 > [!question]- Self-check: `qemu` hangs and ignores `pkill qemu`. Next step?
 > `pkill -9 qemu`
+
+#### Loops
+
+##### `for` loop over files
+Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`)
+
+A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
+
+```bash
+for VAR in LIST; do
+    commands using "$VAR"
+done
+
+for f in *.txt; do echo "$f"; done     # one-liner form
+for n in 1 2 3; do echo "$n"; done     # plain list
+for i in {1..5}; do echo "$i"; done    # range
+```
+- The list is the **glob** `*.txt`, and the shell expands it into the file names. `.` is a single item.
+- Read the variable with `$`: `"$f"`. Plain `f` is just the letter f.
+- `do` and `done` each need a new line or `;` before them. Without it, `done` becomes one more argument and bash waits at a `>` prompt.
+- Quote it: `"$f"`. Unquoted, `my app.log` splits into two words.
+
+> [!question]- Self-check: make a `.bak` copy of every `.conf` file here.
+> `for f in *.conf; do cp "$f" "$f.bak"; done`
+
+#### Disk usage
+
+##### `du -sh * | sort -h`: what's eating the space
+Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`)
+
+```bash
+du -sh * | sort -h    # biggest last
+```
+`du` sums up everything inside each folder, which `ls -lh` doesn't do. `-s` gives one total per item, `-h` makes sizes readable, and `sort -h` understands `K`/`M`/`G`.
+
+Without `*` you get one total for the whole folder. `sort -n` ignores the units (`900K` sorts above `2G`), and `-r` puts the biggest first.
+
+> [!question]- Self-check: show only the 3 biggest items here.
+> `du -sh * | sort -h | tail -3`
 
 #### Redirection
 
@@ -177,27 +228,10 @@ The shell sets up `> names.txt` **before** the command runs, and `>` truncates t
 > [!question]- Self-check: strip blank lines from `list.txt` in place with grep.
 > `grep -v '^$' list.txt > tmp && mv tmp list.txt`
 
-#### Permissions
-
-##### `chmod 750`: turning `rwx` into numbers
-Missed: 11-27 🟡 (wrote 710)
-
-Each of the three groups (owner, group, others) gets one digit: add up **r=4, w=2, x=1**.
-
-```bash
-# -rwxr-x---  →  rwx | r-x | ---  →  7 | 5 | 0
-chmod 750 deploy.sh
-stat -c '%a %n' deploy.sh   # prints: 750 deploy.sh
-```
-`r-x` = 4+0+1 = **5**. A `1` would be `--x`: run but not read, which doesn't work for scripts because bash has to read the file to run it.
-
-> [!question]- Self-check: what number is `rw-r-----`?
-> `640` (rw = 6, r = 4, nothing = 0)
-
 #### Environment
 
 ##### `export`: let child processes see a variable
-Missed: 11-27 🟡 (tried `echo $MYVAR > hello`)
+Missed: 11-27 🟡 (tried `echo $MYVAR > hello`) · ✅ 11-28 (1 of 2 to clear)
 
 ```bash
 MYVAR=hello                 # shell variable: this shell only
@@ -212,41 +246,31 @@ Scripts, `make` and `bash -c` all run as **child processes**, and they only inhe
 > [!question]- Self-check: your script can't see `$BUILD_DIR`, even though `echo $BUILD_DIR` works in your shell. Fix it.
 > `export BUILD_DIR` (or run it as `BUILD_DIR=... ./script.sh`)
 
-#### Loops
+#### Archives
 
-##### `for` loop over files
-Missed: 11-27 ❌ (⚡ L4 preview)
+##### `tar -tf`: look inside before you extract
+Missed: 11-28 ❌
 
-A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
+`tar` bundles many files into one archive, and `.gz` means it's also compressed. You pick **one action** letter, then `f` and the archive's name.
 
-```bash
-for VAR in LIST; do
-    commands using "$VAR"
-done
-
-for f in *.txt; do echo "$f"; done     # one-liner form
-for n in 1 2 3; do echo "$n"; done     # plain list
-for i in {1..5}; do echo "$i"; done    # range
-```
-- The list is the **glob** `*.txt`, and the shell expands it into the file names. `.` is a single item.
-- Read the variable with `$`: `"$f"`. Plain `f` is just the letter f.
-- `do` and `done` each need a new line or `;` before them.
-
-> [!question]- Self-check: make a `.bak` copy of every `.conf` file here.
-> `for f in *.conf; do cp "$f" "$f.bak"; done`
-
-#### Disk usage
-
-##### `du -sh * | sort -h`: what's eating the space
-Missed: 11-19 ❌
+| Letter | Meaning |
+|---|---|
+| `-c` | Create an archive |
+| `-x` | Extract it |
+| `-t` | List what's inside, extract nothing |
+| `-z` | gzip (for `.tar.gz`; modern tar detects it when reading) |
+| `-f` | The next word is the archive's **file name** |
 
 ```bash
-du -sh * | sort -h    # biggest last
+tar -czf proj.tar.gz proj/    # create
+tar -tf  proj.tar.gz          # list
+tar -xzf proj.tar.gz          # extract here
+tar -xzf proj.tar.gz -C /tmp  # extract somewhere else
 ```
-`du` sums up everything inside each folder, which `ls -lh` doesn't do. `-s` gives one total per item, `-h` makes sizes readable, and `sort -h` understands `K`/`M`/`G`.
+List first: an archive with no top-level folder dumps its files into your current directory and can overwrite what's there. Keep `f` last, right before the name.
 
-> [!question]- Self-check: show only the 3 biggest items here.
-> `du -sh * | sort -h | tail -3`
+> [!question]- Self-check: does `src.tar.gz` contain a `Makefile`? Don't extract it.
+> `tar -tf src.tar.gz | grep Makefile`
 
 #### Getting help
 
@@ -307,6 +331,18 @@ Missed: 11-18 🟡 · ✅ 11-18 (1 of 2 to clear)
 
 > [!question]- Self-check: `ls -a` vs `ls -A` in an empty folder?
 > `-a` shows `.  ..`, `-A` shows nothing.
+
+##### `grep -rn`: recursive with line numbers
+Parked 2026-11-28
+Missed: 11-19 ❌ · ✅ 11-20 (1 of 2 to clear)
+
+```bash
+grep -rn "TODO" .
+```
+`-r` searches every file under the folder, and `-n` adds the line number to each match.
+
+> [!question]- Self-check: what does `-n` add to the output?
+> `file:LINE:` before each match.
 
 ## Cleared
 Last 10 only.

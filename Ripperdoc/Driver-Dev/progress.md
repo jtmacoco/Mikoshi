@@ -14,16 +14,15 @@ created: 2026-10-25
 - Goals: contribute to the Linux kernel, specifically NVIDIA GPU drivers (nouveau/nova); long term, firmware for robots or rockets
 
 ## Current level
-Level 2: Character device (repeat, 03-kbank-multi). 02 works (38/38) but never formally passed. In 03, param validation, step 1 (`alloc_chrdev_region`) and step 2's allocations (`kcalloc` array + per-bank buffer loop) are written; the loop's NULL check, `fail_at` 1/2, the partial-loop unwind, steps 3–6, `kbank_exit` cleanup and all fops are still to write. The real tests are the loop unwinds (`fail_at` 2 and 5).
+Level 2: Character device (repeat, 03-kbank-multi). 02 works (38/38) but never formally passed. In 03, `kbank_init` (all `fail_at` 1–5, both loop unwinds) and `kbank_exit` read correctly and checkpatch was 0E/0W on 11-28, but **no VM test result reported yet**. `open` just started; `read`/`write`, the race comment and the README questions are still to do.
 
 ## Weak spots
 Top 3–5 concepts to focus on right now, each with one line on why.
-- `off` vs `*off` (pointer vs pointee): mechanics now right (quiz 11-18), but still calls `*off` "global"; it's the `f_pos` of one `struct file`.
-- printk format specifiers: `%u` on a signed int twice (02, quiz 11-18); -1 prints as 4294967295.
-- Kernel coding style: brace rule still flips: 11-19 fixed the structs, then put every `if` brace on its own line; reached 0E/0W only after pointers. Watch whether it sticks unprompted.
-- Concurrency reasoning: couldn't identify the check-then-set lost update on `data_len`; thought `data_len` was per-process and `ubuf` was shared.
-- Error unwinding in real code: first step returning directly was right unaided (11-19), but no unwind label is written yet; step 2's buffer loop is the real test.
-- Pointer vs value / data layout: wanted a `dev_t *` field (11-19); on 11-23 took four tries to fill `ctx.banks[i].buffer`: `ctx[i]`, then a stack copy (garbage fields), then an extra heap struct (leak), then a stack copy again. Needs to write into the existing element, not build a copy.
+- Pointer vs value / data layout: 11-28 asked whether `ctx.banks[i]` is the element's address (it's the struct; the address is `&ctx.banks[i]`). Same root as `ctx.banks[i]` copies (11-23) and `dev_t *` (11-19).
+- `off` vs `*off` (pointer vs pointee): mechanics right in quiz 11-18, but still called `*off` "global"; it's the `f_pos` of one `struct file`. About to be re-tested in 03's read/write.
+- Concurrency reasoning: couldn't identify the check-then-set lost update on `data_len`; 03's race comment is still unwritten.
+- printk details: `%u` on a signed int twice (02, quiz 11-18); 11-28 used `%ld` for `size_t` and left `\n` off a log (missed it through one review).
+- Loop unwinding: right only after hints (11-28): buffer failure first jumped past the buffer-freeing label; device failure first left earlier devices alive. Needs a repeat from memory.
 
 ## Concept tracker
 Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 = could teach it.
@@ -31,22 +30,22 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 | Concept | Level | Rating | Last practiced | Last tested | Notes |
 |---|---|---|---|---|---|
 | module_init/module_exit, __init/__exit | 1 | 3 | 2026-10-24 | – | Used correctly in 01 |
-| module_param / MODULE_PARM_DESC | 1 | 3 | 2026-11-19 | – | 03 draft passed descriptions as perms; fixed unaided. Copy-paste gave `size` two descriptions |
+| module_param / MODULE_PARM_DESC | 1 | 3 | 2026-11-28 | – | 03 draft passed descriptions as perms; fixed unaided. Copy-paste gave `size` two descriptions (gone by 11-28) |
 | sysfs param permissions | 1 | 3 | 2026-10-24 | 2026-11-18 | Set perms right, but couldn't explain write-bypasses-validation / charp 0444 |
 | pr_fmt + KBUILD_MODNAME, pr_info | 1 | 4 | 2026-11-08 | 2026-11-18 | Used correctly in 01 and 02; predicted the prefix right in quiz 11-18 |
-| printk format specifiers | 1 | 1 | 2026-11-08 | 2026-11-18 | Printed signed `size` with `%u` in 02; quiz 11-18 predicted `%u` of -1 prints `-1` (it prints 4294967295) |
+| printk format specifiers | 1 | 1 | 2026-11-28 | 2026-11-18 | `%u` for signed `size` in 02; quiz 11-18 predicted `%u` of -1 prints `-1`; 11-28: `%ld` for `size_t` (→ `%zu`), missing `\n` on the success log |
 | Failing init with an errno | 1 | 3 | 2026-11-19 | – | -EINVAL for a bad size in 02, correct; 03: range checks first missed lower bounds, then off by one (`< 0` let 0 through) |
 | MODULE_LICENSE strings | 1 | 2 | 2026-10-24 | – | Confused with SPDX id ("GPL-2.0") |
-| Kernel coding style / checkpatch | 1 | 2 | 2026-11-19 | – | 02: 33E/9W → 17E/5W; 03: 0E/0W after pointers (if-braces on own line again, `{` without space, `= 0` static, trailing space) |
+| Kernel coding style / checkpatch | 1 | 2 | 2026-11-28 | – | 02: 17E/5W; 03: 0E/0W on 11-28, but only after several rounds (trailing spaces, `i){`, space before `\n`, mid-block declarations) |
 | Reading build errors | 1 | 2 | 2026-11-08 | – | Couldn't read `gcc: not found` / Error 127 in the VM |
-| Error unwinding with goto | 2 | 3 | 2026-11-01 | 2026-11-18 | Correct in 02 only after heavy help; quiz 11-15: 1/3 bugs; quiz 11-18: found both (unset `ret`, wrong label skipping class_destroy). Still needs doing in real code without help (03) |
-| Teardown order (reverse of init) | 2 | 2 | 2026-11-01 | – | `kbuf_exit` order needed repeated correction in 02 |
-| ERR_PTR / IS_ERR / PTR_ERR | 2 | 2 | 2026-11-01 | 2026-11-15 | Used `!ptr` first in 02; fixed after a pointer to `err.h` |
-| cdev_init / cdev_add / cdev_del | 2 | 2 | 2026-11-01 | – | Forgot `cdev_add()` at first; assigned `cdev_init()`'s void result to `ret` |
-| class_create / device_create and destroy | 2 | 2 | 2026-11-01 | 2026-11-19 | Used correctly after pointers; wrong device name and order at first. /explain 11-19: partial (knew mknod workaround, didn't say /sys/class is empty too) [[struct-class]] |
-| alloc_chrdev_region / MAJOR / MINOR | 2 | 3 | 2026-11-19 | – | Misread the base minor as `10` in 02; 03: all four args right for `nbanks` minors after a level-1 explanation; first step returns directly (unaided) |
-| kzalloc / kcalloc / kfree | 2 | 2 | 2026-11-23 | – | Wrong `kfree()` args in 11-01; `sizeof(pointer)` as size in 11-08; 11-23: `sizeof(*kbank_bank)` on a struct tag, `sizeof(struct)` as the buffer size, GFP inside `sizeof()`; `kcalloc` for the array right after a pointer |
-| Array of structs: element access vs copies | 2 | 1 | 2026-11-23 | – | 11-23: copied stack/heap structs into `ctx.banks[i]` instead of writing the element's field; needed the exact line (level 4) |
+| Error unwinding with goto | 2 | 3 | 2026-11-28 | 2026-11-18 | Quiz 11-15: 1/3 bugs; quiz 11-18: found both. 03: label order, first-step and success returns right; loop unwinds needed hints (wrong label for buffers, devices not destroyed), then `while (i--)` correct |
+| Teardown order (reverse of init) | 2 | 3 | 2026-11-28 | – | 02 needed repeated correction; 03 `kbank_exit` order right unaided (destroyed only one device at first) |
+| ERR_PTR / IS_ERR / PTR_ERR | 2 | 3 | 2026-11-28 | 2026-11-15 | Used `!ptr` first in 02; 03: `IS_ERR`/`PTR_ERR` and `ERR_PTR(-ENODEV)` for fail_at 4/5 all right |
+| cdev_init / cdev_add / cdev_del | 2 | 3 | 2026-11-28 | – | Forgot `cdev_add()` in 02; 03: right, including no `cdev_del` when `cdev_add` fails |
+| class_create / device_create and destroy | 2 | 2 | 2026-11-28 | 2026-11-19 | /explain 11-19: partial. 03: one device named `kbuf`, then same devt for every device, name built with snprintf; correct after pointers [[struct-class]] |
+| alloc_chrdev_region / MAJOR / MINOR / MKDEV | 2 | 3 | 2026-11-28 | – | Misread the base minor as `10` in 02; 03: alloc args right; `MKDEV(MAJOR, MINOR + i)` right after a level-2 pointer |
+| kzalloc / kcalloc / kfree | 2 | 3 | 2026-11-28 | – | 02/11-23 mistakes with sizes and args; 03: `kcalloc(nbanks, sizeof(*ctx.banks), ...)` and NULL checks right. `kfree(NULL)` safe after kcalloc was explained, not derived |
+| Array of structs: element access vs copies | 2 | 1 | 2026-11-28 | – | 11-23: copied structs into `ctx.banks[i]` (level 4). 11-28: thought `ctx.banks[i]` was the address; given `&ctx.banks[i]` directly. Quiz this |
 | file_operations .owner | 2 | 2 | 2026-11-08 | – | Refcount test passes; README question 3 not answered yet |
 | copy_to_user / copy_from_user | 2 | 2 | 2026-11-08 | – | Return value OK after a hint; used `copy_to_user` in `write`, then swapped `copy_from_user` args |
 | File position `loff_t *ppos` | 2 | 2 | 2026-11-08 | 2026-11-18 | `off` vs `*off` confusion three times; quiz 11-15: fixes right but framed it as local vs global; used bare `off` again in Q2; quiz 11-18: knew the infinite-loop symptom and one f_pos per open, but still said "global `*off`" |
@@ -55,7 +54,9 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 | nonseekable_open / NULL .llseek | 3 | 2 | 2026-11-08 | – | Knew the LDD3 rule; modern kernels: NULL llseek → -ESPIPE |
 | Races on shared driver state | 5 | 1 | 2026-11-08 | – | Missed the `data_len` check-then-set lost update in 02 |
 | Driver-wide vs per-device state | 2 | 3 | 2026-11-19 | – | 03: first put everything in one ctx; after one guiding question sorted all four fields correctly unaided; added `struct kbank_bank *banks` after a plain-words re-explanation |
-| dev_t (value type) | 2 | 2 | 2026-11-19 | – | Declared `dev_t *` in ctx; it's a u32, pass `&field` to alloc |
+| dev_t (value type) | 2 | 3 | 2026-11-28 | – | Declared `dev_t *` in ctx (11-19); 11-28: builds each bank's devt by value with MKDEV |
+| Forced failures (`fail_at`) | 2 | 3 | 2026-11-28 | – | Needed three explanations, the last with an analogous snippet (door example); then implemented all five unaided |
+| iminor / filp->private_data | 2 | 1 | 2026-11-28 | – | Used `iminor()` after being pointed to it (level 2); `private_data` not written yet |
 
 ## Mistakes to revisit
 Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz answers).
@@ -112,6 +113,13 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - [ ] 2026-11-23, 03-kbank-multi: checked `if (ret)` after the array kzalloc → check the returned pointer; `ret` still held step 1's result (fixed after a hint)
 - [ ] 2026-11-23, 03-kbank-multi: loop counter declared in `for (... i ...)` → the unwind label needs `i`, so declare it at the top of `kbank_init`; `size_t i` breaks a `for (--i; i >= 0; i--)` unwind (switched to `int`, scope still open)
 - [ ] 2026-11-18, quiz: described a leaked class only as "leaks memory" → the class name stays registered, so the next `class_create()` fails with -EEXIST and you can't reload
+- [ ] 2026-11-28, 03-kbank-multi: buffer loop had no NULL check, then its failure path jumped to `err_free_banks`, below the buffer-freeing loop → buffers `0..i-1` leak; jump to the label that frees what already succeeded (fixed)
+- [ ] 2026-11-28, 03-kbank-multi: passed `ctx.kbank_dev` to every `device_create()` → same devt for each device, so the second fails with -EEXIST; use `MKDEV(MAJOR(base), MINOR(base) + i)` (fixed)
+- [ ] 2026-11-28, 03-kbank-multi: created/destroyed only one device, and the loop's failure path went straight to `class_destroy()` → destroy devices `0..i-1` first (`while (i--)`), and loop in exit too (fixed)
+- [ ] 2026-11-28, 03-kbank-multi: built the device name with `strlen`/`snprintf` and passed it as the format, with `%ld` for `size_t` → `device_create()` takes a printf format plus args; `size_t` is `%zu` (fixed)
+- [ ] 2026-11-28, 03-kbank-multi: success log missing `)` and `\n` → end every printk with `\n`; without it the line stays open (fixed)
+- [ ] 2026-11-28, 03-kbank-multi: declared a second `i` in a `for` that hid the outer one needed by the unwind → one `i` at the top of the function (fixed)
+- [ ] 2026-11-28, 03-kbank-multi: thought `ctx.banks[i]` is the element's address → it's the struct itself; the address is `&ctx.banks[i]`, and a local copy would dangle after `open` returns
 
 ## Quiz log
 | Date | Topic | Score | Missed concepts |
@@ -186,3 +194,11 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - Still open in `kbank_init`: line 77 sets `data_len = 0` (harmless, redundant after kcalloc); a leftover `if (ret)` block after the loop; **success path falls through into `err_unregister_chrdev`** (repeat of 11-01: success must return before the first label); `i` declared inside the `for`
 - Review findings: none formal (mid-exercise checks)
 - Next: NULL check + `fail_at` 1/2 in step 2, move `i` to the top, write the partial-loop unwind (free buffers `0..i-1`, then the array, then the region) and return before the labels on success. Build in the VM and test `fail_at=1`/`2`. A quick quiz on "array element vs copy" and unwind order would be good warm-up.
+
+### 2026-11-28: 03-kbank-multi
+- Status: in progress. `kbank_init`/`kbank_exit` finished on read-through (steps 1–6, `fail_at` 1–5, unwinds, exact logs), checkpatch 0E/0W at 21:12. `open` started afterwards: `iminor()` is called but the unfinished line `ctx.banks[minor]` has no `;`, so the file doesn't compile as saved. `read`/`write` still stubs. I reported no VM results, and there is no `test_output.txt`.
+- Highest help level: 4 in effect (for: `&ctx.banks[i]` and reading `private_data` back, given as a direct answer). Level 2 for MKDEV and `iminor()`; `fail_at` took three explanations, the last with an analogous snippet. No edits to `kbank.c`.
+- Got comfortable with: label order, setting `ret` before `goto`, success returning before the labels, IS_ERR/ERR_PTR, exit order, skipping `cdev_del` when `cdev_add` fails, `while (i--)` unwind, all five `fail_at` values once it clicked
+- Struggled with: what `fail_at` is for; per-device devt; loop unwind targets (both loops); element vs element address; whitespace and log details
+- Review findings: no formal review (mid-exercise checks): critical 1 (unchecked `kzalloc`, fixed), major 6 (single misnamed device, `fail_at` unused, success/unload logs, same devt for every device, devices left on failure, buffer leak on failure; all fixed). Left, minor: `unlikely()` in init, redundant `data_len = 0`, class variable named `kbank`, `for (; i < nbanks; ...)` in exit.
+- Next: finish `open` (store the bank's address, then the O_TRUNC rule) unaided. Run the `fail_at` 1–5 loop in the VM if not done, each failure followed by a normal load. Then `read`, `write`, and the race comment. Answer README Q2 (cleanup order with `nbanks=3 fail_at=5`), asked several times and still unanswered. Warm-up: `/quiz quick` on element vs address and loop unwinds.
