@@ -26,7 +26,7 @@ created: 2026-10-25
 - Where I run: local Arch Linux desktop (Hyprland); GPU also drives the display, so desktop apps (Firefox, etc.) share it. Close heavy GPU apps before benchmarking.
 
 ## Current level
-Level 1 → 2. Level 1 cleared on 2026-11-27: 01-saxpy (91.9% BW) and 02-error-checking pass review, and all Level 1 concepts are at 3. Next: Level 2 (2D indexing, coalescing, matrix add, then transpose ladder).
+Level 2: Memory access and 2D work. Level 1 cleared on 2026-11-27: 01-saxpy (91.9% BW) and 02-error-checking pass review, and all Level 1 concepts are at 3. Now on `Gigs/03-matrix-add` (assigned 2026-11-30), then the transpose ladder.
 
 ## Weak spots
 - Roofline / back-of-envelope: couldn't count bytes/FLOPs or compute AI and ideal time for SAXPY (Q4). Core interview skill.
@@ -51,7 +51,7 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 | When shared memory helps (data reuse) | 2 | 1 | – | 2026-11-08 | Proposed smem for elementwise; missed blur (Q1 follow-up) |
 | Warps / SIMT / divergence | 3 | 2 | – | 2026-11-08 | Warp definition right; didn't explain divergence (Q5) |
 | Occupancy & its limiters | 3 | 2 | 2026-11-21 | 2026-11-08 | Couldn't compute (Q2). 01-saxpy sweep: knew 16-block cap limits tpb=32, but couldn't turn it into occupancy %; re-explained min-over-limits method (help level 2). 2026-11-21: computed tpb 64/256/1024 correctly unaided, incl. round-down for 1024 and seeing thread cap take over at 256 [[occupancy]] |
-| Roofline / arithmetic intensity | 3 | 1 | 2026-11-20 | 2026-11-08 | Couldn't compute for SAXPY (Q4). 01-saxpy: got 12 B/elem right, slipped 10× on total (16.08 GB vs 1.61), needed "show me" for time = bytes / BW [[roofline]] |
+| Roofline / arithmetic intensity | 3 | 1 | 2026-11-30 | 2026-11-08 | Couldn't compute for SAXPY (Q4). 01-saxpy: got 12 B/elem right, slipped 10× on total (16.08 GB vs 1.61), needed "show me" for time = bytes / BW. 03-matrix-add (11-30): asked for the bytes formula, 1e9 and what n is [[roofline]] [[bytes-moved]] [[arithmetic-intensity]] |
 | Little's law / latency hiding | 3 | 2 | 2026-11-21 | 2026-11-21 | Sweep: said warps needed "for computation" (partial); then named float4 as the ILP lever ✓ but called it "like quantization" ✗ [[littles-law]] |
 | Vectorized loads (float4) vs quantization | 3 | 2 | 2026-11-21 | 2026-11-21 | Confused float4 (same bytes, wider loads) with quantization (fewer bytes) [[littles-law]] |
 | __syncthreads placement | 4 | 2 | – | 2026-11-08 | Spotted sync-in-branch; missed sync after smem load (Q3) |
@@ -92,6 +92,7 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - [ ] 2026-11-27, 02 cases 1/6: picked 1000 and 100 threads/block → use multiples of 32 (partial last warp wastes lanes)
 - [ ] 2026-11-27, 02 README: called launch-config errors "compiler" errors → they compile fine; runtime rejects the launch, seen via cudaGetLastError
 - [ ] 2026-11-27, 02 case 3 proof: credited memcheck alone for finding the broken kernel → per-launch sync localizes *which launch* (error at sync after B); sanitizer gives line + cause
+- [ ] 2026-11-30, 03-matrix-add: asked if bytes moved is Little's law → bytes moved = total traffic (bytes/elem × n); Little's law = bytes in flight at once (BW × latency), no n
 - [ ] 2026-11-27, quiz Q1b: gave only "add a check between launches" → must be sync+check per launch; second way: compute-sanitizer / CUDA_LAUNCH_BLOCKING=1
 - [ ] 2026-11-27, quiz Q2: missed that the macro never exits → print + exit(EXIT_FAILURE), else code runs on bad state
 - [ ] 2026-11-27, quiz Q3/Q5: answers right but incomplete (no affected range, no tool output, no reasons) → always state scope + why (interview habit)
@@ -106,6 +107,13 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 
 ## Session log
 <!-- The tutor adds an entry here at the end of each session. Newest first. -->
+### 2026-11-30: Gigs/03-matrix-add (assigned)
+- Status: in-progress, not started (predictions first)
+- Harness verified with a scratch solution: target reachable (A ≥306 GB/s at 16×16), stub fails with "invalid argument" at the GetLastError check, memcheck clean. `ncu` fails with ERR_NVGPUCTRPERM (counter permission, needs root; not changed)
+- Highest help level: 2 (bytes moved formula, 1e9, n = h × w)
+- Struggled with: asked if byte counting is Little's law
+- Notes written: [[bytes-moved]], [[arithmetic-intensity]]
+- Next: fill the README prediction table, write both kernels + grids, `make run`, `make check`, block-shape sweep
 ### 2026-11-27: Gigs/02-error-checking (in progress)
 - Status: **done**. Passes review (0 critical/major). Optional leftovers: Makefile case5 hardcodes sm_86 (not $(ARCH)), binary still named _sm90; case 5 Tool cell says "compiler/makefile"
 - Highest help level: 2 (case 5: suggested $(ARCH), explained no kernel image / PTX)

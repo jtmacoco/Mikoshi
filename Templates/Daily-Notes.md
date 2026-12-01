@@ -11,5 +11,6 @@ created: <% tp.date.now("YYYY-MM-DD") %>
 - [ ] Leetcode
 - [ ] Linux Quiz
 - [ ] Git Quiz
+- [ ] Hex Drill
  
 # Shard Log

@@ -54,6 +54,7 @@ description: "Root of Mikoshi. Top-level MOC"
 │   ├──  Game Hacking        # Modding via RE (single-player)
 │   ├──  Git
 │   │   └──  Results
+│   ├──  Kiroshi Optics      # Hex & binary speed drill
 │   ├──  Linux
 │   │   └──  Results
 │   ├──  Malware RE          # Reverse engineering & malware analysis
@@ -79,6 +80,7 @@ description: "Root of Mikoshi. Top-level MOC"
     - [[Exploit Dev]]
     - [[Game Hacking]]
     - [[Mikoshi/Ripperdoc/Git/Git|Git]]
+    - [[Kiroshi Optics]]
     - [[Mikoshi/Ripperdoc/Linux/Linux|Linux]]
     - [[Malware RE]]
     - [[Torch Dev]]

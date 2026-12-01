@@ -7,8 +7,8 @@ level: 3
 status: learning
 arch: all (numbers below are RTX 3060, sm_86)
 created: 2026-11-21
-updated: 2026-11-21
-related: ["[[occupancy]]", "[[roofline]]"]
+updated: 2026-11-30
+related: ["[[occupancy]]", "[[roofline]]", "[[bytes-moved]]"]
 sources: [Best Practices Guide §Occupancy / Hiding Latency, PMPP ch. 4–5, Volkov "Better performance at lower occupancy" (GTC 2010)]
 ---
 

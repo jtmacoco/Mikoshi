@@ -66,6 +66,7 @@ built-in.a
 Ripperdoc/Cuda-Dev/Gigs/*/saxpy
 Ripperdoc/Cuda-Dev/Gigs/*/errlab
 Ripperdoc/Cuda-Dev/Gigs/*/errlab_sm90
+Ripperdoc/Cuda-Dev/Gigs/*/matadd
 
 # PyTorch output (Ripperdoc/Torch-Dev: datasets, checkpoints, logs live outside the vault)
 *.pt

@@ -17,7 +17,7 @@ cssclasses:
 > [!abstract] ⟁ Jump points
 > | Sector | Destinations |
 > |---|---|
-> | 🩺 [[Ripperdoc]] | [[Cuda Dev]] · [[Driver Dev]] · [[Mikoshi/Ripperdoc/Git/Git\|Git]] · [[Mikoshi/Ripperdoc/Linux/Linux\|Linux]] |
+> | 🩺 [[Ripperdoc]] | [[Cuda Dev]] · [[Driver Dev]] · [[Mikoshi/Ripperdoc/Git/Git\|Git]] · [[Mikoshi/Ripperdoc/Linux/Linux\|Linux]] · [[Kiroshi Optics]] |
 > | 📋 Debriefs | [[Git Debrief\|Git]] · [[Linux Debrief\|Linux]] |
 > | 🧊 [[ICEbreaker]] | [[Leetcode]] |
 
@@ -52,6 +52,16 @@ if (quiz) {
     if (!tp || !tpl) return new Notice("Templater or the Daily Math template is missing");
     await tp.create_new_note_from_template(tpl, QUIZ_DIR, day, true);
   };
+}
+
+// Today's Hex Drill: link plus today's latest result from the Optics Log.
+const OPTICS = "Mikoshi/Ripperdoc/Kiroshi Optics";
+const opticsLog = app.vault.getAbstractFileByPath(`${OPTICS}/Optics Log.md`);
+if (opticsLog) {
+  const row = (await app.vault.cachedRead(opticsLog)).split("\n").filter(l => l.startsWith(`| ${day} |`)).pop();
+  const c = row?.split("|").map(x => x.trim());
+  const drillStatus = c ? `✓ ${c[3]}, median ${c[5]}s (level ${c[2]})` : "not done yet";
+  dv.paragraph(`👁️ ${dv.fileLink(`${OPTICS}/Hex Drill.md`, false, "Hex Drill")} · ${drillStatus}`);
 }
 ```
 
