@@ -19,12 +19,12 @@ Say **"jack in git"** to start. Review [[Git Debrief]] first.
 | Field | Value |
 |---|---|
 | Current level | 1 — Street Kid |
-| Sessions at this level | 8 |
+| Sessions at this level | 9 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
 | ⚡ Preview hits at level | 4 |
-| Total sessions | 8 |
-| Last session | 2026-11-28 — 56% |
+| Total sessions | 9 |
+| Last session | 2026-11-30 — 67% |
 
 | Say | Runs |
 |---|---|
@@ -39,27 +39,29 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| `git diff` vs `--staged` (which pair each compares) | 1 | 5 | 0 | 2026-11-28 |
-| `git diff --staged` (HEAD → index) | 1 | 5 | 0 | 2026-11-28 |
-| `git branch -d` vs `-D` (`-d` refuses unmerged) | 2 | 4 | 1 | 2026-11-28 |
-| `git show HEAD~N` (pick a commit; not `diff`, not `-n`) | 1 | 3 | 0 | 2026-11-28 |
-| `git status -s` deletions (` D` = shell `rm`, `D ` = `git rm`) | 1 | 2 | 1 | 2026-11-28 |
-| `git config --global core.editor` | 1 | 2 | 0 | 2026-11-28 |
-| `git <cmd> -h` (quick help) | 1 | 2 | 0 | 2026-11-28 |
-| `git log --oneline -n N` (`log` lists, `show` opens one) | 1 | 2 | 1 | 2026-11-27 |
-| `git init` (new repo; `clone` copies an existing one) | 1 | 1 | 0 | 2026-11-28 |
-| `git add <file>` (stage only the files you name) | 1 | 1 | 0 | 2026-11-28 |
-| `git status -s` tracked edits (` M` = edited, not staged) | 1 | 1 | 0 | 2026-11-28 |
-| `git rm --cached` (keeps file, stages deletion: `D ` + `??`) | 1 | 1 | 0 | 2026-11-28 |
-| `git commit -a` (all tracked edits, never new files) | 1 | 1 | 0 | 2026-11-28 |
-| `git status -s` new files (`A`/`AM` = new + staged, `??` = never added) | 1 | 1 | 1 | 2026-11-26 |
-| `git config --global user.name/user.email` (quote the value) | 1 | 1 | 1 | 2026-11-26 |
+| `git diff` vs `--staged` (which pair each compares) | 1 | 6 | 0 | 2026-11-30 |
+| `git diff --staged` (HEAD → index) | 1 | 6 | 0 | 2026-11-30 |
+| `git branch -d` vs `-D` (`-d` deletes merged, refuses unmerged) | 2 | 5 | 0 | 2026-11-30 |
+| `git show HEAD~N` (pick a commit; not `diff`, not `-n`) | 1 | 4 | 0 | 2026-11-30 |
+| `git config --global core.editor` | 1 | 3 | 0 | 2026-11-30 |
+| `git log --oneline -n N` (`log` lists, `show` opens one) | 1 | 3 | 0 | 2026-11-30 |
+| `git status -s` new files (`A`/`AM` = new + staged, `??` = never added) | 1 | 2 | 0 | 2026-11-30 |
+| `git <cmd> -h` (quick help) | 1 | 2 | 1 | 2026-11-30 |
+| `git status -s` after a commit (committed files disappear) | 1 | 1 | 0 | 2026-11-30 |
+| `.gitignore` negation (`!file`, after the pattern it overrides) | 1 | 1 | 0 | 2026-11-30 |
+| `git init` (new repo; `clone` copies an existing one) | 1 | 1 | 1 | 2026-11-30 |
+| `git add <file>` (stage only the files you name) | 1 | 1 | 1 | 2026-11-30 |
+| `git status -s` tracked edits (` M` = edited, not staged) | 1 | 1 | 1 | 2026-11-30 |
+| `git rm --cached` (keeps file, stages deletion: `D ` + `??`) | 1 | 1 | 1 | 2026-11-30 |
+| `git commit -a` (all tracked edits, never new files) | 1 | 1 | 1 | 2026-11-30 |
 
 ### Parked
 
 Queue overflow. Not quizzed, not cleared. Returns when the queue has room, most-missed first.
 
-None right now.
+| Command / Concept | Level | Times missed | ✅ since | Last seen |
+|---|---|---|---|---|
+| `git config --global user.name/user.email` (quote the value) | 1 | 1 | 1 | 2026-11-26 |
 
 ---
 
@@ -142,6 +144,7 @@ Newest first. Full details live in [[Git Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-11-30 Git Quiz\|2026-11-30]] | 1 — Street Kid | 6 / 9 (67%) | none | Deletions cleared; 6 items got a first ✅; diffs + `show` vs `diff` + dropped flags weakest |
 | [[2026-11-28 Git Quiz\|2026-11-28]] | 1 — Street Kid | 5 / 9 (56%) | none | `branch -d` + deletions ✅; streak reset; selective staging + diff output + `git init` weakest |
 | [[2026-11-27 Git Quiz\|2026-11-27]] | 1 — Street Kid | 7.5 / 9 (83%) | none | First ≥80% (streak 1/2); 3 cleared; `--staged` + `status -s` deletions + `branch -d` weakest |
 | [[2026-11-26 Git Quiz\|2026-11-26]] | 1 — Street Kid | 7 / 9 (78%) | none | Diff pair ✅ at last; 4 cleared; `status -s` deletions + `log`/`show`/`HEAD~N` weakest |

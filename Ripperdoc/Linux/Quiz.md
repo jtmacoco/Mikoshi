@@ -21,12 +21,12 @@ Two tracks, leveled independently.
 | Field | Main Track | Kernel Track |
 |---|---|---|
 | Current level | 3 — Merc | K1 — Ripper |
-| Sessions at this level | 2 | 0 |
-| Streak (≥80%) | 0 | 0 |
+| Sessions at this level | 3 | 0 |
+| Streak (≥80%) | 1 | 0 |
 | Streak (<50%) | 0 | 0 |
 | ⚡ Preview hits at level | 0 | 0 |
-| Total sessions | 14 | 0 |
-| Last session | 2026-11-28 (67%) | — |
+| Total sessions | 15 | 0 |
+| Last session | 2026-11-30 (83%) | — |
 
 | Say | Runs |
 |---|---|
@@ -44,20 +44,20 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 | Command / Concept | Track | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|---|
 | `grep -l TODO *.c` (list matching file names; pass files as args, don't pipe names in; don't quote the glob) | Main | 2 | 4 | 1 | 2026-11-28 |
-| `Ctrl+Z` suspends → `jobs` to see it → `fg` to resume / `Ctrl+L` clear | Main | 1 | 4 | 0 | 2026-11-28 |
-| `chmod 750` (r=4 w=2 x=1, add per group: `r-x` = 5) | Main | 3 | 3 | 0 | 2026-11-28 |
+| `Ctrl+Z` suspends → `jobs` to see it → `fg` to resume / `Ctrl+L` clear | Main | 1 | 4 | 1 | 2026-11-30 |
+| `chmod 750` (r=4 w=2 x=1, add per group: `r-x` = 5) | Main | 3 | 3 | 1 | 2026-11-30 |
+| `for f in *.txt; do echo "$f"; done` (glob, `$`, `;` before `done`) | Main | 4 | 3 | 0 | 2026-11-30 |
 | `pgrep firefox` (show PID; `pkill` kills; case-sensitive) | Main | 3 | 2 | 1 | 2026-11-27 |
-| `for f in *.txt; do echo "$f"; done` (glob, `$`, `;` before `done`) | Main | 4 | 2 | 0 | 2026-11-28 |
-| `du -sh * \| sort -h` (biggest item in dir) | Main | 3 | 2 | 0 | 2026-11-28 |
+| `du -sh * \| sort -h` (biggest item in dir) | Main | 3 | 2 | 1 | 2026-11-30 |
 | `export VAR=val` (child processes only see exported vars) | Main | 3 | 1 | 1 | 2026-11-28 |
 | `kill` (SIGTERM, lets it clean up) vs `kill -9` (SIGKILL, can't be caught) | Main | 3 | 1 | 1 | 2026-11-28 |
 | `grep -v '^$'` (`^` = line start, `$` = line end, so `^$` = empty line) | Main | 2 | 1 | 0 | 2026-11-26 |
-| `grep -c` (count matching lines; `-n` = line numbers) | Main | 2 | 1 | 1 | 2026-11-24 |
-| `2> file` (stderr only; stdout stays on screen) | Main | 2 | 1 | 1 | 2026-11-24 |
-| `grep -iE 'a\|b'` (`-E` for `\|` = or; one pair of quotes) | Main | 2 | 1 | 1 | 2026-11-25 |
 | `sort -o f f` (`> f` truncates before the command reads it) | Main | 2 | 1 | 1 | 2026-11-26 |
 | `cmd --help \| grep` / `man` `/word` to find a flag (`ls -S`) | Main | 1 | 1 | 0 | 2026-11-18 |
 | `tar -tf file.tar.gz` (`-t` = list contents; `-f` = file name comes next) | Main | 3 | 1 | 0 | 2026-11-28 |
+| `tar -xzf f.tar.gz -C dir` (`-x` extract, not `-c`; `f` last; `-C` = destination) | Main | 3 | 1 | 0 | 2026-11-30 |
+| `uname -a` / `uname -r` (kernel version, architecture) | Main | 3 | 1 | 0 | 2026-11-30 |
+| `id` (user ID and groups) | Main | 3 | 1 | 0 | 2026-11-30 |
 
 ### Parked
 
@@ -71,6 +71,9 @@ Out of the queue because it hit the 15-item cap. Not quizzed, not cleared. Most-
 | `>>` append vs `>` overwrite | Main | 2 | 1 | 1 | 2026-11-18 | 2026-11-27 |
 | `ls -A` (hidden, minus `.` `..`) | Main | 1 | 1 | 1 | 2026-11-18 | 2026-11-27 |
 | `grep -rn` (`-r` recursive, `-n` line numbers) | Main | 2 | 1 | 1 | 2026-11-20 | 2026-11-28 |
+| `grep -c` (count matching lines; `-n` = line numbers) | Main | 2 | 1 | 1 | 2026-11-24 | 2026-11-30 |
+| `2> file` (stderr only; stdout stays on screen) | Main | 2 | 1 | 1 | 2026-11-24 | 2026-11-30 |
+| `grep -iE 'a\|b'` (`-E` for `\|` = or; one pair of quotes) | Main | 2 | 1 | 1 | 2026-11-25 | 2026-11-30 |
 
 ---
 
@@ -215,6 +218,7 @@ Newest first. Full details live in [[Linux Results]].
 
 | Date | Track | Level | Score | Change | Note |
 |---|---|---|---|---|---|
+| 2026-11-30 | Main | 3 — Merc | 7.5 / 9 (83%) | none (streak 1/2) | [[2026-11-30 Linux Quiz]] |
 | 2026-11-28 | Main | 3 — Merc | 6 / 9 (67%) | none | [[2026-11-28 Linux Quiz]] |
 | 2026-11-27 | Main | 3 — Merc | 6.5 / 9 (72%) | none | [[2026-11-27 Linux Quiz]] |
 | 2026-11-26 | Main | 2 — Punk | 7.5 / 9 (83%) | ⬆️ up to 3 — Merc (streak 2/2) | [[2026-11-26 Linux Quiz]] |

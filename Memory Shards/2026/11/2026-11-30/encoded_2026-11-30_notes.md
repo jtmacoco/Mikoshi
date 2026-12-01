@@ -8,7 +8,7 @@ created: 2026-11-30
 # TODO
 - [ ] Practice Coding
 - [x] Mental Math
-- [ ] Leetcode
+- [x] Leetcode
 - [ ] Linux Quiz
 - [ ] Git Quiz
  

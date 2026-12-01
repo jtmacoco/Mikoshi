@@ -241,6 +241,8 @@ M  a.c    staged, no further edits
  M b.c    edited, not staged
 MM c.c    staged, then edited again (add snapshots the file at that moment)
 A  d.c    new file, staged
+ D f.c    deleted with rm, not staged
+D  g.c    deleted with git rm, staged
 ?? e.c    untracked
 ```
 
@@ -252,6 +254,20 @@ git commit -a        # stage tracked edits + deletions, then commit (skips untra
 git mv old.c new.c   # rename on disk + stage the rename
 git rm file          # delete from disk + stage the deletion
 ```
+
+---
+# git log vs git show
+
+`log` lists commits, `show` opens one, `diff` compares.
+
+```bash
+git log --oneline -n 5    # last 5 commits, one line each (or -5)
+git show HEAD~2           # message + diff of the commit 2 before HEAD
+git show --stat HEAD~2    # message + just the files it touched
+git diff HEAD~2           # NOT one commit: everything from HEAD~2 to your working tree
+```
+
+Pick a commit with `HEAD~N` or a hash. `-n` only limits how many: `git show -n 3` prints the latest three.
 
 ---
 # Commit messages
@@ -292,6 +308,7 @@ build/       # build/ at any depth (src/build/ too)
 ```bash
 git config --list --show-origin   # every setting + which file it came from
 git config --get user.email       # one value
+git config --global core.editor nvim   # editor for commit messages, every repo
 ```
 
 ---

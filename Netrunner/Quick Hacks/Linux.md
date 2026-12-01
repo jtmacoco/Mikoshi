@@ -193,6 +193,16 @@ created: 2026-08-15
 
 ---
 
+## Loops
+| Command | Action |
+|---|---|
+| `for f in *.txt; do echo "$f"; done` | Run a command on each matching file |
+| `for f in *.sh; do chmod +x "$f"; echo "$f"; done` | Several commands per file |
+
+> Put `;` before `do` **and** before `done`. Read the variable with `$` and quote it: `"$f"`.
+
+---
+
 ## One Liners
 ```bash
 # Find largest files in current dir

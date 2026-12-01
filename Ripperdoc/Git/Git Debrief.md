@@ -10,13 +10,13 @@ status: active
 
 Pre-quiz review built from the [[Mikoshi/Ripperdoc/Git/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Open each self-check and answer it in your head before you peek.
 
-Built from: [[2026-11-20 Git Quiz]] · [[2026-11-21 Git Quiz]] · [[2026-11-23 Git Quiz]] · [[2026-11-24 Git Quiz]] · [[2026-11-25 Git Quiz]] · [[2026-11-26 Git Quiz]] · [[2026-11-27 Git Quiz]] · [[2026-11-28 Git Quiz]]
+Built from: [[2026-11-20 Git Quiz]] · [[2026-11-21 Git Quiz]] · [[2026-11-23 Git Quiz]] · [[2026-11-24 Git Quiz]] · [[2026-11-25 Git Quiz]] · [[2026-11-26 Git Quiz]] · [[2026-11-27 Git Quiz]] · [[2026-11-28 Git Quiz]] · [[2026-11-30 Git Quiz]]
 
 ## Notes
 
 ### 📐 The diff family (missed most)
 
-Missed: `diff` vs `--staged` 11-20 ❌ · 11-21 🟡 · 11-23 🟡 · 11-25 🟡 · ✅ 11-26 · 11-27 🟡 (`--staged` → 4→9, ran past the staged 6) · 11-28 🟡 (pairs right, output wrong: gave one value each)
+Missed: `diff` vs `--staged` 11-20 ❌ · 11-21 🟡 · 11-23 🟡 · 11-25 🟡 · ✅ 11-26 · 11-27 🟡 (`--staged` → 4→9, ran past the staged 6) · 11-28 🟡 (pairs right, output wrong: gave one value each) · 11-30 🟡 (gave `diff HEAD`'s output for `--staged`)
 
 Each command compares **two neighbours in the chain**:
 
@@ -39,6 +39,11 @@ The 11-27 slip: `--staged` **stops at the staging area**. Unstaged edits never s
 
 The 11-28 slip: a diff shows the **change between** two areas, not one area's value. If both areas match, it prints nothing.
 
+The 11-30 slip: with several files, ask of each edit "was it `git add`-ed?" If not, it's in `diff` and never in `--staged`.
+
+> [!question]- Self-check: clean tree. `a.c` 1→2, `git add a.c`, then 2→3. `b.c` 7→8, not added. What does each diff show?
+> `git diff` → `a.c` 2→3, `b.c` 7→8 · `git diff --staged` → `a.c` 1→2 only
+
 > [!question]- Self-check: HEAD has `5`. You write `30`, `git add`, and stop. What does each diff show?
 > `git diff` → nothing (index and working tree are both 30) · `git diff --staged` → 5→30
 
@@ -48,26 +53,31 @@ The 11-28 slip: a diff shows the **change between** two areas, not one area's va
 > [!question]- Self-check: HEAD has `a`. You write `b`, `git add`, write `c`, `git add`, write `d`. What does `git diff --staged` show?
 > a→c. The last thing staged was `c`. `d` is only in the working tree.
 
-### ⚡ `git branch -d` vs `-D` (Level 2 preview, missed 4×, 1 of 2 to clear)
+### ⚡ `git branch -d` vs `-D` (Level 2 preview, missed 5×)
 
-Missed: 11-21 ❌ (reversed) · 11-24 🟡 (used `-d` on the unmerged branch) · 11-26 🟡 (thought `-d` deletes an unmerged branch safely) · 11-27 🟡 (same again) · ✅ 11-28
+Missed: 11-21 ❌ (reversed) · 11-24 🟡 (used `-d` on the unmerged branch) · 11-26 🟡 (thought `-d` deletes an unmerged branch safely) · 11-27 🟡 (same again) · ✅ 11-28 · 11-30 🟡 (thought `-d` refuses a merged branch too)
 
 ```bash
-git branch -d feature   # safe: REFUSES if feature has unmerged commits
+git branch -d feature   # safe: deletes if merged, REFUSES if feature has unmerged commits
                         # error: The branch 'feature' is not fully merged.
 git branch -D feature   # 🔴 force: deletes even if unmerged
 ```
 "Safe" means `-d` won't run at all on an unmerged branch. It doesn't delete and keep the commits. If you `-D` by accident, `git reflog` still has the hash, and `git branch feature <sha>` brings it back.
+
+Merged = the branch's tip is already in HEAD's history, so deleting it only removes the label.
 
 Say it like this: **`-d` = delete if done. `-D` = Delete Dammit.**
 
 > [!question]- Self-check: `experiment` has 2 unmerged commits. What does `git branch -d experiment` do?
 > Nothing gets deleted. Git errors with "not fully merged". You need `-D` to force it.
 
+> [!question]- Self-check: `hud` points at a commit that is already in `main`, and you are on `main`. What does `git branch -d hud` do?
+> Deletes it. Every commit on `hud` is already in `main`.
+
 ### 🔁 `log` vs `show` vs `HEAD~N`
 
 #### `git show HEAD~N`
-Missed: 11-24 ❌ (used `diff HEAD~1`) · ✅ 11-25 · 11-26 🟡 (wrote `git show -n 1`, which is HEAD) · ✅ 11-27 · 11-28 🟡 (wrote `git show -n 3`)
+Missed: 11-24 ❌ (used `diff HEAD~1`) · ✅ 11-25 · 11-26 🟡 (wrote `git show -n 1`, which is HEAD) · ✅ 11-27 · 11-28 🟡 (wrote `git show -n 3`) · 11-30 🟡 (right commit, wrote `diff HEAD~4`)
 
 ```bash
 git show HEAD~1          # message + diff of the commit one before HEAD
@@ -80,7 +90,7 @@ You **pick** the commit with `HEAD~N` or a hash. `-n` only limits *how many*: `s
 > `git show HEAD~2`
 
 #### `git log --oneline -n N`
-Missed: 11-20 🟡 · ✅ 11-23 · 11-26 🟡 (used `git show --oneline -n 2`) · ✅ 11-27 (1 of 2 to clear)
+Missed: 11-20 🟡 · ✅ 11-23 · 11-26 🟡 (used `git show --oneline -n 2`) · ✅ 11-27 · 11-30 🟡 (left out `--oneline`)
 
 ```bash
 git log --oneline -n 5    # last 5, one line each
@@ -91,37 +101,21 @@ git log --oneline -5      # same
 > [!question]- Self-check: list the last 3 commits, one line each.
 > `git log --oneline -3`
 
-### 🗑️ `git status -s` deletions (missed twice, 1 of 2 to clear)
-
-Missed: 11-26 ❌ (wrote `MM` / `??`) · 11-27 ❌ (wrote `??` / ` M`) · ✅ 11-28
-
-```
- D old.c   deleted with shell rm: working tree only, NOT staged
-D  old.c   deleted with git rm: deletion staged
-```
-A deleted file gets a **`D`**, never `??` (that's new + untracked) and never `M` (that's edited). The only question is the column: left = index (staged), right = working tree. Fix an unstaged ` D` with `git rm old.c` or `git add old.c`.
-
-> [!question]- Self-check: you ran `rm notes.md` and then `git add -A`. What does `status -s` show?
-> `D  notes.md`, with the deletion now staged.
-
-> [!question]- Self-check: clean tree. `rm a.c`, then `git rm b.c`. What does `status -s` show?
-> ` D a.c` (unstaged) and `D  b.c` (staged)
-
 ### 📜 Help & config
 
 #### `git config --global core.editor`
-Missed: 11-23 🟡 · ✅ 11-24 · 11-28 🟡 (typed `confg`, `vim` instead of `nvim`)
+Missed: 11-23 🟡 · ✅ 11-24 · 11-28 🟡 (typed `confg`, `vim` instead of `nvim`) · 11-30 🟡 (left out `config`)
 
 ```bash
 git config --global core.editor nvim
 ```
-The value is the command that launches the editor, so it has to be the exact one you want.
+The shape is `git config --global <key> <value>`; `--global` belongs to `config`. The value is the command that launches the editor, so it has to be the exact one you want.
 
 > [!question]- Self-check: make `nano` your default editor everywhere.
 > `git config --global core.editor nano`
 
 #### `git <cmd> -h` vs `--help`
-Missed: 11-21 🟡 · ✅ 11-24 · 11-28 ❌ (left blank)
+Missed: 11-21 🟡 · ✅ 11-24 · 11-28 ❌ (left blank) · ✅ 11-30 (1 of 2 to clear)
 
 ```bash
 git log -h        # quick flag summary
@@ -131,10 +125,50 @@ git log --help    # full man page (= git help log)
 > [!question]- Self-check: show the quick flag list for `git add`.
 > `git add -h`
 
-### 🆕 Staging & starting (new 11-28)
+### 📋 Status
+
+#### `git status -s` on new files
+Missed: 11-25 ❌ · ✅ 11-26 · 11-30 🟡 (wrote `MM` for a new file)
+
+```
+A  a.txt   new file, staged (never committed, so it's A, not M)
+AM a.txt   new file, staged, then edited again
+?? b.txt   never `git add`-ed, so it's untracked
+```
+Not in HEAD = `A` on the left. `M` on the left needs an older version in HEAD.
+
+> [!question]- Self-check: fresh repo. `echo x > n.c`, `git add n.c`, `echo y >> n.c`, `touch m.c`. What does `git status -s` show?
+> `AM n.c` and `?? m.c`
+
+#### `git status -s` after a commit
+Missed: 11-30 🟡 (still listed the committed files)
+
+```
+before commit:  M  hud.c   A  hud.h   (plus ` M ice.c`)
+after commit:    M ice.c
+```
+`status` only lists differences. Committed files match HEAD, so they disappear.
+
+> [!question]- Self-check: `M  a.c`, ` M b.c`, `?? c.c`. You run `git commit -m "x"`. What does `git status -s` show?
+> ` M b.c` and `?? c.c`
+
+### 🙈 `.gitignore` negation
+
+Missed: 11-30 🟡 (left out `!boot.o`)
+
+```gitignore
+*.o
+!boot.o
+```
+`!` un-ignores. It goes after the pattern it overrides, because the last match wins. It can't rescue a file inside an ignored folder.
+
+> [!question]- Self-check: ignore every `.env` file except `sample.env`.
+> `*.env`, then `!sample.env`
+
+### 🆕 Staging & starting (1 of 2 to clear)
 
 #### `git init`
-Missed: 11-28 🟡 (guessed `git clone`)
+Missed: 11-28 🟡 (guessed `git clone`) · ✅ 11-30
 
 ```bash
 git init          # make the current folder a repo
@@ -146,7 +180,7 @@ git clone <url>   # copy a repo that already exists
 > `git init`
 
 #### `git add <file>`
-Missed: 11-28 ❌ (staged the file to leave out, skipped the new one)
+Missed: 11-28 ❌ (staged the file to leave out, skipped the new one) · ✅ 11-30
 
 ```bash
 git add grid.c grid.h
@@ -158,7 +192,7 @@ Only what you name goes in. Check with `git diff --staged --stat`, and close the
 > `git add a.c a.h`, then `git commit -m "msg"`
 
 #### `git commit -a`
-Missed: 11-28 ❌ (back after clearing: used `-am` for a partial commit with a new file)
+Missed: 11-28 ❌ (back after clearing: used `-am` for a partial commit with a new file) · ✅ 11-30
 
 ```bash
 git commit -am "msg"   # every tracked edit + deletion, never new files
@@ -169,7 +203,7 @@ It's all or nothing for tracked files, so it can't leave one out.
 > Only `x.c`. `y.c` stays `??`.
 
 #### `git rm --cached`
-Missed: 11-28 🟡 (back after clearing: missed the staged deletion)
+Missed: 11-28 🟡 (back after clearing: missed the staged deletion) · ✅ 11-30
 
 ```
 D  keys.txt   deletion staged (in HEAD, not in index)
@@ -181,7 +215,7 @@ The file stays on disk, but the next commit removes it from the repo.
 > Yes. `D  a.env` and `?? a.env`
 
 #### `git status -s` tracked edits
-Missed: 11-28 🟡 (left the edited file out)
+Missed: 11-28 🟡 (left the edited file out) · ✅ 11-30
 
 ```
  M ice.c   tracked, edited, not staged
@@ -191,21 +225,10 @@ Every changed file gets a line, not just deletions. Left = staged, right = worki
 > [!question]- Self-check: clean tree. `git rm a.c`, then edit `b.c`. What does `status -s` show?
 > `D  a.c` and ` M b.c`
 
-### 📋 Status & config (1 of 2 to clear)
-
-#### `git status -s` on new files
-Missed: 11-25 ❌ · ✅ 11-26 (1 of 2 to clear)
-
-```
-A  a.txt   new file, staged (never committed, so it's A, not M)
-AM a.txt   new file, staged, then edited again
-?? b.txt   never `git add`-ed, so it's untracked
-```
-
-> [!question]- Self-check: fresh repo. `echo x > n.c`, `git add n.c`, `echo y >> n.c`, `touch m.c`. What does `git status -s` show?
-> `AM n.c` and `?? m.c`
+### 🅿️ Parked
 
 #### `git config --global user.name / user.email`
+Parked 2026-11-30
 Missed: 11-25 🟡 (missing closing quote) · ✅ 11-26 (1 of 2 to clear)
 
 ```bash
@@ -217,12 +240,9 @@ Quote values that have spaces. An unclosed `"` leaves the shell waiting at `>`.
 > [!question]- Self-check: check which email git will use in this repo.
 > `git config user.email`
 
-### 🅿️ Parked
-
-None right now.
-
 ### ✅ Cleared
 
+- `git status -s` deletions: ` D` = shell `rm` (unstaged), `D ` = `git rm` (staged) (✅ 11-28, 11-30)
 - `.gitignore` root anchor: `/build/` = root only, `build/` = any depth (✅ 11-26, 11-27)
 - `git config --list --show-origin`: every setting + its file (✅ 11-21, 11-27)
 - Commit message format: short imperative subject, blank line, why-body, one change per commit (✅ 11-25, 11-26)

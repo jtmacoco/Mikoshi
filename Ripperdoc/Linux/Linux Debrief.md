@@ -10,7 +10,7 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-11-28 Linux Quiz]]
+Built from: [[2026-11-30 Linux Quiz]]
 
 ## Notes
 
@@ -67,35 +67,10 @@ grep '\$HOME' f      # a literal $: escape it
 > [!question]- Self-check: show `nginx.conf` without comments or blank lines.
 > `grep -v '^#' nginx.conf | grep -v '^$'` (or `grep -vE '^(#|$)' nginx.conf`)
 
-##### `grep -c`: count matching lines
-Missed: 11-23 ❌ · ✅ 11-24 (1 of 2 to clear)
-
-```bash
-grep -c "ERROR" app.log            # number of lines with ERROR
-grep "ERROR" app.log | wc -l       # same thing
-grep -o "ERROR" app.log | wc -l    # every match, even 2 on one line
-```
-`-c` = count. `-n` = line numbers in front of each match, which still prints every line.
-
-> [!question]- Self-check: how many lines in `/etc/passwd` end in `bash`?
-> `grep -c 'bash$' /etc/passwd`
-
-##### `grep -E`: match this or that
-Missed: 11-21 🟡 · ✅ 11-25 (1 of 2 to clear)
-
-```bash
-grep -iE 'warn|error' kern.log
-grep -i -e warn -e error kern.log   # same result
-```
-Plain grep treats `|` as a literal character. `-E` makes it mean "or". Put the whole pattern inside one pair of single quotes.
-
-> [!question]- Self-check: lines with `fail` or `panic` in `dmesg` output, any case.
-> `dmesg | grep -iE 'fail|panic'`
-
 #### Keyboard & jobs
 
 ##### `Ctrl+Z` suspend → `jobs` → `fg` / `Ctrl+L` clear
-Missed: 11-17 🟡 · 11-18 🟡 · ✅ 11-19 · 11-27 🟡 (no `jobs`) · 11-28 🟡 (wrote `jobs -c`) (0 of 2 to clear)
+Missed: 11-17 🟡 · 11-18 🟡 · ✅ 11-19 · 11-27 🟡 (no `jobs`) · 11-28 🟡 (wrote `jobs -c`) · ✅ 11-30 (1 of 2 to clear)
 
 `Ctrl+Z` pauses (suspends) the running program and gives you the prompt back. It's still alive. `Ctrl+C` is the one that kills it. `Ctrl+L` clears the screen.
 
@@ -112,7 +87,7 @@ bg        # resume it in the background instead
 #### Permissions
 
 ##### `chmod 750`: turning `rwx` into numbers
-Missed: 11-27 🟡 (wrote 710) · 11-28 🟡 (no file name) · 11-28 🟡 (wrote 750 for 760)
+Missed: 11-27 🟡 (wrote 710) · 11-28 🟡 (no file name) · 11-28 🟡 (wrote 750 for 760) · ✅ 11-30 (1 of 2 to clear)
 
 Each of the three groups (owner, group, others) gets one digit: add up **r=4, w=2, x=1**.
 
@@ -164,7 +139,7 @@ Try plain `kill` first. SIGTERM lets the program **clean up** (save, release loc
 #### Loops
 
 ##### `for` loop over files
-Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`)
+Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again)
 
 A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
 
@@ -180,6 +155,12 @@ for i in {1..5}; do echo "$i"; done    # range
 - The list is the **glob** `*.txt`, and the shell expands it into the file names. `.` is a single item.
 - Read the variable with `$`: `"$f"`. Plain `f` is just the letter f.
 - `do` and `done` each need a new line or `;` before them. Without it, `done` becomes one more argument and bash waits at a `>` prompt.
+
+```bash
+for f in *.sh; do chmod +x "$f"; echo "$f" done     # ❌ done is an argument to echo
+for f in *.sh; do chmod +x "$f"; echo "$f"; done    # ✅
+```
+- The last command needs a `;` too, just like the others.
 - Quote it: `"$f"`. Unquoted, `my app.log` splits into two words.
 
 > [!question]- Self-check: make a `.bak` copy of every `.conf` file here.
@@ -188,7 +169,7 @@ for i in {1..5}; do echo "$i"; done    # range
 #### Disk usage
 
 ##### `du -sh * | sort -h`: what's eating the space
-Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`)
+Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 (1 of 2 to clear)
 
 ```bash
 du -sh * | sort -h    # biggest last
@@ -201,19 +182,6 @@ Without `*` you get one total for the whole folder. `sort -n` ignores the units 
 > `du -sh * | sort -h | tail -3`
 
 #### Redirection
-
-##### `2> file`: save only the errors
-Missed: 11-24 ❌ · ✅ 11-24 drill (1 of 2 to clear)
-
-```bash
-make 2> errors.log          # errors → file, progress stays on screen
-make > /dev/null            # hide progress, see only errors
-make > out.log 2> err.log   # each stream in its own file
-```
-Pick the stream: `>` (or `1>`) = stdout only, `2>` = stderr only, `> f 2>&1` or `&> f` = both. `2>&1 | tee` merges them, so it can't separate anything.
-
-> [!question]- Self-check: run `./build.sh` with progress in `out.log` and errors in `err.log`.
-> `./build.sh > out.log 2> err.log`
 
 ##### `sort -o f f`: don't redirect into the file you're reading
 Missed: 11-23 ❌ · ✅ 11-26 (1 of 2 to clear)
@@ -271,6 +239,52 @@ List first: an archive with no top-level folder dumps its files into your curren
 
 > [!question]- Self-check: does `src.tar.gz` contain a `Makefile`? Don't extract it.
 > `tar -tf src.tar.gz | grep Makefile`
+
+##### `tar -xzf … -C dir`: extract somewhere else
+Missed: 11-30 ❌ (wrote `-czvf`)
+
+```bash
+tar -xzf backup.tar.gz -C /tmp/restore   # extract into /tmp/restore
+tar -xfz backup.tar.gz                   # ❌ looks for an archive named "z"
+tar -czf backup.tar.gz /tmp/restore      # ⚠️ create: overwrites backup.tar.gz
+```
+`-C dir` = change to that directory first (it must already exist). Without it, a path after the archive name means "extract only this file from inside". `-f` takes the next word, so keep `f` last.
+
+> [!question]- Self-check: unpack `src.tar.gz` into `~/build`, which exists.
+> `tar -xzf src.tar.gz -C ~/build`
+
+#### Users & system
+
+##### `uname`: kernel and architecture
+Missed: 11-30 ❌ (didn't know it)
+
+`uname` ("unix name") tells you which kernel and machine you're on. On its own it just prints `Linux`. Flags ask for more.
+
+```bash
+uname -a    # everything: kernel, hostname, version, architecture
+uname -r    # kernel release only, like 6.9.1-arch1-1
+uname -m    # architecture only, like x86_64
+```
+You'll use `-r` for kernel modules: `/lib/modules/$(uname -r)/build`.
+
+> [!question]- Self-check: print only the kernel release.
+> `uname -r`
+
+##### `id`: your user ID and groups
+Missed: 11-30 ❌ (didn't know it)
+
+Linux tracks users and groups by number. `id` shows yours, which helps when you get "permission denied".
+
+```bash
+id          # uid=1000(jt) gid=1000(jt) groups=1000(jt),998(wheel)
+id -u       # just the user ID (0 = root)
+id bob      # someone else's
+whoami      # just your name
+groups      # just your group names
+```
+
+> [!question]- Self-check: are you in the `docker` group?
+> `id` (or `groups`) and look for `docker`
 
 #### Getting help
 
@@ -343,6 +357,47 @@ grep -rn "TODO" .
 
 > [!question]- Self-check: what does `-n` add to the output?
 > `file:LINE:` before each match.
+
+##### `grep -c`: count matching lines
+Parked 2026-11-30
+Missed: 11-23 ❌ · ✅ 11-24 (1 of 2 to clear)
+
+```bash
+grep -c "ERROR" app.log            # number of lines with ERROR
+grep "ERROR" app.log | wc -l       # same thing
+grep -o "ERROR" app.log | wc -l    # every match, even 2 on one line
+```
+`-c` = count. `-n` = line numbers in front of each match, which still prints every line.
+
+> [!question]- Self-check: how many lines in `/etc/passwd` end in `bash`?
+> `grep -c 'bash$' /etc/passwd`
+
+##### `2> file`: save only the errors
+Parked 2026-11-30
+Missed: 11-24 ❌ · ✅ 11-24 drill (1 of 2 to clear)
+
+```bash
+make 2> errors.log          # errors → file, progress stays on screen
+make > /dev/null            # hide progress, see only errors
+make > out.log 2> err.log   # each stream in its own file
+```
+Pick the stream: `>` (or `1>`) = stdout only, `2>` = stderr only, `> f 2>&1` or `&> f` = both. `2>&1 | tee` merges them, so it can't separate anything.
+
+> [!question]- Self-check: run `./build.sh` with progress in `out.log` and errors in `err.log`.
+> `./build.sh > out.log 2> err.log`
+
+##### `grep -E`: match this or that
+Parked 2026-11-30
+Missed: 11-21 🟡 · ✅ 11-25 (1 of 2 to clear)
+
+```bash
+grep -iE 'warn|error' kern.log
+grep -i -e warn -e error kern.log   # same result
+```
+Plain grep treats `|` as a literal character. `-E` makes it mean "or". Put the whole pattern inside one pair of single quotes.
+
+> [!question]- Self-check: lines with `fail` or `panic` in `dmesg` output, any case.
+> `dmesg | grep -iE 'fail|panic'`
 
 ## Cleared
 Last 10 only.
