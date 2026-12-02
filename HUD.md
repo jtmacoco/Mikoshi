@@ -20,6 +20,7 @@ cssclasses:
 > | 🩺 [[Ripperdoc]] | [[Cuda Dev]] · [[Driver Dev]] · [[Mikoshi/Ripperdoc/Git/Git\|Git]] · [[Mikoshi/Ripperdoc/Linux/Linux\|Linux]] · [[Kiroshi Optics]] |
 > | 📋 Debriefs | [[Git Debrief\|Git]] · [[Linux Debrief\|Linux]] |
 > | 🧊 [[ICEbreaker]] | [[Leetcode]] |
+> | 💻 [[Netrunner]] | [[Reading Hex]] |
 
 ---
 

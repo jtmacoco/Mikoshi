@@ -18,6 +18,7 @@ Keeps Track of monthly notes
 - [[Sector 2026-09]]
 - [[Sector 2026-10]]
 - [[Sector 2026-11]]
+- [[Sector 2026-12]]
 
 ## Links
 

@@ -14,3 +14,4 @@ One row per [[Hex Drill]] session, added automatically. Keep the table at the en
 
 | Date | Level | Score | Accuracy | Median (s) | Pass | Weak |
 |---|---|---|---|---|---|---|
+| 2026-12-01 | 1 | 36/40 | 90% | 5.25 | ✗ | b2h:3, b2h:A, b2h:D, h2b:A, b2h:2, b2h:7, b2h:C, b2h:B |
