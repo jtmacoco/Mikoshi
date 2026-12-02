@@ -32,14 +32,15 @@ DRAM --360 GB/s--> SMs --12.7 TFLOP/s--> results
 - `AI = FLOPs/elem ÷ bytes/elem` (bytes from [[bytes-moved]])
 - AI < ridge: memory-bound, `time = total bytes / peak BW`
 - AI > ridge: compute-bound, `time = total FLOPs / peak FLOP/s`
+- **ideal time** = total bytes moved / peak memory bandwidth
 
-| Operation | FLOPs |
-|---|---|
-| `a + b`, `a - b`, `a * b` | 1 |
-| `fma(a, b, c)` = `a*b + c` | 2 (one instruction) |
-| Index math (`row * w + col`) | 0 (integer) |
-| Load, store, copy | 0 |
-| `exp`, `sqrt`, divide | cost several operations; count them separately |
+| Operation                    | FLOPs                                          |
+| ---------------------------- | ---------------------------------------------- |
+| `a + b`, `a - b`, `a * b`    | 1                                              |
+| `fma(a, b, c)` = `a*b + c`   | 2 (one instruction)                            |
+| Index math (`row * w + col`) | 0 (integer)                                    |
+| Load, store, copy            | 0                                              |
+| `exp`, `sqrt`, divide        | cost several operations; count them separately |
 
 ## How to use it
 1. Count the float operations in the line of code.

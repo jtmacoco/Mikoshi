@@ -10,46 +10,13 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-11-30 Linux Quiz]]
+Built from: [[2026-12-01 Linux Quiz 2]]
 
 ## Notes
 
 ### Main track
 
 #### Searching text
-
-##### `grep -l`: just the file names
-Missed: 11-21 ❌ · 11-23 ❌ · ✅ 11-24 · 11-26 ❌ · 11-27 🟡 (quoted the glob) · ✅ 11-28 (1 of 2 to clear)
-
-By default grep prints every matching line. `-l` prints each matching **file name** once instead.
-
-```bash
-grep -rl "malloc" src/    # which files mention malloc
-grep -rL "malloc" src/    # which files don't
-grep -l ssh /etc/*.conf   # which .conf files mention ssh
-```
-Give grep the files as **arguments** to search inside them. `find ... | grep ssh` only searches the list of names.
-
-```bash
-grep -l TODO *.c                       # ✅ shell expands *.c into file names
-grep -rl TODO --include='*.c' .        # ✅ same, into subfolders
-find . -name '*.c' | grep -rl TODO     # ❌ grep ignores the pipe's names, searches all of .
-```
-Also: it's `-type f`, not `-type -f`.
-
-Don't quote the glob. Quotes stop the shell from expanding `*.c`, so grep looks for one file literally named `*.c`:
-
-```bash
-grep -l malloc *.c      # ✅ shell expands to a.c b.c ...
-grep -l malloc "*.c"    # ❌ grep: *.c: No such file or directory
-```
-Quote the **pattern**, not the **glob**. The exception is `--include='*.c'`, where grep does the matching itself.
-
-> [!question]- Self-check: which `.h` files in `include/` mention `uint64_t`?
-> `grep -l uint64_t include/*.h`
-
-> [!question]- Self-check: how many files under `src/` contain `TODO`?
-> `grep -rl TODO src/ | wc -l`
 
 ##### `^$`: regex anchors (empty line)
 Missed: 11-26 🟡
@@ -69,42 +36,35 @@ grep '\$HOME' f      # a literal $: escape it
 
 #### Keyboard & jobs
 
-##### `Ctrl+Z` suspend → `jobs` → `fg` / `Ctrl+L` clear
-Missed: 11-17 🟡 · 11-18 🟡 · ✅ 11-19 · 11-27 🟡 (no `jobs`) · 11-28 🟡 (wrote `jobs -c`) · ✅ 11-30 (1 of 2 to clear)
-
-`Ctrl+Z` pauses (suspends) the running program and gives you the prompt back. It's still alive. `Ctrl+C` is the one that kills it. `Ctrl+L` clears the screen.
+##### `bg`: resume a suspended job in the background
+Missed: 12-01 ❌ (wrote `fg &`) · ✅ 12-01 #2 (1 of 2 to clear)
 
 ```bash
-jobs      # [1]+  Stopped   vim notes.txt
-fg        # resume the current job (same as fg %1 / fg %)
-bg        # resume it in the background instead
+make            # running in the foreground
+# Ctrl+Z        → [1]+ Stopped  make
+bg              # keeps building, you get the prompt back
+jobs            # [1]+ Running  make &
+fg              # pull it back to the foreground
 ```
-`jobs` needs no flags, and `-c` isn't one. Use the number it prints after `%`: `fg %1`.
+`fg` = foreground, `bg` = background. `&` only works when you **start** a command (`make &`). It can't be added to a job that's already paused.
 
-> [!question]- Self-check: you hit `Ctrl+Z` in vim by accident. Confirm it's still there, then get back in.
-> `jobs`, then `fg`. Don't reopen the file, or you'll get a swap-file warning.
+> [!question]- Self-check: you started `./long_test.sh` without `&` and want your shell back without killing it.
+> `Ctrl+Z`, then `bg`
 
 #### Permissions
 
-##### `chmod 750`: turning `rwx` into numbers
-Missed: 11-27 🟡 (wrote 710) · 11-28 🟡 (no file name) · 11-28 🟡 (wrote 750 for 760) · ✅ 11-30 (1 of 2 to clear)
-
-Each of the three groups (owner, group, others) gets one digit: add up **r=4, w=2, x=1**.
+##### `chown user:group file`: change the owner
+Missed: 12-01 🟡 (no file name)
 
 ```bash
-# -rwxr-x---  →  rwx | r-x | ---  →  7 | 5 | 0
-chmod 750 deploy.sh
-stat -c '%a %n' deploy.sh   # prints: 750 deploy.sh
+sudo chown jt:devs server.log   # owner jt, group devs
+sudo chown :devs server.log     # group only
+sudo chown -R jt:devs proj/     # whole tree
 ```
-`rw-` = 4+2+0 = **6**, so `rwxrw----` is `760`. Even digit = no execute, odd = execute. And give `chmod` a file: `chmod 754` alone is `missing operand`.
+The target goes **last**, just like `chmod`. Without it you get `missing operand`. Changing a file you don't own needs `sudo`.
 
-`r-x` = 4+0+1 = **5**. A `1` would be `--x`: run but not read, which doesn't work for scripts because bash has to read the file to run it.
-
-> [!question]- Self-check: what number is `rw-r-----`?
-> `640` (rw = 6, r = 4, nothing = 0)
-
-> [!question]- Self-check: `x.sh` is `-rw-r-----`. You run `chmod u+x,g+w x.sh`. What number is it now?
-> `760` (`rwx` = 7, `rw-` = 6, nothing = 0)
+> [!question]- Self-check: give user `www` and group `www` ownership of everything under `/srv/site`.
+> `sudo chown -R www:www /srv/site`
 
 #### Processes
 
@@ -122,8 +82,8 @@ kill -9 1234         # force-kill one PID
 > [!question]- Self-check: check whether any `qemu` process is still running.
 > `pgrep -a qemu`. No output means none.
 
-##### `kill` vs `kill -9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 (1 of 2 to clear)
+##### `kill` / `pkill` vs `-9`: ask nicely, then force
+Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`)
 
 ```bash
 kill 1234       # SIGTERM (15): "please quit", the default
@@ -131,7 +91,7 @@ kill -9 1234    # SIGKILL: dies instantly, can't be caught or ignored
 pkill -9 firefox
 kill -l         # list all signals
 ```
-Try plain `kill` first. SIGTERM lets the program **clean up** (save, release locks, delete temp files). SIGKILL skips all of that, so it can leave corrupt files or stale locks. There's no `-f` flag.
+`kill` and `pkill` both default to SIGTERM. Try that first. SIGTERM lets the program **clean up** (save, release locks, delete temp files). SIGKILL skips all of that, so it can leave corrupt files or stale locks. There's no `-f` flag.
 
 > [!question]- Self-check: `qemu` hangs and ignores `pkill qemu`. Next step?
 > `pkill -9 qemu`
@@ -166,6 +126,24 @@ for f in *.sh; do chmod +x "$f"; echo "$f"; done    # ✅
 > [!question]- Self-check: make a `.bak` copy of every `.conf` file here.
 > `for f in *.conf; do cp "$f" "$f.bak"; done`
 
+#### Exit codes
+
+##### `$?`: did the last command work?
+Missed: 12-01 #2 🟡 (⚡ L4 preview, knew non-zero = error, not what `$?` is)
+
+Every command finishes with an **exit code**: `0` = success, anything else = failure. `$?` holds the code from the command that just finished.
+
+```bash
+ls /nope; echo $?     # 2
+ls /;     echo $?     # 0
+make && ./run         # run only if make exited 0
+make || echo "build failed"
+```
+`$?` is overwritten by every command, including `echo`. Save it right away with `rc=$?` if you need it later.
+
+> [!question]- Self-check: run `grep -q TODO main.c` and print `found` only if it matched.
+> `grep -q TODO main.c && echo found` (or check `[ $? -eq 0 ]`)
+
 #### Disk usage
 
 ##### `du -sh * | sort -h`: what's eating the space
@@ -181,40 +159,32 @@ Without `*` you get one total for the whole folder. `sort -n` ignores the units 
 > [!question]- Self-check: show only the 3 biggest items here.
 > `du -sh * | sort -h | tail -3`
 
-#### Redirection
-
-##### `sort -o f f`: don't redirect into the file you're reading
-Missed: 11-23 ❌ · ✅ 11-26 (1 of 2 to clear)
+##### `free -h`: how much RAM is left
+Missed: 12-01 ❌ (answered `df -h`)
 
 ```bash
-sort names.txt > names.txt        # ❌ file ends up empty
-sort -o names.txt names.txt       # ✅ sort writes it safely
-sort names.txt > tmp && mv tmp names.txt   # ✅ works for any command
+free -h     # RAM + swap, human-readable
+df -h       # disk space per filesystem (not RAM)
 ```
-The shell sets up `> names.txt` **before** the command runs, and `>` truncates the file to zero bytes. Then `sort` reads an empty file. `>>` doesn't fix it: it appends the sorted copy after the original lines.
+Read the `available` column, not `free`. Linux uses spare RAM as disk cache and gives it back on demand, so `free` always looks low.
 
-> [!question]- Self-check: strip blank lines from `list.txt` in place with grep.
-> `grep -v '^$' list.txt > tmp && mv tmp list.txt`
-
-#### Environment
-
-##### `export`: let child processes see a variable
-Missed: 11-27 🟡 (tried `echo $MYVAR > hello`) · ✅ 11-28 (1 of 2 to clear)
-
-```bash
-MYVAR=hello                 # shell variable: this shell only
-bash -c 'echo "[$MYVAR]"'   # []
-export MYVAR                # now an environment variable
-bash -c 'echo "[$MYVAR]"'   # [hello]
-
-CC=clang make               # one-off: set it for a single command
-```
-Scripts, `make` and `bash -c` all run as **child processes**, and they only inherit exported variables. `>` writes to a *file*, not a variable.
-
-> [!question]- Self-check: your script can't see `$BUILD_DIR`, even though `echo $BUILD_DIR` works in your shell. Fix it.
-> `export BUILD_DIR` (or run it as `BUILD_DIR=... ./script.sh`)
+> [!question]- Self-check: the machine is swapping. Check how much RAM and swap are used.
+> `free -h`
 
 #### Archives
+
+##### `tar -xzf … -C dir`: extract somewhere else
+Missed: 11-30 ❌ (wrote `-czvf`) · 12-01 🟡 (right `-x`, but no archive name or `-C`) · 12-01 #2 ❌ (`tar -xzvf kernel.tar.gz ~/src`, no `-C`)
+
+```bash
+tar -xzf backup.tar.gz -C /tmp/restore   # extract into /tmp/restore
+tar -xfz backup.tar.gz                   # ❌ looks for an archive named "z"
+tar -czf backup.tar.gz /tmp/restore      # ⚠️ create: overwrites backup.tar.gz
+```
+**C** = "**C**d there first": `-C dir` changes to that directory first (it must already exist). Without it, a path after the archive name means "extract only this file from inside". `-f` takes the next word, so keep `f` last.
+
+> [!question]- Self-check: unpack `src.tar.gz` into `~/build`, which exists.
+> `tar -xzf src.tar.gz -C ~/build`
 
 ##### `tar -tf`: look inside before you extract
 Missed: 11-28 ❌
@@ -240,23 +210,10 @@ List first: an archive with no top-level folder dumps its files into your curren
 > [!question]- Self-check: does `src.tar.gz` contain a `Makefile`? Don't extract it.
 > `tar -tf src.tar.gz | grep Makefile`
 
-##### `tar -xzf … -C dir`: extract somewhere else
-Missed: 11-30 ❌ (wrote `-czvf`)
-
-```bash
-tar -xzf backup.tar.gz -C /tmp/restore   # extract into /tmp/restore
-tar -xfz backup.tar.gz                   # ❌ looks for an archive named "z"
-tar -czf backup.tar.gz /tmp/restore      # ⚠️ create: overwrites backup.tar.gz
-```
-`-C dir` = change to that directory first (it must already exist). Without it, a path after the archive name means "extract only this file from inside". `-f` takes the next word, so keep `f` last.
-
-> [!question]- Self-check: unpack `src.tar.gz` into `~/build`, which exists.
-> `tar -xzf src.tar.gz -C ~/build`
-
 #### Users & system
 
 ##### `uname`: kernel and architecture
-Missed: 11-30 ❌ (didn't know it)
+Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
 
 `uname` ("unix name") tells you which kernel and machine you're on. On its own it just prints `Linux`. Flags ask for more.
 
@@ -271,7 +228,7 @@ You'll use `-r` for kernel modules: `/lib/modules/$(uname -r)/build`.
 > `uname -r`
 
 ##### `id`: your user ID and groups
-Missed: 11-30 ❌ (didn't know it)
+Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
 
 Linux tracks users and groups by number. `id` shows yours, which helps when you get "permission denied".
 
@@ -285,6 +242,16 @@ groups      # just your group names
 
 > [!question]- Self-check: are you in the `docker` group?
 > `id` (or `groups`) and look for `docker`
+
+#### Files
+
+##### `rm -i`: ask before deleting
+Missed: 11-18 ❌ · ✅ 11-18 (1 of 2 to clear)
+
+`rm -i file` asks `remove file?` before each delete. `rm -I` asks once for big deletes.
+
+> [!question]- Self-check: delete every `.o` file here, but confirm each one.
+> `rm -i *.o`
 
 #### Getting help
 
@@ -306,12 +273,6 @@ No sessions yet.
 
 ## Parked
 Out of the queue for now (it was full). Not quizzed, not cleared.
-
-##### `rm -i`: ask before deleting
-Parked 2026-11-21
-Missed: 11-18 ❌ · ✅ 11-18 (1 of 2 to clear)
-
-`rm -i file` asks `remove file?` before each delete. `rm -I` asks once for big deletes.
 
 ##### `whatis`: one-line description of a command
 Parked 2026-11-21
@@ -399,8 +360,43 @@ Plain grep treats `|` as a literal character. `-E` makes it mean "or". Put the w
 > [!question]- Self-check: lines with `fail` or `panic` in `dmesg` output, any case.
 > `dmesg | grep -iE 'fail|panic'`
 
+Last 10 only.
+##### `sort -o f f`: don't redirect into the file you're reading
+Parked 2026-12-01
+Missed: 11-23 ❌ · ✅ 11-26 (1 of 2 to clear)
+
+```bash
+sort names.txt > names.txt        # ❌ file ends up empty
+sort -o names.txt names.txt       # ✅ sort writes it safely
+sort names.txt > tmp && mv tmp names.txt   # ✅ works for any command
+```
+The shell sets up `> names.txt` **before** the command runs, and `>` truncates the file to zero bytes. Then `sort` reads an empty file. `>>` doesn't fix it: it appends the sorted copy after the original lines.
+
+> [!question]- Self-check: strip blank lines from `list.txt` in place with grep.
+> `grep -v '^$' list.txt > tmp && mv tmp list.txt`
+
+##### `export`: let child processes see a variable
+Parked 2026-12-01
+Missed: 11-27 🟡 (tried `echo $MYVAR > hello`) · ✅ 11-28 (1 of 2 to clear)
+
+```bash
+MYVAR=hello                 # shell variable: this shell only
+bash -c 'echo "[$MYVAR]"'   # []
+export MYVAR                # now an environment variable
+bash -c 'echo "[$MYVAR]"'   # [hello]
+
+CC=clang make               # one-off: set it for a single command
+```
+Scripts, `make` and `bash -c` all run as **child processes**, and they only inherit exported variables. `>` writes to a *file*, not a variable.
+
+> [!question]- Self-check: your script can't see `$BUILD_DIR`, even though `echo $BUILD_DIR` works in your shell. Fix it.
+> `export BUILD_DIR` (or run it as `BUILD_DIR=... ./script.sh`)
+
 ## Cleared
 Last 10 only.
+- `Ctrl+Z` → `jobs` → `fg` — cleared 2026-12-01
+- `chmod 750` (rwx → numbers) — cleared 2026-12-01
+- `grep -l` — cleared 2026-12-01
 - `2>&1` — cleared 2026-11-27
 - `find ~ -type f -name/-size/-mtime` — cleared 2026-11-27
 - `Ctrl+R` — cleared 2026-11-26
@@ -408,9 +404,6 @@ Last 10 only.
 - `sort | uniq -c | sort -nr` — cleared 2026-11-25
 - `tr 'a-z' 'A-Z'` — cleared 2026-11-25
 - `cmd | tee -a file` — cleared 2026-11-25
-- `tail -n` (off-by-one) — cleared 2026-11-18
-- `cd -` — cleared 2026-11-19
-- `type` — cleared 2026-11-19
 
 ## Links
 

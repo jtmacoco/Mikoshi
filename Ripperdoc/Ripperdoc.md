@@ -22,8 +22,10 @@ const kindOf = p => {
   if (/quiz/i.test(p.$name)) return "quiz";
   return "core";
 };
-const labelOf = p => p.$name === "README" ? parts(p).at(-2) : null;
+const labelOf = p => p.$name === "README" ? `README (${parts(p).at(-2)})` : null;
 const ORDER = { core: 0, quiz: 1, gig: 2, result: 3 };
+// Not notes: Claude command files (tag: command) and Hex Drill data files.
+const HIDDEN = ["Optics Config", "Optics Log"];
 
 const COLUMNS = [
   { id: "note", title: "Note", value: p => p.$link,
@@ -36,7 +38,7 @@ return function RipperdocNotes() {
   const groups = dc.useMemo(() => {
     const by = {};
     for (const p of pages) {
-      if (p.$name === "CLAUDE" || parts(p).length < 2) continue;
+      if (p.$name === "CLAUDE" || p.$tags.includes("#command") || HIDDEN.includes(p.$name) || parts(p).length < 2) continue;
       (by[parts(p)[0]] ??= []).push(p);
     }
     return Object.keys(by).sort().map(key => ({

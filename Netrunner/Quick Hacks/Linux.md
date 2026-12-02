@@ -147,6 +147,8 @@ created: 2026-08-15
 | ----------- | -------------------------- |
 | `chmod 755` | rwx r-x r-x                |
 | `chmod 644` | rw- r-- r--                |
+| `chmod 750` | rwx r-x --- (group can run, others locked out) |
+| `stat -c '%a %n' file` | Print permissions as a number (`750 file`) |
 | `sudo !!`   | Rerun last command as sudo |
 | `chown -R`  | Recursive ownership change |
 
@@ -177,6 +179,7 @@ created: 2026-08-15
 |---|---|
 | `tar -czf out.tar.gz dir/` | Compress directory |
 | `tar -xzf file.tar.gz` | Extract |
+| `tar -xzf file.tar.gz -C dir` | Extract into `dir` (must exist; `-C` = cd there first) |
 | `zip -r out.zip dir/` | Zip directory |
 | `unzip file.zip` | Unzip |
 

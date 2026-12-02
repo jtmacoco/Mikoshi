@@ -29,6 +29,8 @@ return function Quizzes() {
 ## All Notes
 
 ```datacorejsx
+// Hides Claude instruction files: CLAUDE.md and slash commands (tag: command).
+const isClaudeFile = p => p.$name === "CLAUDE" || p.$tags.includes("#command");
 const COLUMNS = [
   { id: "note", title: "Note", value: p => p.$link },
   { id: "status", title: "Status", value: p => p.value("status") ?? "" },
@@ -36,7 +38,7 @@ const COLUMNS = [
 ];
 return function View() {
   const pages = dc.useQuery('@page and path("Mikoshi/Ripperdoc/Linux")');
-  const rows = [...pages].filter(p => p.$path.startsWith("Mikoshi/Ripperdoc/Linux/")).sort((a, b) => b.$mtime.toMillis() - a.$mtime.toMillis());
+  const rows = [...pages].filter(p => p.$path.startsWith("Mikoshi/Ripperdoc/Linux/") && !isClaudeFile(p)).sort((a, b) => b.$mtime.toMillis() - a.$mtime.toMillis());
   return <dc.Table columns={COLUMNS} rows={rows} paging={15} />;
 };
 ```

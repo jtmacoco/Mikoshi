@@ -30,14 +30,19 @@ return function Gigs() {
 ## All Notes
 
 ```datacorejsx
+// Hides Claude instruction files: CLAUDE.md and slash commands (tag: command).
+const isClaudeFile = p => p.$name === "CLAUDE" || p.$tags.includes("#command");
+// READMEs show their gig folder, e.g. "README (01-saxpy)".
+const noteLabel = p => p.$name === "README" ? `README (${p.$path.split("/").at(-2)})` : p.$name;
 const COLUMNS = [
-  { id: "note", title: "Note", value: p => p.$link },
+  { id: "note", title: "Note", value: p => p.$link,
+    render: (link, p) => <dc.Literal value={link.withDisplay(noteLabel(p))} /> },
   { id: "status", title: "Status", value: p => p.value("status") ?? "" },
   { id: "modified", title: "Last Touched", value: p => p.$mtime.toFormat("MMM dd") },
 ];
 return function View() {
   const pages = dc.useQuery('@page and path("Mikoshi/Ripperdoc/Driver-Dev")');
-  const rows = [...pages].filter(p => p.$path.startsWith("Mikoshi/Ripperdoc/Driver-Dev/")).sort((a, b) => a.$name.localeCompare(b.$name));
+  const rows = [...pages].filter(p => p.$path.startsWith("Mikoshi/Ripperdoc/Driver-Dev/") && !isClaudeFile(p)).sort((a, b) => noteLabel(a).localeCompare(noteLabel(b)));
   return <dc.Table columns={COLUMNS} rows={rows} paging={15} />;
 };
 ```

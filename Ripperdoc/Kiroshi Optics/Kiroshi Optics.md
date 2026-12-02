@@ -12,6 +12,8 @@ Daily speed drill for reading hex and binary at a glance
 ## All Notes
 
 ```datacorejsx
+// Hides the drill's data files (they feed Hex Drill and are linked below).
+const HIDDEN = ["Optics Config", "Optics Log"];
 const COLUMNS = [
   { id: "note", title: "Note", value: p => p.$link },
   { id: "status", title: "Status", value: p => p.value("status") ?? "" },
@@ -19,7 +21,7 @@ const COLUMNS = [
 ];
 return function View() {
   const pages = dc.useQuery('@page and path("Mikoshi/Ripperdoc/Kiroshi Optics")');
-  const rows = [...pages].filter(p => p.$path.startsWith("Mikoshi/Ripperdoc/Kiroshi Optics/")).sort((a, b) => a.$name.localeCompare(b.$name));
+  const rows = [...pages].filter(p => p.$path.startsWith("Mikoshi/Ripperdoc/Kiroshi Optics/") && !HIDDEN.includes(p.$name)).sort((a, b) => a.$name.localeCompare(b.$name));
   return <dc.Table columns={COLUMNS} rows={rows} paging={15} />;
 };
 ```

@@ -311,6 +311,13 @@ git config --get user.email       # one value
 git config --global core.editor nvim   # editor for commit messages, every repo
 ```
 
+**Help**
+
+```bash
+git log -h        # quick flag summary in the terminal
+git help log      # full man page (= git log --help)
+```
+
 ---
 # git restore
 

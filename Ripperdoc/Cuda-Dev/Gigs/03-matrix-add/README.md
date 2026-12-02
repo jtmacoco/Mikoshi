@@ -39,9 +39,9 @@ Use 32 threads per warp (threads are numbered along x first) and 32 B sectors.
 |                                                          | Your prediction                                                                |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Bytes moved per element, and total (GB)                  | 12 bytes moved per element,total bytes: 0.537460896, total bytes moved:1.61 GB |
-| FLOPs per element, arithmetic intensity                  | 1, 1/12 or 0.08                                                                |
+| FLOPs per element, arithmetic intensity                  | FLOPs per element 1, arithmetic intensity 1/12 or 0.08                         |
 | Bound (memory / compute / latency)?                      | memory                                                                         |
-| Ideal time (ms)                                          |                                                                                |
+| Ideal time (ms)                                          | 4.48ms                                                                         |
 | A, block 32×8: distinct sectors one warp reads from `a`  |                                                                                |
 | B, block 32×8: distinct sectors one warp reads from `a`  |                                                                                |
 | B, block 256×1: distinct sectors one warp reads from `a` |                                                                                |

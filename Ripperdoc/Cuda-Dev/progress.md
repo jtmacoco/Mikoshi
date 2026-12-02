@@ -26,11 +26,11 @@ created: 2026-10-25
 - Where I run: local Arch Linux desktop (Hyprland); GPU also drives the display, so desktop apps (Firefox, etc.) share it. Close heavy GPU apps before benchmarking.
 
 ## Current level
-Level 2: Memory access and 2D work. Level 1 cleared on 2026-11-27: 01-saxpy (91.9% BW) and 02-error-checking pass review, and all Level 1 concepts are at 3. Now on `Gigs/03-matrix-add` (assigned 2026-11-30), then the transpose ladder.
+Level 2: Memory access and 2D work. Level 1 cleared on 2026-11-27: 01-saxpy (91.9% BW) and 02-error-checking pass review, and all Level 1 concepts are at 3. Now on `Gigs/03-matrix-add` (predictions half done as of 2026-12-01; sector-count rows next), then the transpose ladder.
 
 ## Weak spots
-- Roofline / back-of-envelope: couldn't count bytes/FLOPs or compute AI and ideal time for SAXPY (Q4). Core interview skill.
-- Memory coalescing: didn't spot `threadIdx.x` mapped to row (strided access) in a 2D kernel (Q1).
+- Roofline / back-of-envelope: bytes/AI now right unaided (12-01), but forgot ideal time = bytes / BW twice. Core interview skill.
+- Memory coalescing / counting sectors: didn't spot `threadIdx.x` mapped to row (Q1); 12-01 couldn't turn "sectors per warp" into steps, mixed up A/B mappings. Use the 4-step recipe in [[memory-coalescing]].
 - When shared memory helps: suggested tiling for a no-reuse elementwise kernel; missed that the blur benefits (Q1 follow-up).
 - Occupancy calculation: couldn't work out blocks/SM from regs, smem, threads (Q2).
 - Complete answers: 11-27 quiz had 3 partials from missing scope/reasons, not wrong ideas. Practice stating which/how much/why.
@@ -47,11 +47,11 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 | compute-sanitizer (memcheck / initcheck) | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q3 partial: right tool (initcheck), didn't say what it reports. 02: read memcheck report (kernel, line, thread/block, bytes past alloc) and initcheck. Mistake: matched addresses across runs (must be same run, same tool) |
 | CUDA_CHECK macro (preprocessor) | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q2 ✓: spotted wrapped void launch, missing do/while (redefinition + if/else), #call; missed missing exit. 02: missing `;`, didn't know `#arg`, called `CUDA_CHECK()` empty, wrapped void kernel launch, put Sync inside macro. do/while(0) + single eval right unprompted |
 | 2D indexing (x → contiguous dim) | 2 | 1 | – | 2026-11-08 | Mapped row from threadIdx.x went unnoticed (Q1) |
-| Memory coalescing | 2 | 1 | 2026-11-20 | 2026-11-08 | Q1. 01-saxpy: 1D idx coalesced correctly (trivial case, not yet 2D) |
+| Memory coalescing | 2 | 1 | 2026-12-01 | 2026-11-08 | Q1. 01-saxpy: 1D idx coalesced correctly (trivial case, not yet 2D). 03 (12-01): understood warps + coalescing in words but couldn't turn README sector questions into steps; needed worked example (A 32×8 = 4 sectors, help level 4). On B: kept A's mapping (thread 1 → (0,1), should be (1,0)) and wrote float index 33 [[memory-coalescing]] |
 | When shared memory helps (data reuse) | 2 | 1 | – | 2026-11-08 | Proposed smem for elementwise; missed blur (Q1 follow-up) |
 | Warps / SIMT / divergence | 3 | 2 | – | 2026-11-08 | Warp definition right; didn't explain divergence (Q5) |
 | Occupancy & its limiters | 3 | 2 | 2026-11-21 | 2026-11-08 | Couldn't compute (Q2). 01-saxpy sweep: knew 16-block cap limits tpb=32, but couldn't turn it into occupancy %; re-explained min-over-limits method (help level 2). 2026-11-21: computed tpb 64/256/1024 correctly unaided, incl. round-down for 1024 and seeing thread cap take over at 256 [[occupancy]] |
-| Roofline / arithmetic intensity | 3 | 1 | 2026-11-30 | 2026-11-08 | Couldn't compute for SAXPY (Q4). 01-saxpy: got 12 B/elem right, slipped 10× on total (16.08 GB vs 1.61), needed "show me" for time = bytes / BW. 03-matrix-add (11-30): asked for the bytes formula, 1e9 and what n is [[roofline]] [[bytes-moved]] [[arithmetic-intensity]] |
+| Roofline / arithmetic intensity | 3 | 1 | 2026-12-01 | 2026-11-08 | Couldn't compute for SAXPY (Q4). 01-saxpy: got 12 B/elem right, slipped 10× on total (16.08 GB vs 1.61), needed "show me" for time = bytes / BW. 03-matrix-add (11-30): asked for the bytes formula, 1e9 and what n is. 12-01: bytes/AI/bound rows right unaided; asked for ideal-time formula again (level 2), then got 4.48 ms ✓ [[roofline]] [[bytes-moved]] [[arithmetic-intensity]] |
 | Little's law / latency hiding | 3 | 2 | 2026-11-21 | 2026-11-21 | Sweep: said warps needed "for computation" (partial); then named float4 as the ILP lever ✓ but called it "like quantization" ✗ [[littles-law]] |
 | Vectorized loads (float4) vs quantization | 3 | 2 | 2026-11-21 | 2026-11-21 | Confused float4 (same bytes, wider loads) with quantization (fewer bytes) [[littles-law]] |
 | __syncthreads placement | 4 | 2 | – | 2026-11-08 | Spotted sync-in-branch; missed sync after smem load (Q3) |
@@ -93,6 +93,9 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - [ ] 2026-11-27, 02 README: called launch-config errors "compiler" errors → they compile fine; runtime rejects the launch, seen via cudaGetLastError
 - [ ] 2026-11-27, 02 case 3 proof: credited memcheck alone for finding the broken kernel → per-launch sync localizes *which launch* (error at sync after B); sanitizer gives line + cause
 - [ ] 2026-11-30, 03-matrix-add: asked if bytes moved is Little's law → bytes moved = total traffic (bytes/elem × n); Little's law = bytes in flight at once (BW × latency), no n
+- [ ] 2026-12-01, 03 predictions: forgot ideal time formula again (2nd time) → memory-bound: time = total bytes / peak BW
+- [ ] 2026-12-01, 03 sector count: couldn't start "distinct sectors per warp" → recipe: warp's thread range → (row,col) via kernel mapping → row*w+col ×4 → /32, count distinct
+- [ ] 2026-12-01, 03 kernel B: used A's mapping (x → col) for B; float index 33 for (0,1) → re-read which index x selects; one row down = +w floats
 - [ ] 2026-11-27, quiz Q1b: gave only "add a check between launches" → must be sync+check per launch; second way: compute-sanitizer / CUDA_LAUNCH_BLOCKING=1
 - [ ] 2026-11-27, quiz Q2: missed that the macro never exits → print + exit(EXIT_FAILURE), else code runs on bad state
 - [ ] 2026-11-27, quiz Q3/Q5: answers right but incomplete (no affected range, no tool output, no reasons) → always state scope + why (interview habit)
@@ -107,6 +110,12 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 
 ## Session log
 <!-- The tutor adds an entry here at the end of each session. Newest first. -->
+### 2026-12-01: Gigs/03-matrix-add (predictions)
+- Status: in-progress (session ended at wrap-up). Prediction rows 1–4 done (12 B, 1.61 GB, AI 0.083, memory-bound, 4.48 ms ✓). Sector rows not done
+- Highest help level: 4 (worked example for sector counting: A, 32×8 → 4 sectors)
+- Struggled with: ideal-time formula (asked again); translating the sector questions into steps; B table: thread 1 written as (0,1) with index 33 (A's mapping, wrong index)
+- Notes written: [[memory-coalescing]] (4-step recipe, coalesced + strided w=4 example, warp membership for 16×16)
+- Next: redo B table (threads 0,1,2,31, w=16392) → row 2; row 3 (B 256×1: find warp 0 first); rows 4–5; then write kernels + grids, `make run`
 ### 2026-11-30: Gigs/03-matrix-add (assigned)
 - Status: in-progress, not started (predictions first)
 - Harness verified with a scratch solution: target reachable (A ≥306 GB/s at 16×16), stub fails with "invalid argument" at the GetLastError check, memcheck clean. `ncu` fails with ERR_NVGPUCTRPERM (counter permission, needs root; not changed)
