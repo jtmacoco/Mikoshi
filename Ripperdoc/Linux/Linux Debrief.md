@@ -10,7 +10,7 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-01 Linux Quiz 2]]
+Built from: [[2026-12-02 Linux Quiz]]
 
 ## Notes
 
@@ -54,7 +54,7 @@ fg              # pull it back to the foreground
 #### Permissions
 
 ##### `chown user:group file`: change the owner
-Missed: 12-01 🟡 (no file name)
+Missed: 12-01 🟡 (no file name) · ✅ 12-02 (1 of 2 to clear)
 
 ```bash
 sudo chown jt:devs server.log   # owner jt, group devs
@@ -68,22 +68,8 @@ The target goes **last**, just like `chmod`. Without it you get `missing operand
 
 #### Processes
 
-##### `pgrep`: find a PID by name
-Missed: 11-23 🟡 (⚡ L3 preview) · 11-26 🟡 (⚡ L3 preview, `pgrep Firefox`) · ✅ 11-27 (1 of 2 to clear)
-
-```bash
-pgrep firefox        # PIDs only
-pgrep -a firefox     # PID + full command line
-pkill firefox        # skip the lookup, send SIGTERM
-kill -9 1234         # force-kill one PID
-```
-`pgrep` and `pkill` match names the same way, and the match is **case-sensitive**: the process is `firefox`, not `Firefox`. Use `-i` to ignore case. `pgrep` shows the PID, `pkill` sends the signal.
-
-> [!question]- Self-check: check whether any `qemu` process is still running.
-> `pgrep -a qemu`. No output means none.
-
 ##### `kill` / `pkill` vs `-9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`)
+Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT)
 
 ```bash
 kill 1234       # SIGTERM (15): "please quit", the default
@@ -91,6 +77,13 @@ kill -9 1234    # SIGKILL: dies instantly, can't be caught or ignored
 pkill -9 firefox
 kill -l         # list all signals
 ```
+| Signal | Number | Sent by |
+|---|---|---|
+| SIGINT | 2 | `Ctrl+C` |
+| SIGTERM | 15 | plain `kill` / `pkill` |
+| SIGKILL | 9 | `kill -9` |
+| SIGHUP | 1 | terminal / SSH closing (`nohup` ignores it) |
+
 `kill` and `pkill` both default to SIGTERM. Try that first. SIGTERM lets the program **clean up** (save, release locks, delete temp files). SIGKILL skips all of that, so it can leave corrupt files or stale locks. There's no `-f` flag.
 
 > [!question]- Self-check: `qemu` hangs and ignores `pkill qemu`. Next step?
@@ -129,7 +122,7 @@ for f in *.sh; do chmod +x "$f"; echo "$f"; done    # ✅
 #### Exit codes
 
 ##### `$?`: did the last command work?
-Missed: 12-01 #2 🟡 (⚡ L4 preview, knew non-zero = error, not what `$?` is)
+Missed: 12-01 #2 🟡 (⚡ L4 preview, knew non-zero = error, not what `$?` is) · ✅ 12-02 (⚡ preview, 1 of 2 to clear)
 
 Every command finishes with an **exit code**: `0` = success, anything else = failure. `$?` holds the code from the command that just finished.
 
@@ -160,7 +153,7 @@ Without `*` you get one total for the whole folder. `sort -n` ignores the units 
 > `du -sh * | sort -h | tail -3`
 
 ##### `free -h`: how much RAM is left
-Missed: 12-01 ❌ (answered `df -h`)
+Missed: 12-01 ❌ (answered `df -h`) · ✅ 12-02 (1 of 2 to clear)
 
 ```bash
 free -h     # RAM + swap, human-readable
@@ -174,7 +167,7 @@ Read the `available` column, not `free`. Linux uses spare RAM as disk cache and 
 #### Archives
 
 ##### `tar -xzf … -C dir`: extract somewhere else
-Missed: 11-30 ❌ (wrote `-czvf`) · 12-01 🟡 (right `-x`, but no archive name or `-C`) · 12-01 #2 ❌ (`tar -xzvf kernel.tar.gz ~/src`, no `-C`)
+Missed: 11-30 ❌ (wrote `-czvf`) · 12-01 🟡 (right `-x`, but no archive name or `-C`) · 12-01 #2 ❌ (`tar -xzvf kernel.tar.gz ~/src`, no `-C`) · 12-02 🟡 (`tar -xzvf -C ~/configs`, no archive name)
 
 ```bash
 tar -xzf backup.tar.gz -C /tmp/restore   # extract into /tmp/restore
@@ -185,6 +178,18 @@ tar -czf backup.tar.gz /tmp/restore      # ⚠️ create: overwrites backup.tar.
 
 > [!question]- Self-check: unpack `src.tar.gz` into `~/build`, which exists.
 > `tar -xzf src.tar.gz -C ~/build`
+
+##### `tar -czf`: create a compressed archive
+Missed: 12-02 🟡 (wrote `tar -czvf -r notes-backup.tar.gz notes`)
+
+```bash
+tar -czf notes-backup.tar.gz notes/       # ✅
+tar -czvf -r notes-backup.tar.gz notes    # ❌ creates an archive named "-r"
+```
+`f` grabs the **next word** as the archive name, so the name must come right after the flags. tar always recurses into directories, so it doesn't need `-r`. In tar, `-r` means **append**. The `-r` habit comes from `cp -r`, `rm -r` and `zip -r`.
+
+> [!question]- Self-check: pack `src/` and `Makefile` into `kernel.tar.gz`.
+> `tar -czf kernel.tar.gz src/ Makefile`
 
 ##### `tar -tf`: look inside before you extract
 Missed: 11-28 ❌
@@ -211,6 +216,19 @@ List first: an archive with no top-level folder dumps its files into your curren
 > `tar -tf src.tar.gz | grep Makefile`
 
 #### Users & system
+
+##### `hostname`: which machine am I on?
+Missed: 12-02 ❌ (answered `whoami`)
+
+```bash
+hostname     # box2
+whoami       # jt (your user, can be the same on every box)
+uname -n     # same as hostname
+```
+Your prompt usually shows both as `user@host`.
+
+> [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
+> `hostname`
 
 ##### `uname`: kernel and architecture
 Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
@@ -242,16 +260,6 @@ groups      # just your group names
 
 > [!question]- Self-check: are you in the `docker` group?
 > `id` (or `groups`) and look for `docker`
-
-#### Files
-
-##### `rm -i`: ask before deleting
-Missed: 11-18 ❌ · ✅ 11-18 (1 of 2 to clear)
-
-`rm -i file` asks `remove file?` before each delete. `rm -I` asks once for big deletes.
-
-> [!question]- Self-check: delete every `.o` file here, but confirm each one.
-> `rm -i *.o`
 
 #### Getting help
 
@@ -375,6 +383,15 @@ The shell sets up `> names.txt` **before** the command runs, and `>` truncates t
 > [!question]- Self-check: strip blank lines from `list.txt` in place with grep.
 > `grep -v '^$' list.txt > tmp && mv tmp list.txt`
 
+##### `rm -i`: ask before deleting
+Parked 2026-12-02
+Missed: 11-18 ❌ · ✅ 11-18 (1 of 2 to clear)
+
+`rm -i file` asks `remove file?` before each delete. `rm -I` asks once for big deletes.
+
+> [!question]- Self-check: delete every `.o` file here, but confirm each one.
+> `rm -i *.o`
+
 ##### `export`: let child processes see a variable
 Parked 2026-12-01
 Missed: 11-27 🟡 (tried `echo $MYVAR > hello`) · ✅ 11-28 (1 of 2 to clear)
@@ -394,6 +411,7 @@ Scripts, `make` and `bash -c` all run as **child processes**, and they only inhe
 
 ## Cleared
 Last 10 only.
+- `pgrep` — cleared 2026-12-02
 - `Ctrl+Z` → `jobs` → `fg` — cleared 2026-12-01
 - `chmod 750` (rwx → numbers) — cleared 2026-12-01
 - `grep -l` — cleared 2026-12-01
@@ -403,7 +421,6 @@ Last 10 only.
 - `cut -d -f` — cleared 2026-11-25
 - `sort | uniq -c | sort -nr` — cleared 2026-11-25
 - `tr 'a-z' 'A-Z'` — cleared 2026-11-25
-- `cmd | tee -a file` — cleared 2026-11-25
 
 ## Links
 

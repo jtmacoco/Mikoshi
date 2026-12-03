@@ -300,12 +300,22 @@ git commit -m "Stop tracking node_modules"
 /build/      # root build/ only
 build/       # build/ at any depth (src/build/ too)
 ```
+
+**Negation**
+
+```gitignore
+*.o
+!boot.o      # un-ignore; must come AFTER the pattern it overrides
+```
+Can't rescue a file inside an ignored folder.
 `git check-ignore -v <path>` shows which rule matched.
 
 ---
 # git config
 
 ```bash
+git config --global user.name "Night Runner"    # quote values with spaces
+git config --global user.email "runner@nc.net"
 git config --list --show-origin   # every setting + which file it came from
 git config --get user.email       # one value
 git config --global core.editor nvim   # editor for commit messages, every repo

@@ -110,6 +110,7 @@ created: 2026-08-15
 | Command | Action |
 |---|---|
 | `ps aux` | All running processes |
+| `pgrep -a name` | PID(s) by name, with full command line (case-sensitive) |
 | `htop` | Interactive process viewer |
 | `kill -9 PID` | Force kill process |
 | `killall name` | Kill by process name |

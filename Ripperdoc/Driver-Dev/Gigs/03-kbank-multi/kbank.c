@@ -57,7 +57,13 @@ static ssize_t kbank_write(struct file *flip, const char __user *ubuf, size_t co
 static int kbank_open(struct inode *inode, struct file *flip)
 {
 	//TODO
+	int access_mode = flip->f_flags & O_ACCMODE;
 	unsigned int minor = iminor(inode);
+
+	if ( (access_mode == O_WRONLY || access_mode == O_RDWR) && (flip->f_flags & O_TRUNC) ) {
+
+	}
+
 	ctx.banks[minor]
 	return nonseekable_open(inode, flip);
 }

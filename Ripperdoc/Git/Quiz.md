@@ -19,12 +19,12 @@ Say **"jack in git"** to start. Review [[Git Debrief]] first.
 | Field | Value |
 |---|---|
 | Current level | 1 — Street Kid |
-| Sessions at this level | 10 |
+| Sessions at this level | 11 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 5 |
-| Total sessions | 10 |
-| Last session | 2026-12-01 — 78% |
+| ⚡ Preview hits at level | 6 |
+| Total sessions | 11 |
+| Last session | 2026-12-02 — 72% |
 
 | Say | Runs |
 |---|---|
@@ -39,21 +39,15 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| `git diff` vs `--staged` (which pair each compares) | 1 | 7 | 0 | 2026-12-01 |
-| `git diff --staged` (HEAD → index) | 1 | 7 | 0 | 2026-12-01 |
-| `git branch -d` vs `-D` (`-d` deletes merged, refuses unmerged) | 2 | 5 | 1 | 2026-12-01 |
-| `git show HEAD~N` (pick a commit; not `diff`, not `-n`) | 1 | 5 | 0 | 2026-12-01 |
-| `git log --oneline -n N` (`log` lists, `show` opens one) | 1 | 4 | 0 | 2026-12-01 |
-| `git config --global core.editor` | 1 | 3 | 1 | 2026-12-01 |
-| `git status -s` new files (`A`/`AM` = new + staged, `??` = never added) | 1 | 2 | 0 | 2026-11-30 |
-| `git add -A` vs `.` (same from root; only `-u`/`commit -a` skip new files) | 1 | 2 | 0 | 2026-12-01 |
-| `git status -s` after a commit (committed files disappear) | 1 | 1 | 1 | 2026-12-01 |
-| `.gitignore` negation (`!file`, after the pattern it overrides) | 1 | 1 | 1 | 2026-12-01 |
-| `git init` (new repo; `clone` copies an existing one) | 1 | 1 | 1 | 2026-11-30 |
-| `git add <file>` (stage only the files you name) | 1 | 1 | 1 | 2026-11-30 |
-| `git rm --cached` (keeps file, stages deletion: `D ` + `??`) | 1 | 1 | 1 | 2026-11-30 |
-| `git commit -a` (all tracked edits, never new files) | 1 | 1 | 1 | 2026-11-30 |
-| `git config --global user.name/user.email` (quote the value) | 1 | 1 | 1 | 2026-11-26 |
+| `git diff` vs `--staged` (which pair each compares) | 1 | 7 | 1 | 2026-12-02 |
+| `git diff --staged` (HEAD → index) | 1 | 7 | 1 | 2026-12-02 |
+| `git show HEAD~N` (pick a commit; not `diff`, not `-n`) | 1 | 6 | 0 | 2026-12-02 |
+| `git log --oneline -n N` (`log` lists, `show` opens one) | 1 | 5 | 0 | 2026-12-02 |
+| `git status -s` after a commit (committed files disappear) | 1 | 2 | 0 | 2026-12-02 |
+| `git rm --cached` (keeps file, stages deletion: `D ` + `??`) | 1 | 2 | 0 | 2026-12-02 |
+| `git status -s` new files (`A`/`AM` = new + staged, `??` = never added) | 1 | 2 | 1 | 2026-12-02 |
+| `git add -A` vs `.` (same from root; only `-u`/`commit -a` skip new files) | 1 | 2 | 1 | 2026-12-02 |
+| `.gitignore` `dir/*.ext` (`*` doesn't cross `/`; `dir/**/*.ext` for any depth) | 1 | 1 | 0 | 2026-12-02 |
 
 ### Parked
 
@@ -143,6 +137,7 @@ Newest first. Full details live in [[Git Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-02 Git Quiz\|2026-12-02]] | 1 — Street Kid | 6.5 / 9 (72%) | none | `diff`/`--staged` ✅ at last; 7 cleared; `log`/`show` swap + `rm --cached` column weakest |
 | [[2026-12-01 Git Quiz\|2026-12-01]] | 1 — Street Kid | 7 / 9 (78%) | none | `-h` + ` M` cleared; first ✅ on 4 items; `--staged` + `log`/`show` swap weakest |
 | [[2026-11-30 Git Quiz\|2026-11-30]] | 1 — Street Kid | 6 / 9 (67%) | none | Deletions cleared; 6 items got a first ✅; diffs + `show` vs `diff` + dropped flags weakest |
 | [[2026-11-28 Git Quiz\|2026-11-28]] | 1 — Street Kid | 5 / 9 (56%) | none | `branch -d` + deletions ✅; streak reset; selective staging + diff output + `git init` weakest |
