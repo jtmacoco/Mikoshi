@@ -42,9 +42,9 @@ Use 32 threads per warp (threads are numbered along x first) and 32 B sectors.
 | FLOPs per element, arithmetic intensity                  | FLOPs per element 1, arithmetic intensity 1/12 or 0.08                         |
 | Bound (memory / compute / latency)?                      | memory                                                                         |
 | Ideal time (ms)                                          | 4.48ms                                                                         |
-| A, block 32×8: distinct sectors one warp reads from `a`  |                                                                                |
-| B, block 32×8: distinct sectors one warp reads from `a`  |                                                                                |
-| B, block 256×1: distinct sectors one warp reads from `a` |                                                                                |
+| A, block 32×8: distinct sectors one warp reads from `a`  | 4 sectors (128 B moved, 100%)                                                  |
+| B, block 32×8: distinct sectors one warp reads from `a`  | 32 sectors (1024 B moved, 12.5%)                                               |
+| B, block 256×1: distinct sectors one warp reads from `a` | 32 sectors (same as 32×8)                                                      |
 | A time (ms) and B time (ms) at 16×16                     |                                                                                |
 | Does block shape change A? Change B? Why?                |                                                                                |
 

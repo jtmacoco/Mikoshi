@@ -19,12 +19,12 @@ Say **"jack in git"** to start. Review [[Git Debrief]] first.
 | Field | Value |
 |---|---|
 | Current level | 1 — Street Kid |
-| Sessions at this level | 11 |
-| Streak (≥80%) | 0 |
+| Sessions at this level | 12 |
+| Streak (≥80%) | 1 |
 | Streak (<50%) | 0 |
 | ⚡ Preview hits at level | 6 |
-| Total sessions | 11 |
-| Last session | 2026-12-02 — 72% |
+| Total sessions | 12 |
+| Last session | 2026-12-03 — 89% |
 
 | Say | Runs |
 |---|---|
@@ -39,15 +39,16 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| `git diff` vs `--staged` (which pair each compares) | 1 | 7 | 1 | 2026-12-02 |
-| `git diff --staged` (HEAD → index) | 1 | 7 | 1 | 2026-12-02 |
-| `git show HEAD~N` (pick a commit; not `diff`, not `-n`) | 1 | 6 | 0 | 2026-12-02 |
-| `git log --oneline -n N` (`log` lists, `show` opens one) | 1 | 5 | 0 | 2026-12-02 |
-| `git status -s` after a commit (committed files disappear) | 1 | 2 | 0 | 2026-12-02 |
-| `git rm --cached` (keeps file, stages deletion: `D ` + `??`) | 1 | 2 | 0 | 2026-12-02 |
+| `git show HEAD~N` (pick a commit; not `diff`, not `-n`) | 1 | 6 | 1 | 2026-12-03 |
+| `git log --oneline -n N` (`log` lists, `show` opens one) | 1 | 5 | 1 | 2026-12-03 |
+| `git status -s` after a commit (committed files disappear) | 1 | 2 | 1 | 2026-12-03 |
+| `git rm --cached` (keeps file, stages deletion: `D ` + `??`) | 1 | 2 | 1 | 2026-12-03 |
+| `.gitignore` `dir/*.ext` (`*` doesn't cross `/`; `dir/**/*.ext` for any depth) | 1 | 2 | 0 | 2026-12-03 |
 | `git status -s` new files (`A`/`AM` = new + staged, `??` = never added) | 1 | 2 | 1 | 2026-12-02 |
 | `git add -A` vs `.` (same from root; only `-u`/`commit -a` skip new files) | 1 | 2 | 1 | 2026-12-02 |
-| `.gitignore` `dir/*.ext` (`*` doesn't cross `/`; `dir/**/*.ext` for any depth) | 1 | 1 | 0 | 2026-12-02 |
+| `.gitignore` anchoring (slash at start/middle = tied to `.gitignore`'s folder) | 1 | 1 | 0 | 2026-12-03 |
+| `git mv` status (`R  old -> new`, staged rename) | 1 | 1 | 0 | 2026-12-03 |
+| `git switch -c` (modern `checkout -b`) | 2 | 1 | 0 | 2026-12-03 |
 
 ### Parked
 
@@ -137,6 +138,7 @@ Newest first. Full details live in [[Git Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-03 Git Quiz\|2026-12-03]] | 1 — Street Kid | 8 / 9 (89%) | none | Best yet (streak 1/2); diff pair cleared; `log`/`show` clean; `.gitignore` anchoring + `git mv` status weakest |
 | [[2026-12-02 Git Quiz\|2026-12-02]] | 1 — Street Kid | 6.5 / 9 (72%) | none | `diff`/`--staged` ✅ at last; 7 cleared; `log`/`show` swap + `rm --cached` column weakest |
 | [[2026-12-01 Git Quiz\|2026-12-01]] | 1 — Street Kid | 7 / 9 (78%) | none | `-h` + ` M` cleared; first ✅ on 4 items; `--staged` + `log`/`show` swap weakest |
 | [[2026-11-30 Git Quiz\|2026-11-30]] | 1 — Street Kid | 6 / 9 (67%) | none | Deletions cleared; 6 items got a first ✅; diffs + `show` vs `diff` + dropped flags weakest |

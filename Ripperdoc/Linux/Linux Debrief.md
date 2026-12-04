@@ -10,7 +10,7 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-02 Linux Quiz]]
+Built from: [[2026-12-03 Linux Quiz]]
 
 ## Notes
 
@@ -69,7 +69,7 @@ The target goes **last**, just like `chmod`. Without it you get `missing operand
 #### Processes
 
 ##### `kill` / `pkill` vs `-9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT)
+Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag")
 
 ```bash
 kill 1234       # SIGTERM (15): "please quit", the default
@@ -85,6 +85,11 @@ kill -l         # list all signals
 | SIGHUP | 1 | terminal / SSH closing (`nohup` ignores it) |
 
 `kill` and `pkill` both default to SIGTERM. Try that first. SIGTERM lets the program **clean up** (save, release locks, delete temp files). SIGKILL skips all of that, so it can leave corrupt files or stale locks. There's no `-f` flag.
+
+**Why SIGKILL can't be ignored:** it's never delivered to the program. The kernel removes the process directly, so there's no handler to catch it. The `-9` is just the number. The kernel is what makes it unstoppable.
+
+> [!question]- Self-check: why can a program clean up after `kill` but not after `kill -9`?
+> SIGTERM (15) is delivered and the program can catch it. SIGKILL (9) is handled by the kernel, so the program never runs again.
 
 > [!question]- Self-check: `qemu` hangs and ignores `pkill qemu`. Next step?
 > `pkill -9 qemu`
@@ -137,17 +142,48 @@ make || echo "build failed"
 > [!question]- Self-check: run `grep -q TODO main.c` and print `found` only if it matched.
 > `grep -q TODO main.c && echo found` (or check `[ $? -eq 0 ]`)
 
+#### Conditionals
+
+##### `if [ -f file ]`: run something only if a file exists
+Missed: 12-03 ❌ (⚡ L4 preview, wrote `fi config.yaml; echo "found"; done`)
+
+`if` runs a test. If the test passes (exit code 0), the `then` part runs. Otherwise the `else` part runs. `fi` (`if` backwards) closes it.
+
+```bash
+if [ -f config.yaml ]; then
+    echo "found"
+else
+    echo "missing"
+fi
+
+# one-liner form
+if [ -f config.yaml ]; then echo found; else echo missing; fi
+```
+| Test | True if |
+|---|---|
+| `-f path` | it exists and is a regular file |
+| `-d path` | it exists and is a directory |
+| `-e path` | anything exists there |
+| `-z "$v"` | the string is empty |
+
+- `[` is a command, so it needs spaces: `[ -f x ]`, not `[-f x]`.
+- `then` needs a `;` or a new line before it, just like `do` in a loop.
+- Don't mix in loop words: loops use `do … done`, `if` uses `then … fi`.
+
+> [!question]- Self-check: print `no build dir` if `build/` doesn't exist.
+> `if [ ! -d build ]; then echo "no build dir"; fi` (or `[ -d build ] || echo "no build dir"`)
+
 #### Disk usage
 
 ##### `du -sh * | sort -h`: what's eating the space
-Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 (1 of 2 to clear)
+Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 · 12-03 🟡 (`du -ah`, no `tail -3`)
 
 ```bash
 du -sh * | sort -h    # biggest last
 ```
 `du` sums up everything inside each folder, which `ls -lh` doesn't do. `-s` gives one total per item, `-h` makes sizes readable, and `sort -h` understands `K`/`M`/`G`.
 
-Without `*` you get one total for the whole folder. `sort -n` ignores the units (`900K` sorts above `2G`), and `-r` puts the biggest first.
+Without `*` you get one total for the whole folder. `sort -n` ignores the units (`900K` sorts above `2G`), and `-r` puts the biggest first. `-a` lists **every file** in the whole tree, so don't use it here. Add `| tail -3` to keep only the 3 biggest.
 
 > [!question]- Self-check: show only the 3 biggest items here.
 > `du -sh * | sort -h | tail -3`
@@ -167,7 +203,7 @@ Read the `available` column, not `free`. Linux uses spare RAM as disk cache and 
 #### Archives
 
 ##### `tar -xzf … -C dir`: extract somewhere else
-Missed: 11-30 ❌ (wrote `-czvf`) · 12-01 🟡 (right `-x`, but no archive name or `-C`) · 12-01 #2 ❌ (`tar -xzvf kernel.tar.gz ~/src`, no `-C`) · 12-02 🟡 (`tar -xzvf -C ~/configs`, no archive name)
+Missed: 11-30 ❌ (wrote `-czvf`) · 12-01 🟡 (right `-x`, but no archive name or `-C`) · 12-01 #2 ❌ (`tar -xzvf kernel.tar.gz ~/src`, no `-C`) · 12-02 🟡 (`tar -xzvf -C ~/configs`, no archive name) · ✅ 12-03 (1 of 2 to clear)
 
 ```bash
 tar -xzf backup.tar.gz -C /tmp/restore   # extract into /tmp/restore
@@ -218,14 +254,15 @@ List first: an archive with no top-level folder dumps its files into your curren
 #### Users & system
 
 ##### `hostname`: which machine am I on?
-Missed: 12-02 ❌ (answered `whoami`)
+Missed: 12-02 ❌ (answered `whoami`) · 12-03 🟡 (answered `uname` / `uname -a`)
 
 ```bash
 hostname     # box2
 whoami       # jt (your user, can be the same on every box)
 uname -n     # same as hostname
+uname        # Linux (kernel name, not the machine)
 ```
-Your prompt usually shows both as `user@host`.
+Your prompt usually shows both as `user@host`. `whoami` = who, `hostname` = which machine, `uname` = which kernel.
 
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
@@ -260,20 +297,6 @@ groups      # just your group names
 
 > [!question]- Self-check: are you in the `docker` group?
 > `id` (or `groups`) and look for `docker`
-
-#### Getting help
-
-##### `--help | grep` / `man` then `/word`: find a flag
-Missed: 11-18 ❌
-
-```bash
-ls --help | grep -i size    # → -S sort by size
-man ls    # then type /size, press n for the next match
-```
-`apropos` finds *commands*, not flags.
-
-> [!question]- Self-check: find the `grep` flag that counts matches.
-> `grep --help | grep -i count` → `-c`
 
 ### Kernel track
 
@@ -408,6 +431,19 @@ Scripts, `make` and `bash -c` all run as **child processes**, and they only inhe
 
 > [!question]- Self-check: your script can't see `$BUILD_DIR`, even though `echo $BUILD_DIR` works in your shell. Fix it.
 > `export BUILD_DIR` (or run it as `BUILD_DIR=... ./script.sh`)
+
+##### `--help | grep` / `man` then `/word`: find a flag
+Parked 2026-12-03
+Missed: 11-18 ❌
+
+```bash
+ls --help | grep -i size    # → -S sort by size
+man ls    # then type /size, press n for the next match
+```
+`apropos` finds *commands*, not flags.
+
+> [!question]- Self-check: find the `grep` flag that counts matches.
+> `grep --help | grep -i count` → `-c`
 
 ## Cleared
 Last 10 only.

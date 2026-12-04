@@ -110,6 +110,10 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 
 ## Session log
 <!-- The tutor adds an entry here at the end of each session. Newest first. -->
+### 2026-12-03: Gigs/03-matrix-add (predictions, in progress)
+- Status: in-progress. Re-explained what the sector rows ask + A 32×8 = 4 (already worked 12-01). B 32×8 table done: mapping right (x → row, stride 16392 floats), sectors right, 32 sectors / 1024 B / 12.5% ✓
+- Slips: byte typos (64468 for 65568, 13136 for 131136); first answer was A's table because the screen cut off the question (not a misconception). Phrased "32 threads share one" for "each thread its own sector"
+- Next: README row B 256×1 (find warp 0 first), rows 4–5, then kernels + grids, `make run`
 ### 2026-12-01: Gigs/03-matrix-add (predictions)
 - Status: in-progress (session ended at wrap-up). Prediction rows 1–4 done (12 B, 1.61 GB, AI 0.083, memory-bound, 4.48 ms ✓). Sector rows not done
 - Highest help level: 4 (worked example for sector counting: A, 32×8 → 4 sectors)
