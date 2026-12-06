@@ -23,6 +23,8 @@ const TASKS = [
   { name: "Linux Quiz",      color: "#39ff14" },
   { name: "Git Quiz",        color: "#bd00ff" },
   { name: "Hex Drill",       color: "#ff8c00" },
+  { name: "Regex Drill",     color: "#2d6bff" },
+  { name: "Pattern Scan",    color: "#ff3cf2" },
 ];
 
 const sig = s => s.trim().split(/\s+/).map(w => w.length).join("-");

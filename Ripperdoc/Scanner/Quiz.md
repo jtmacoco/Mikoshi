@@ -1,0 +1,113 @@
+---
+title: Quiz
+source: "[[Scanner]]"
+tags: [ripperdoc, icebreaker, jacked-in]
+created: 2026-12-05
+---
+
+# Scanner Quiz
+
+Leetcode pattern recognition: no solving, just name the pattern and the clue. Claude follows [[Mikoshi/Ripperdoc/Scanner/CLAUDE|CLAUDE.md]] to run sessions and updates this note after each one.
+Study your level in [[Pattern Codex]], review [[Scanner Debrief]], then say **"jack in scanner"**.
+
+---
+
+## Current Status
+
+| Field | Value |
+|---|---|
+| Current level | 1 — Street Kid |
+| Sessions at this level | 1 |
+| Streak (≥80%) | 0 |
+| Streak (<50%) | 0 |
+| ⚡ Preview hits at level | 0 |
+| Total sessions | 1 |
+| Last session | [[2026-12-05 Scanner Quiz]] (72%) |
+
+| Say | Runs |
+|---|---|
+| "jack in scanner" | Full mix at current level |
+| "jack in scanner <pattern>" | Focus on one pattern and the ones it gets confused with (e.g. "sliding window") |
+| "jack in scanner rewind" | Only problems you've already solved in [[Leetcode]] |
+
+---
+
+## Review Queue
+
+Patterns or confusions I missed. An item clears after 2 ✅ in separate sessions.
+
+| Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
+|---|---|---|---|---|
+| Two pointers vs sliding window | 1 | 1 | 0 | 2026-12-05 |
+| Missed: sorted + pairs + O(1) space → two pointers | 1 | 1 | 0 | 2026-12-05 |
+| Stack: give the clue (most recent / nesting) | 1 | 1 | 0 | 2026-12-05 |
+| Missed: k closest → heap (⚡ Preview) | 2 | 1 | 0 | 2026-12-05 |
+
+### Parked
+
+Queue overflow. Not quizzed, not cleared. Returns when the queue has room, most-missed first.
+
+| Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
+|---|---|---|---|---|
+
+---
+
+## Syllabus
+
+Each level adds new patterns; all earlier ones stay in the mix.
+
+### Level 1 — Street Kid · The core five
+- Hash map / set: seen-before, counting, unsorted pair sum
+- Two pointers: sorted arrays, palindromes, in-place
+- Sliding window: contiguous subarray or substring, at most k
+- Binary search: sorted, first/last, O(log n)
+- Stack: brackets, nesting, most recent
+- Reading `n` → time budget (the constraints table in the Codex)
+- Multiple choice allowed (about half the questions)
+
+### Level 2 — Punk · Structure patterns
+- Heap / top K
+- Intervals (sort by start)
+- Prefix sum (plus hash map for "sum equals k")
+- Fast & slow pointers
+- Tree DFS vs BFS
+
+### Level 3 — Merc · Search and choices
+- Graph BFS/DFS, grid flood fill (islands)
+- BFS for shortest path in an unweighted graph or grid
+- Backtracking: all subsets, permutations, combinations
+- Greedy: a local choice that never needs undoing
+- Topological sort: prerequisites, ordering
+- Union-find: connected components, redundant edge
+
+### Level 4 — Netrunner · Dynamic programming
+- How to spot DP: "number of ways", "min/max cost", choices that overlap, recursion that repeats work
+- 1D DP (climbing stairs, house robber, decode ways)
+- 2D / grid DP (unique paths, min path sum)
+- Knapsack / subset sum (partition, coin change)
+- String DP: LCS, edit distance, palindromic substrings
+- Greedy vs DP: when greedy breaks
+
+### Level 5 — Fixer · Specialist tools
+- Monotonic stack / deque: next greater element, sliding window max
+- Trie: prefix search, word dictionaries
+- Bit manipulation: single number, counting bits, XOR tricks
+- Binary search on the answer: "minimum capacity / speed such that…"
+- Dijkstra: weighted shortest path
+
+### Level 6 — Legend · Combos and disguises
+- Binary search + greedy check
+- Bitmask DP (`n ≤ 20`)
+- Heap + greedy (task scheduling), BFS + bitmask state
+- Disguised problems: a graph hiding in a string or word puzzle, an interval problem hiding in a schedule
+- "Which of two approaches is better here, and why?"
+
+---
+
+## Session Log
+
+Newest first. Full details live in [[Scanner Results]].
+
+| Date | Level | Score | Change | Note |
+|---|---|---|---|---|
+| [[2026-12-05 Scanner Quiz]] | 1 | 6.5 / 9 (72%) | none | Two pointers vs window; stack used as a fallback guess |

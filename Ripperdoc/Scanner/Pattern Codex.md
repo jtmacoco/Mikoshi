@@ -1,0 +1,77 @@
+---
+title: Pattern Codex
+source: "[[Scanner]]"
+tags: [ripperdoc, icebreaker, jacked-in]
+created: 2026-12-05
+status: active
+---
+
+## Description
+
+Study sheet for the [[Scanner]] quiz. For each pattern: the clues that give it away, the constraints it usually comes with, the time it usually takes, and problems you've already solved. Read the section for your level before you scan. A new section is added each time you level up.
+
+## Notes
+
+### How to scan a problem
+
+1. **Shape of the input:** array, string, linked list, tree, graph, grid, intervals?
+2. **What's asked:** count, longest/shortest, exists, all combinations, kth, min/max cost?
+3. **Keywords:** sorted, contiguous, subarray, k, in-place, overlap, path…
+4. **Constraints:** `n` tells you how fast the solution has to be (table below).
+5. Name the pattern and say which clue gave it away.
+
+### Constraints → time budget
+
+| `n` up to | Budget | Usually means |
+|---|---|---|
+| 10–12 | O(n!) | Permutations, brute force |
+| 20 | O(2ⁿ) | Backtracking, bitmask |
+| 500 | O(n³) | Triple loop, interval DP |
+| 5 000 | O(n²) | Double loop, 2D DP |
+| 10⁵ – 10⁶ | O(n log n) or O(n) | Sort, heap, binary search, hash map, two pointers, sliding window |
+| 10⁹ or more | O(log n) or O(1) | Binary search on the value, math |
+
+---
+
+### Level 1 — Street Kid
+
+| Pattern | Clues | Typical time | Your problems |
+|---|---|---|---|
+| **Hash map / set** | "seen before", duplicates, count/frequency, anagram, "pair that sums to X" (unsorted), need O(1) lookups | O(n) | [[242. Valid Anagram]] · [[49. Group Anagrams]] · [[387. First Unique Character in a String]] |
+| **Two pointers** | **sorted** array, pair/triplet, palindrome, "in-place", compare from both ends, merge two sorted lists | O(n) | [[167. Two Sum II - Input Array Is Sorted]] · [[283. Move Zeroes]] · [[3884. First Matching Character From Both Ends]] |
+| **Sliding window** | **contiguous** subarray/substring, longest/shortest/max sum, "at most k", "without repeating" | O(n) | [[3. Longest Substring Without Repeating Characters]] · [[2958. Length of Longest Subarray With at Most K Frequency]] · [[3090. Maximum Length Substring With Two Occurrences]] |
+| **Binary search** | **sorted**, "find first/last", "minimum X such that", O(log n) required, n or values up to 10⁹, a yes/no that flips once | O(log n) | [[704. Binary Search]] · [[278. First Bad Version]] · [[374. Guess Number Higher or Lower]] |
+| **Stack** | matching brackets, nesting depth, "most recent", undo, evaluating expressions | O(n) | [[1614. Maximum Nesting Depth of the Parentheses]] · [[921. Minimum Add to Make Parentheses Valid]] |
+
+#### Confusables
+
+| This vs that | Tell them apart |
+|---|---|
+| Two pointers vs sliding window | Window = a **contiguous range** that grows and shrinks. Two pointers = two positions, often at opposite ends, on **sorted** data |
+| Hash map vs two pointers (pair sum) | Unsorted → hash map. Sorted → two pointers (O(1) extra space) |
+| Binary search vs two pointers | Looking for **one** position or value → binary search. Looking at **pairs** → two pointers |
+
+---
+
+### Level 2 — Punk
+
+| Pattern | Clues | Typical time | Your problems |
+|---|---|---|---|
+| **Heap / top K** | "k largest/smallest/closest", "kth", a stream of numbers, merge k sorted lists, repeatedly take the min/max | O(n log k) | [[215. Kth Largest Element in an Array]] · [[973. K Closest Points to Origin]] · [[703. Kth Largest Element in a Stream]] |
+| **Intervals** | intervals, meetings, ranges, start/end, "overlap", merge, rooms needed → **sort by start** first | O(n log n) | [[56. Merge Intervals]] · [[57. Insert Interval]] · [[435. Non-overlapping Intervals]] · [[253 Meeting Rooms II]] |
+| **Prefix sum** | sum/product of a range i..j, many range queries, "subarray sum equals k" (prefix sum + hash map), "product except self" | O(n) | [[238. Product of Array Except Self]] |
+| **Fast & slow pointers** | linked list cycle, middle of a list, "eventually repeats", find where a cycle starts | O(n), O(1) space | [[141. Linked List Cycle]] |
+| **Tree DFS / BFS** | binary tree: depth, height, diameter, same/mirror, path sums → DFS recursion. "Level by level", nearest to the root → BFS with a queue | O(n) | [[104. Maximum Depth of Binary Tree]] · [[543. Diameter of Binary Tree]] · [[100. Same Tree]] · [[226. Invert Binary Tree]] |
+
+#### Confusables
+
+| This vs that | Tell them apart |
+|---|---|
+| Heap vs sort | Need only the top **k**, or the data streams in → heap. Need everything in order once → sort |
+| Sliding window vs prefix sum | Window works when values are **positive** (growing the window only ever adds). Negatives, or "sum equals k" → prefix sum + hash map |
+| Tree DFS vs BFS | Answer depends on subtrees (height, diameter) → DFS. "Per level" or "closest" → BFS |
+
+## Links
+
+- ⬆ [[Scanner]]
+- [[Mikoshi/Ripperdoc/Scanner/Quiz|Quiz]] · [[Scanner Debrief]] · [[Leetcode]]

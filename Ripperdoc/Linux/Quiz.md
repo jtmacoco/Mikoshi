@@ -20,13 +20,13 @@ Two tracks, leveled independently.
 
 | Field | Main Track | Kernel Track |
 |---|---|---|
-| Current level | 3 — Merc | K1 — Ripper |
-| Sessions at this level | 7 | 0 |
-| Streak (≥80%) | 1 | 0 |
+| Current level | 4 — Netrunner | K1 — Ripper |
+| Sessions at this level | 0 | 0 |
+| Streak (≥80%) | 0 | 0 |
 | Streak (<50%) | 0 | 0 |
-| ⚡ Preview hits at level | 2 | 0 |
-| Total sessions | 19 | 0 |
-| Last session | 2026-12-03 (83%) | — |
+| ⚡ Preview hits at level | 0 | 0 |
+| Total sessions | 20 | 0 |
+| Last session | 2026-12-05 (83%) | — |
 
 | Say | Runs |
 |---|---|
@@ -45,19 +45,19 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 |---|---|---|---|---|---|
 | `tar -xzf f.tar.gz -C dir` (`-x` extract, not `-c`; archive name right after `f`; `-C` = destination) | Main | 3 | 4 | 1 | 2026-12-03 |
 | `for f in *.txt; do echo "$f"; done` (glob, `$`, `;` before `done`) | Main | 4 | 3 | 0 | 2026-11-30 |
-| `kill` / `pkill` default = SIGTERM (15, lets it clean up) vs `-9` SIGKILL (9; kernel kills it, can't be caught); `Ctrl+C` = SIGINT | Main | 3 | 4 | 0 | 2026-12-03 |
-| `du -sh * \| sort -h \| tail -3` (`-s` + `*` = one total per item, not `-a`) | Main | 3 | 3 | 0 | 2026-12-03 |
-| `grep -v '^$'` (`^` = line start, `$` = line end, so `^$` = empty line) | Main | 2 | 1 | 0 | 2026-11-26 |
-| `tar -tf file.tar.gz` (`-t` = list contents; `-f` = file name comes next) | Main | 3 | 1 | 0 | 2026-11-28 |
+| `kill` / `pkill` default = SIGTERM (15, lets it clean up) vs `-9` SIGKILL (9; kernel kills it, can't be caught); `Ctrl+C` = SIGINT | Main | 3 | 4 | 1 | 2026-12-05 |
+| `du -sh * \| sort -h \| tail -3` (`-s` + `*` = one total per item, not `-a`; `~/*` not `~`) | Main | 3 | 4 | 0 | 2026-12-05 |
 | `uname -a` / `uname -r` (kernel version, architecture) | Main | 3 | 1 | 1 | 2026-12-01 |
 | `id` (user ID and groups) | Main | 3 | 1 | 1 | 2026-12-01 |
 | `free -h` (RAM; `df -h` = disk) | Main | 3 | 1 | 1 | 2026-12-02 |
 | `chown user:group file` (file name goes last) | Main | 3 | 1 | 1 | 2026-12-02 |
 | `bg` (resume a suspended job in the background; `&` only at launch) | Main | 3 | 1 | 1 | 2026-12-01 |
 | `$?` (exit code of the last command; 0 = success) | Main | 4 | 1 | 1 | 2026-12-02 |
-| `tar -czf out.tar.gz dir/` (archive name right after `f`; no `-r`, tar recurses on its own) | Main | 3 | 1 | 0 | 2026-12-02 |
+| `tar -czf out.tar.gz dir/` (archive name right after `f`; no `-r`, tar recurses on its own) | Main | 3 | 1 | 1 | 2026-12-05 |
 | `hostname` (machine name; `whoami` = user name; plain `uname` = `Linux`) | Main | 3 | 2 | 0 | 2026-12-03 |
 | `if [ -f file ]; then …; else …; fi` (`fi` closes `if`, spaces inside `[ ]`) | Main | 4 | 1 | 0 | 2026-12-03 |
+| `uptime` (time up + load averages; `uname` = kernel info) | Main | 3 | 1 | 0 | 2026-12-05 |
+| `'$var'` literal vs `"$var"` expands (single quotes never expand) | Main | 4 | 1 | 0 | 2026-12-05 |
 
 ### Parked
 
@@ -77,6 +77,8 @@ Out of the queue because it hit the 15-item cap. Not quizzed, not cleared. Most-
 | `sort -o f f` (`> f` truncates before the command reads it) | Main | 2 | 1 | 1 | 2026-11-26 | 2026-12-01 |
 | `rm -i` (prompt before each delete) | Main | 1 | 1 | 1 | 2026-11-18 | 2026-12-02 |
 | `cmd --help \| grep` / `man` `/word` to find a flag (`ls -S`) | Main | 1 | 1 | 0 | 2026-11-18 | 2026-12-03 |
+| `grep -v '^$'` (`^` = line start, `$` = line end, so `^$` = empty line) | Main | 2 | 1 | 0 | 2026-11-26 | 2026-12-05 |
+| `tar -tf file.tar.gz` (`-t` = list contents; `-f` = file name comes next) | Main | 3 | 1 | 0 | 2026-11-28 | 2026-12-05 |
 
 ---
 
@@ -221,6 +223,7 @@ Newest first. Full details live in [[Linux Results]].
 
 | Date | Track | Level | Score | Change | Note |
 |---|---|---|---|---|---|
+| 2026-12-05 | Main | 3 — Merc | 7.5 / 9 (83%) | ⬆️ up to 4 — Netrunner (streak 2/2) | [[2026-12-05 Linux Quiz]] |
 | 2026-12-03 | Main | 3 — Merc | 7.5 / 9 (83%) | none (streak 1/2) | [[2026-12-03 Linux Quiz]] |
 | 2026-12-02 | Main | 3 — Merc | 6.5 / 9 (72%) | none (streak reset) | [[2026-12-02 Linux Quiz]] |
 | 2026-12-01 | Main | 3 — Merc | 8 / 9 (89%) | none (streak 1/2) | [[2026-12-01 Linux Quiz 2]] |

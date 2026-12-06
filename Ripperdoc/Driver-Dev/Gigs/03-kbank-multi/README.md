@@ -3,7 +3,7 @@ title: 03 Kbank Multi
 source: "[[Driver Dev]]"
 tags: [ripperdoc, driver-dev, gig]
 level: 2
-status: in-progress
+status: done
 created: 2026-11-08
 ---
 
@@ -174,6 +174,36 @@ sudo insmod kbank.ko nbanks=3 fail_at=5; sudo dmesg | tail -3
    `write` return? (02 question 1, which was never answered.)
 5. Why does `kcalloc(n, size, ...)` exist when `kmalloc(n * size, ...)` looks
    the same?
+---
+## Answers
+
+1) open compute the bank index using the minor number. Only open gets the inode, and stores it in flip private data. After read and write can get the bank from the file
+2)  Error unwind with fail_at=5, nbanks=3:
+   
+Every setup step succeeds except the last: kbank0 and kbank1 are
+created, then the injected failure hits at i == 2 (kbank2), which logs
+"failed creating device kbank2". The code jumps to err_destroy_devices.
+That is the top label only because device creation is the last setup
+step, and that label undoes the last step that succeeded. From there
+execution falls through every label below it, so each earlier step is
+undone in reverse order:
+      1. device_destroy(kbank1)   while (i--): i goes 2 -> 1
+      2. device_destroy(kbank0)   while (i--): i goes 1 -> 0
+                                  loop check sees i == 0 and exits
+                                  (the decrement wraps i to SIZE_MAX, which
+                                  is harmless because the next loop resets i)
+      3. class_destroy(kbank)
+      4. cdev_del(&ctx.my_cdev)
+      5. kfree(banks[0..2].buffer)   all three buffers were allocated
+      6. kfree(ctx.banks); ctx.banks = NULL
+      7. unregister_chrdev_region(ctx.kbank_dev, 3)
+      8. return -ENODEV, so insmod fails and nothing is left behind
+kbank2 is not destroyed because it was never created: its
+device_create() is the call that failed.
+
+1) cdev_add() returns the device is live and open, read, and write can run, but if buffers aren't allocated yet mean a null dereference
+2) returns 5 bytes were note coppied, the rest were copied before it hit unreadable user memory
+3) kcalloc checks for overflow where kmalloc can wwrap and allocate too little. It also zeroes the array so buffers that were not allocated are NULL and can safely kfree them since kfree null does nothing
 
 ## Stretch goals
 

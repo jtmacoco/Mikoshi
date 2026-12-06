@@ -44,27 +44,101 @@ static struct kbank_ctx ctx;
 
 static ssize_t kbank_read(struct file *flip, char __user *ubuf, size_t count, loff_t *off)
 {
-	//TODO
-	return count;
+	struct kbank_bank *my_bank = (struct kbank_bank *) flip->private_data;
+	size_t data_len = my_bank->data_len;
+	size_t remaining = data_len - *off;
+	size_t bytes_to_copy = 0;
+
+	if (*off >= data_len)
+		return 0;
+
+	bytes_to_copy = count > remaining ? remaining : count;
+
+	if (copy_to_user(ubuf, my_bank->buffer +  *off, bytes_to_copy)) {
+		pr_debug("failed to copy to user\n");
+		return -EFAULT;
+	}
+
+	*off += bytes_to_copy;
+
+	return bytes_to_copy;
 }
 
 static ssize_t kbank_write(struct file *flip, const char __user *ubuf, size_t count, loff_t *off)
 {
-	//TODO
-	return count;
+	/*
+	 * a) Shared state: the one struct kbank_bank that every open() points
+	 *    flip->private_data at. Two of its fields are shared:
+	 *      - my_bank->buffer[]  (the bytes themselves)
+	 *      - my_bank->data_len  (how much of buffer is valid)
+	 *    *off is NOT shared between separate open() calls: each struct file
+	 *    has its own f_pos. It is shared only if the fd is shared
+	 *    (fork, dup, threads).
+	 *
+	 * b) Colliding operations: two kbank_write() calls running at once.
+	 *    1. O_APPEND:   *off = data_len;   (read)
+	 *       ...                            (other writer runs here)
+	 *       my_bank->data_len = *off;      (write)
+	 *       Both writers read the same data_len, so both get the same *off.
+	 *    2. copy_from_user(my_bank->buffer + *off, ...) then copies both
+	 *       writers' data into the same bytes of buffer, so one overwrites
+	 *       the other, or their bytes end up mixed together.
+	 *    3. if (*off > my_bank->data_len) my_bank->data_len = *off;
+	 *       This compare-and-set is not atomic. A writer with a smaller *off
+	 *       can store its value after a writer with a larger one, which
+	 *       shrinks data_len and hides data that really was written.
+	 *
+	 * c) What a user sees. Start from an empty bank (e.g. reload the module)
+	 *    with the default 4096-byte size. Each line below is 9 bytes, and
+	 *    2 x 200 x 9 = 3600 bytes fits, so without a race the bank would
+	 *    end up holding exactly 400 lines.
+	 *
+	 *      T1: for i in $(seq 200); do echo AAAAAAAA >> /dev/kbank0; done
+	 *      T2: for i in $(seq 200); do echo BBBBBBBB >> /dev/kbank0; done
+	 *
+	 *    then:
+	 *      wc -l < /dev/kbank0                 -> fewer than 400
+	 *      grep -vxE 'A{8}|B{8}' /dev/kbank0   -> lines like "AAAABBBB"
+	 *
+	 *    Because the bank never fills, a count under 400 can only come from
+	 *    a race: two appends got the same *off, so one overwrote the other.
+	 *    Every echo still exits 0, so nobody is told their data was lost.
+	 */
+	struct kbank_bank *my_bank = (struct kbank_bank *) flip->private_data;
+	size_t bytes_to_write = 0;
+	size_t data_len = my_bank->data_len;
+	size_t remaining = 0;
+
+	if (flip->f_flags & O_APPEND)
+		*off = data_len;
+
+	if (*off >= size)
+		return -ENOSPC;
+
+	remaining = size - *off;
+	bytes_to_write = count > remaining ? remaining : count;
+
+	if (copy_from_user(my_bank->buffer + *off, ubuf, bytes_to_write)) {
+		pr_debug("failed to copy from user\n");
+		return -EFAULT;
+	}
+	*off += bytes_to_write;
+
+	if (*off > my_bank->data_len)
+		my_bank->data_len = *off;
+
+	return bytes_to_write;
 }
 
 static int kbank_open(struct inode *inode, struct file *flip)
 {
-	//TODO
 	int access_mode = flip->f_flags & O_ACCMODE;
 	unsigned int minor = iminor(inode);
 
-	if ( (access_mode == O_WRONLY || access_mode == O_RDWR) && (flip->f_flags & O_TRUNC) ) {
+	flip->private_data = &ctx.banks[minor];
+	if ((access_mode == O_WRONLY || access_mode == O_RDWR) && (flip->f_flags & O_TRUNC))
+		ctx.banks[minor].data_len = 0;
 
-	}
-
-	ctx.banks[minor]
 	return nonseekable_open(inode, flip);
 }
 
@@ -139,8 +213,8 @@ static int __init kbank_init(void)
 			dev = ERR_PTR(-ENODEV);
 		else
 			dev = device_create(kbank, NULL,
-					    MKDEV(MAJOR(ctx.kbank_dev), MINOR(ctx.kbank_dev) + i),
-					    NULL, "kbank%zu", i);
+		       MKDEV(MAJOR(ctx.kbank_dev), MINOR(ctx.kbank_dev) + i),
+		       NULL, "kbank%zu", i);
 
 		if (IS_ERR(dev)) {
 			pr_err("failed creating device kbank%zu\n", i);
@@ -154,7 +228,7 @@ static int __init kbank_init(void)
 err_destroy_devices:
 	while (i--)
 		device_destroy(kbank, MKDEV(MAJOR(ctx.kbank_dev),
-					    MINOR(ctx.kbank_dev) + i));
+			      MINOR(ctx.kbank_dev) + i));
 	class_destroy(kbank);
 err_cdev_del:
 	cdev_del(&ctx.my_cdev);
@@ -174,7 +248,7 @@ static void __exit kbank_exit(void)
 
 	for (; i < nbanks; ++i) {
 		device_destroy(kbank, MKDEV(MAJOR(ctx.kbank_dev),
-					    MINOR(ctx.kbank_dev) + i));
+			      MINOR(ctx.kbank_dev) + i));
 	}
 	class_destroy(kbank);
 	cdev_del(&ctx.my_cdev);

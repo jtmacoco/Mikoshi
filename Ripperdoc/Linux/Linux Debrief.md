@@ -10,29 +10,11 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-03 Linux Quiz]]
+Built from: [[2026-12-05 Linux Quiz]]
 
 ## Notes
 
 ### Main track
-
-#### Searching text
-
-##### `^$`: regex anchors (empty line)
-Missed: 11-26 🟡
-
-In a grep pattern, `^` = start of line and `$` = end of line. `$` is not a literal dollar sign.
-
-```bash
-grep -v '^$' f       # drop empty lines
-grep -vc '^$' f      # count non-empty lines
-grep '^#' f          # lines starting with #
-grep 'bash$' f       # lines ending in bash
-grep '\$HOME' f      # a literal $: escape it
-```
-
-> [!question]- Self-check: show `nginx.conf` without comments or blank lines.
-> `grep -v '^#' nginx.conf | grep -v '^$'` (or `grep -vE '^(#|$)' nginx.conf`)
 
 #### Keyboard & jobs
 
@@ -69,7 +51,7 @@ The target goes **last**, just like `chmod`. Without it you get `missing operand
 #### Processes
 
 ##### `kill` / `pkill` vs `-9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag")
+Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag") · ✅ 12-05 (1 of 2 to clear)
 
 ```bash
 kill 1234       # SIGTERM (15): "please quit", the default
@@ -77,12 +59,13 @@ kill -9 1234    # SIGKILL: dies instantly, can't be caught or ignored
 pkill -9 firefox
 kill -l         # list all signals
 ```
-| Signal | Number | Sent by |
-|---|---|---|
-| SIGINT | 2 | `Ctrl+C` |
-| SIGTERM | 15 | plain `kill` / `pkill` |
-| SIGKILL | 9 | `kill -9` |
-| SIGHUP | 1 | terminal / SSH closing (`nohup` ignores it) |
+
+| Signal  | Number | Sent by                                     |
+| ------- | ------ | ------------------------------------------- |
+| SIGINT  | 2      | `Ctrl+C`                                    |
+| SIGTERM | 15     | plain `kill` / `pkill`                      |
+| SIGKILL | 9      | `kill -9`                                   |
+| SIGHUP  | 1      | terminal / SSH closing (`nohup` ignores it) |
 
 `kill` and `pkill` both default to SIGTERM. Try that first. SIGTERM lets the program **clean up** (save, release locks, delete temp files). SIGKILL skips all of that, so it can leave corrupt files or stale locks. There's no `-f` flag.
 
@@ -142,6 +125,26 @@ make || echo "build failed"
 > [!question]- Self-check: run `grep -q TODO main.c` and print `found` only if it matched.
 > `grep -q TODO main.c && echo found` (or check `[ $? -eq 0 ]`)
 
+#### Quoting
+
+##### `'single'` vs `"double"` vs no quotes
+Missed: 12-05 ❌ (⚡ L4 preview, said `echo '$name' "$name" $name` prints `jt jt jt`)
+
+```bash
+name="jt"
+echo '$name' "$name" $name    # $name jt jt
+```
+| Quotes | `$var` expands? | Spaces kept? |
+|---|---|---|
+| `'single'` | ❌ literal text | ✅ |
+| `"double"` | ✅ | ✅ one word |
+| none | ✅ | ❌ split on spaces, globs expand |
+
+Default to `"$var"`. Use `'...'` when you want the exact text, like `grep '^$'`, `awk '{print $1}'` or `sed 's/a/b/'`, so the shell doesn't touch the `$`.
+
+> [!question]- Self-check: `f="my notes.txt"`. Why does `rm $f` fail, and what's the fix?
+> Unquoted, it splits into `my` and `notes.txt`. Use `rm "$f"`.
+
 #### Conditionals
 
 ##### `if [ -f file ]`: run something only if a file exists
@@ -159,12 +162,13 @@ fi
 # one-liner form
 if [ -f config.yaml ]; then echo found; else echo missing; fi
 ```
-| Test | True if |
-|---|---|
+
+| Test      | True if                         |
+| --------- | ------------------------------- |
 | `-f path` | it exists and is a regular file |
-| `-d path` | it exists and is a directory |
-| `-e path` | anything exists there |
-| `-z "$v"` | the string is empty |
+| `-d path` | it exists and is a directory    |
+| `-e path` | anything exists there           |
+| `-z "$v"` | the string is empty             |
 
 - `[` is a command, so it needs spaces: `[ -f x ]`, not `[-f x]`.
 - `then` needs a `;` or a new line before it, just like `do` in a loop.
@@ -176,7 +180,7 @@ if [ -f config.yaml ]; then echo found; else echo missing; fi
 #### Disk usage
 
 ##### `du -sh * | sort -h`: what's eating the space
-Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 · 12-03 🟡 (`du -ah`, no `tail -3`)
+Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 · 12-03 🟡 (`du -ah`, no `tail -3`) · 12-05 🟡 (`du -sh ~`, one total for all of home)
 
 ```bash
 du -sh * | sort -h    # biggest last
@@ -185,8 +189,13 @@ du -sh * | sort -h    # biggest last
 
 Without `*` you get one total for the whole folder. `sort -n` ignores the units (`900K` sorts above `2G`), and `-r` puts the biggest first. `-a` lists **every file** in the whole tree, so don't use it here. Add `| tail -3` to keep only the 3 biggest.
 
+For another folder, glob **inside** it: `du -sh ~/*`. `du -sh ~` is one line (home's total), so there's nothing to sort.
+
 > [!question]- Self-check: show only the 3 biggest items here.
 > `du -sh * | sort -h | tail -3`
+
+> [!question]- Self-check: the 5 biggest things in `/var`, without `cd`.
+> `sudo du -sh /var/* | sort -h | tail -5`
 
 ##### `free -h`: how much RAM is left
 Missed: 12-01 ❌ (answered `df -h`) · ✅ 12-02 (1 of 2 to clear)
@@ -216,7 +225,7 @@ tar -czf backup.tar.gz /tmp/restore      # ⚠️ create: overwrites backup.tar.
 > `tar -xzf src.tar.gz -C ~/build`
 
 ##### `tar -czf`: create a compressed archive
-Missed: 12-02 🟡 (wrote `tar -czvf -r notes-backup.tar.gz notes`)
+Missed: 12-02 🟡 (wrote `tar -czvf -r notes-backup.tar.gz notes`) · ✅ 12-05 (1 of 2 to clear)
 
 ```bash
 tar -czf notes-backup.tar.gz notes/       # ✅
@@ -226,30 +235,6 @@ tar -czvf -r notes-backup.tar.gz notes    # ❌ creates an archive named "-r"
 
 > [!question]- Self-check: pack `src/` and `Makefile` into `kernel.tar.gz`.
 > `tar -czf kernel.tar.gz src/ Makefile`
-
-##### `tar -tf`: look inside before you extract
-Missed: 11-28 ❌
-
-`tar` bundles many files into one archive, and `.gz` means it's also compressed. You pick **one action** letter, then `f` and the archive's name.
-
-| Letter | Meaning |
-|---|---|
-| `-c` | Create an archive |
-| `-x` | Extract it |
-| `-t` | List what's inside, extract nothing |
-| `-z` | gzip (for `.tar.gz`; modern tar detects it when reading) |
-| `-f` | The next word is the archive's **file name** |
-
-```bash
-tar -czf proj.tar.gz proj/    # create
-tar -tf  proj.tar.gz          # list
-tar -xzf proj.tar.gz          # extract here
-tar -xzf proj.tar.gz -C /tmp  # extract somewhere else
-```
-List first: an archive with no top-level folder dumps its files into your current directory and can overwrite what's there. Keep `f` last, right before the name.
-
-> [!question]- Self-check: does `src.tar.gz` contain a `Makefile`? Don't extract it.
-> `tar -tf src.tar.gz | grep Makefile`
 
 #### Users & system
 
@@ -266,6 +251,25 @@ Your prompt usually shows both as `user@host`. `whoami` = who, `hostname` = whic
 
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
+
+##### `uptime`: how long it's been up, and how busy
+Missed: 12-05 ❌ (answered `uname -a`)
+
+```bash
+uptime      #  10:42:07 up 3 days,  2:15,  2 users,  load average: 0.52, 0.48, 0.41
+uptime -p   # up 3 days, 2 hours
+```
+The load average is how many processes were running or waiting, averaged over 1, 5 and 15 minutes. Compare it with your core count (`nproc`).
+
+| Command | Answers |
+|---|---|
+| `uptime` | how long it's been **up**, and the load |
+| `uname` | which **kernel** (`-r` release, `-m` arch) |
+| `hostname` | which **machine** |
+| `whoami` | which **user** |
+
+> [!question]- Self-check: the box feels slow. One command to see whether the load has been high for the last 15 minutes.
+> `uptime` (the third load number)
 
 ##### `uname`: kernel and architecture
 Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
@@ -444,6 +448,48 @@ man ls    # then type /size, press n for the next match
 
 > [!question]- Self-check: find the `grep` flag that counts matches.
 > `grep --help | grep -i count` → `-c`
+
+##### `^$`: regex anchors (empty line)
+Parked 2026-12-05
+Missed: 11-26 🟡
+
+In a grep pattern, `^` = start of line and `$` = end of line. `$` is not a literal dollar sign.
+
+```bash
+grep -v '^$' f       # drop empty lines
+grep -vc '^$' f      # count non-empty lines
+grep '^#' f          # lines starting with #
+grep 'bash$' f       # lines ending in bash
+grep '\$HOME' f      # a literal $: escape it
+```
+
+> [!question]- Self-check: show `nginx.conf` without comments or blank lines.
+> `grep -v '^#' nginx.conf | grep -v '^$'` (or `grep -vE '^(#|$)' nginx.conf`)
+
+##### `tar -tf`: look inside before you extract
+Parked 2026-12-05
+Missed: 11-28 ❌
+
+`tar` bundles many files into one archive, and `.gz` means it's also compressed. You pick **one action** letter, then `f` and the archive's name.
+
+| Letter | Meaning |
+|---|---|
+| `-c` | Create an archive |
+| `-x` | Extract it |
+| `-t` | List what's inside, extract nothing |
+| `-z` | gzip (for `.tar.gz`; modern tar detects it when reading) |
+| `-f` | The next word is the archive's **file name** |
+
+```bash
+tar -czf proj.tar.gz proj/    # create
+tar -tf  proj.tar.gz          # list
+tar -xzf proj.tar.gz          # extract here
+tar -xzf proj.tar.gz -C /tmp  # extract somewhere else
+```
+List first: an archive with no top-level folder dumps its files into your current directory and can overwrite what's there. Keep `f` last, right before the name.
+
+> [!question]- Self-check: does `src.tar.gz` contain a `Makefile`? Don't extract it.
+> `tar -tf src.tar.gz | grep Makefile`
 
 ## Cleared
 Last 10 only.

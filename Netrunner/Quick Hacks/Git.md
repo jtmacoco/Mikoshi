@@ -241,6 +241,7 @@ M  a.c    staged, no further edits
  M b.c    edited, not staged
 MM c.c    staged, then edited again (add snapshots the file at that moment)
 A  d.c    new file, staged
+R  n.c    renamed with git mv, staged (shows old -> new)
  D f.c    deleted with rm, not staged
 D  g.c    deleted with git rm, staged
 ?? e.c    untracked
@@ -250,6 +251,7 @@ D  g.c    deleted with git rm, staged
 
 ```bash
 git add -A           # whole repo, from any folder (git add . = current dir only)
+git add -u           # tracked only: edits + deletions, never new files
 git commit -a        # stage tracked edits + deletions, then commit (skips untracked)
 git mv old.c new.c   # rename on disk + stage the rename
 git rm file          # delete from disk + stage the deletion

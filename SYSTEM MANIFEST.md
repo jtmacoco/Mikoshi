@@ -58,6 +58,11 @@ description: "Root of Mikoshi. Top-level MOC"
 │   ├──  Linux
 │   │   └──  Results
 │   ├──  Malware RE          # Reverse engineering & malware analysis
+│   ├──  Regex               # Regex from zero: lessons + quiz
+│   │   ├──  Lessons
+│   │   └──  Results
+│   ├──  Scanner             # Leetcode pattern recognition
+│   │   └──  Results
 │   └──  Torch Dev           # PyTorch & practical ML
 └──  Templates            # Note templates
 ```
@@ -83,6 +88,8 @@ description: "Root of Mikoshi. Top-level MOC"
     - [[Kiroshi Optics]]
     - [[Mikoshi/Ripperdoc/Linux/Linux|Linux]]
     - [[Malware RE]]
+    - [[Mikoshi/Ripperdoc/Regex/Regex|Regex]]
+    - [[Scanner]]
     - [[Torch Dev]]
 - [[Templates]]: note templates
 

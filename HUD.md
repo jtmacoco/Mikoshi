@@ -17,8 +17,8 @@ cssclasses:
 > [!abstract] ⟁ Jump points
 > | Sector | Destinations |
 > |---|---|
-> | 🩺 [[Ripperdoc]] | [[Cuda Dev]] · [[Driver Dev]] · [[Mikoshi/Ripperdoc/Git/Git\|Git]] · [[Mikoshi/Ripperdoc/Linux/Linux\|Linux]] · [[Kiroshi Optics]] |
-> | 📋 Debriefs | [[Git Debrief\|Git]] · [[Linux Debrief\|Linux]] |
+> | 🩺 [[Ripperdoc]] | [[Cuda Dev]] · [[Driver Dev]] · [[Mikoshi/Ripperdoc/Git/Git\|Git]] · [[Mikoshi/Ripperdoc/Linux/Linux\|Linux]] · [[Mikoshi/Ripperdoc/Regex/Regex\|Regex]] · [[Scanner]] · [[Kiroshi Optics]] |
+> | 📋 Debriefs | [[Git Debrief\|Git]] · [[Linux Debrief\|Linux]] · [[Regex Debrief\|Regex]] · [[Scanner Debrief\|Scanner]] |
 > | 🧊 [[ICEbreaker]] | [[Leetcode]] |
 > | 💻 [[Netrunner]] | [[Reading Hex]] |
 
@@ -64,6 +64,18 @@ if (opticsLog) {
   const drillStatus = c ? `✓ ${c[3]}, median ${c[5]}s (level ${c[2]})` : "not done yet";
   dv.paragraph(`👁️ ${dv.fileLink(`${OPTICS}/Hex Drill.md`, false, "Hex Drill")} · ${drillStatus}`);
 }
+
+// Today's Regex Drill: latest result note from today, otherwise a nudge to read the lesson and jack in.
+const REGEX = "Mikoshi/Ripperdoc/Regex";
+const regexRun = dv.pages(`"${REGEX}/Results"`).where(p => p.file.name.startsWith(`${day} Regex Quiz`)).sort(p => p.file.name, "desc").first();
+const regexStatus = regexRun ? `✓ ${regexRun.score} (level ${regexRun.level})` : `not done yet · say "jack in regex"`;
+dv.paragraph(`🔣 ${dv.fileLink(`${REGEX}/Quiz.md`, false, "Regex Drill")} · ${regexStatus} · ${dv.fileLink(`${REGEX}/Regex Debrief.md`, false, "Debrief")}`);
+
+// Today's Pattern Scan: latest Scanner result note from today, otherwise a nudge to jack in.
+const SCANNER = "Mikoshi/Ripperdoc/Scanner";
+const scanRun = dv.pages(`"${SCANNER}/Results"`).where(p => p.file.name.startsWith(`${day} Scanner Quiz`)).sort(p => p.file.name, "desc").first();
+const scanStatus = scanRun ? `✓ ${scanRun.score} (level ${scanRun.level})` : `not done yet · say "jack in scanner"`;
+dv.paragraph(`🎯 ${dv.fileLink(`${SCANNER}/Quiz.md`, false, "Pattern Scan")} · ${scanStatus} · ${dv.fileLink(`${SCANNER}/Pattern Codex.md`, false, "Codex")}`);
 ```
 
 ---

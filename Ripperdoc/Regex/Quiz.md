@@ -1,0 +1,126 @@
+---
+title: Quiz
+source: "[[Mikoshi/Ripperdoc/Regex/Regex|Regex]]"
+tags: [ripperdoc, regex, jacked-in]
+created: 2026-12-05
+---
+
+# Regex Quiz
+
+Adaptive regex practice from zero. Claude follows [[Mikoshi/Ripperdoc/Regex/CLAUDE|CLAUDE.md]] to run sessions and updates this note after each one.
+Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], then say **"jack in regex"**.
+
+---
+
+## Current Status
+
+| Field | Value |
+|---|---|
+| Current level | 1 — Street Kid |
+| Current lesson | [[L1 Plain Text and the Dot]] |
+| Sessions at this level | 1 |
+| Streak (≥80%) | 0 |
+| Streak (<50%) | 0 |
+| ⚡ Preview hits at level | 1 |
+| Total sessions | 1 |
+| Last session | [[2026-12-05 Regex Quiz]] (50%) |
+
+| Say | Runs |
+|---|---|
+| "jack in regex" | Full mix at current level |
+| "jack in regex <topic>" | That topic only (e.g. "dot", "sets", "anchors", "repeats") |
+| "regex lesson" | Walk me through the current lesson before quizzing |
+
+---
+
+## Review Queue
+
+Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
+
+| Pattern / Concept | Level | Times missed | ✅ since | Last seen |
+|---|---|---|---|---|
+| Match anywhere: the pattern can sit inside a longer string (`h.t` in "shot") | 1 | 4 | 0 | 2026-12-05 |
+| `\.` for a literal dot (`v.\.2` rejects "v1x2") | 1 | 1 | 0 | 2026-12-05 |
+| `.` = exactly one char, never zero (`3.0` ≠ "30") | 1 | 1 | 0 | 2026-12-05 |
+| `.` not `*` for "any one char" (`p.n`, not `p*n`) | 1 | 1 | 0 | 2026-12-05 |
+
+### Parked
+
+Queue overflow. Not quizzed, not cleared. Returns when the queue has room, most-missed first.
+
+| Pattern / Concept | Level | Times missed | ✅ since | Last seen |
+|---|---|---|---|---|
+
+---
+
+## Syllabus
+
+Main tool: `grep -E` on the files in `Assets/`. Python `re` joins at Level 6, and the other flavors at Level 7.
+
+### Level 1 — Street Kid · Plain text and the dot
+- A regex matches **anywhere** in a line unless anchored (`cat` hits "scatter")
+- Plain characters match themselves, and case matters (`cat` ≠ `Cat`), `grep -i`
+- `.` = exactly one character of any kind (not zero, not two)
+- Escaping: `\.` = a literal dot; knowing which characters are special
+- Running it: `grep -E 'pat' file`, why single quotes
+
+### Level 2 — Punk · Character sets
+- `[abc]`: one character from the list (`gr[ae]y`)
+- Ranges: `[a-z]`, `[A-Z]`, `[0-9]`, stacked `[a-zA-Z0-9]`
+- Negated: `[^abc]`, which still uses up one character
+- A set is always ONE character (`gr[ae]y` ≠ "graey")
+- Specials go quiet inside `[ ]` (`[.]` = literal dot); `-` and `]` placement
+
+### Level 3 — Gonk Slayer · Shortcuts and anchors
+- `\d \w \s` and their opposites `\D \W \S`; what `\w` includes (`_`)
+- Portability: `\d` doesn't work in GNU `grep -E`; use `[0-9]`, `-P` or `rg`
+- `^` start, `$` end, `^…$` = whole line
+- The two jobs of `^` (anchor vs `[^…]`)
+- Syslog padding (`Dec  1`), blank lines `^$`
+
+### Level 4 — Merc · Repeats
+- `?` `*` `+`, `{n}`, `{n,m}`, `{n,}`
+- A repeat applies to the ONE thing before it (`ab+` ≠ `(ab)+`)
+- `.*` = anything; `[0-9]+` = a number
+- Escaping repeat characters: `a\+b`, `\?`, `\*`
+- `grep -o` to print only the match; `grep -c` to count
+- Combos: versions, phone numbers, IPv4-ish `[0-9]+(\.[0-9]+){3}` (preview of groups)
+
+### Level 5 — Solo · Groups, OR and boundaries
+- Groups `( )` to repeat a chunk: `(ab)+`, `(\.[0-9]+){3}`
+- Alternation `|`: `cat|dog`, `gr(a|e)y`, and why `^a|b$` needs parentheses
+- Word boundaries `\b`: `\bcat\b` vs `cat`
+- Greedy `.*` eating too much (`".*"` on a line with two quoted strings)
+- Lazy `.*?` (needs `-P`, `rg` or Python), and `[^"]*` as the portable fix
+
+### Level 6 — Netrunner · Capture and replace
+- Capture groups and backreferences `\1` (`(\w)\1` = doubled letter)
+- `sed -E 's/pat/rep/'`, the `g` flag, `\1` in the replacement, `&`
+- Python `re`: `re.search`, `re.findall`, `re.sub`, raw strings `r'…'`
+- Named groups `(?P<name>…)`, non-capturing `(?:…)`
+- Reformatting: dates `YYYY/MM/DD` → `YYYY-MM-DD`, swapping "Last, First"
+
+### Level 7 — Fixer · Flavors and tools
+- BRE vs ERE vs PCRE: why `grep 'a+'` differs from `grep -E 'a+'`, `\( \)` in BRE
+- `grep -E/-P/-o/-v/-w/-n`, `rg`, `sed -E`, `awk` matches
+- vim search (`/`, `\v` very magic), editor find/replace
+- Flags: `i`, `m` (`^`/`$` per line), `s` (dot matches newline), `x` (verbose), `g`
+- Python flags: `re.I`, `re.M`, `re.S`, `re.X`
+
+### Level 8 — Legend · Lookarounds and real work
+- Lookahead `(?=…)` `(?!…)`, lookbehind `(?<=…)` `(?<!…)`
+- Password-style rules with stacked lookaheads
+- Parsing logs: extracting IPs, status codes and users from `auth.log`/`access.log`
+- Practical validation: dates, IPv4 with ranges, emails (good enough, not RFC)
+- Catastrophic backtracking (`(a+)+$`) and how to avoid it
+- When not to use regex: HTML, JSON, CSV with quotes (`inventory.csv` row 5)
+
+---
+
+## Session Log
+
+Newest first. Full details live in [[Regex Results]].
+
+| Date | Level | Score | Change | Note |
+|---|---|---|---|---|
+| [[2026-12-05 Regex Quiz\|2026-12-05]] | 1 | 4.5 / 9 (50%) | none | Escaping solid; keeps missing matches inside longer strings |

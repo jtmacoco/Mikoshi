@@ -1,0 +1,194 @@
+run: 2026-12-06 06:49:26  kernel: 7.0.0-42-generic  host: ubuntu
+kbank.c sha256: 8be94c248ad428416c99a4ada4f15473df65701fb2c3542690ae224192834f7f
+== build
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+  You are using:           gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 131
+  You are using:             0
+make[4]: Warning: File 'modules.order' has modification time 0.012 s in the future
+make[4]: warning:  Clock skew detected.  Your build may be incomplete.
+Skipping BTF generation for kbank.ko due to unavailability of vmlinux
+== checkpatch
+PASS: checkpatch clean
+== modinfo
+PASS: nbanks param has a description
+PASS: size param has a description
+PASS: fail_at param has a description
+PASS: MODULE_LICENSE set
+== load (defaults: 4 banks)
+PASS: kbank listed in /proc/devices (major 240)
+PASS: load message
+PASS: /dev/kbank0 is 240:0
+PASS: /sys/class/kbank/kbank0/dev
+PASS: /dev/kbank1 is 240:1
+PASS: /sys/class/kbank/kbank1/dev
+PASS: /dev/kbank2 is 240:2
+PASS: /sys/class/kbank/kbank2/dev
+PASS: /dev/kbank3 is 240:3
+PASS: /sys/class/kbank/kbank3/dev
+PASS: no /dev/kbank4
+PASS: sysfs nbanks param
+== banks are separate
+PASS: write 'zero' to bank 0
+PASS: write 'one' to bank 1
+PASS: bank 0 has its own data
+PASS: bank 1 has its own data
+PASS: bank 2 is still empty
+PASS: bank 3 is still empty
+== read and write (02 rules, on bank 2)
+PASS: write 'hello'
+PASS: read back 'hello'
+PASS: write 'ab' with '>'
+PASS: shorter write with '>' replaces data (O_TRUNC)
+PASS: second write on same fd continues at *ppos
+PASS: 1-byte reads (dd bs=1) return everything
+PASS: a second read of the same data still works
+== overwrite in place: data_len rule (bank 3)
+PASS: write 'hello world'
+PASS: open with '<>' (no O_TRUNC) and write 'HEY' at 0
+PASS: overwriting the start keeps the rest (data_len stays 11)
+PASS: open with '<>' and write 20 bytes at 0
+PASS: writing past the end grows data_len to 20
+== O_APPEND (bank 1)
+PASS: write 'hello' with '>'
+PASS: append ' world' with '>>'
+PASS: '>>' appends instead of overwriting
+PASS: append '!' again
+PASS: a second append goes to the new end
+PASS: '>>' does not truncate
+== unload refused while open
+PASS: module refcount rises while /dev/kbank3 is open (refcnt 1)
+PASS: rmmod refused while open
+== unload
+PASS: unload message
+PASS: after unload: no /dev/kbank*
+PASS: after unload: no kbank in /proc/devices
+PASS: after unload: no /sys/class/kbank
+== reload (did unload clean up?)
+PASS: reloaded bank 0 reads empty
+== small banks (nbanks=2 size=16)
+PASS: load message
+PASS: only 2 devices
+PASS: 20 bytes into a 16-byte bank: 16 fit, then ENOSPC
+PASS: bank holds the first 16 bytes
+PASS: appending to a full bank gives ENOSPC
+PASS: full bank unchanged
+PASS: the other bank is unaffected
+PASS: write 10 bytes to bank 1
+PASS: append 10 more: 6 fit, then ENOSPC
+PASS: append stopped at the bank size
+== invalid parameters must fail the load and leave nothing behind
+PASS: nbanks=0: insmod fails with 'Invalid parameters'
+PASS: nbanks=0: error logged
+PASS: nbanks=0: no /dev/kbank*
+PASS: nbanks=0: no kbank in /proc/devices
+PASS: nbanks=0: no /sys/class/kbank
+PASS: nbanks=9: insmod fails with 'Invalid parameters'
+PASS: nbanks=9: error logged
+PASS: nbanks=9: no /dev/kbank*
+PASS: nbanks=9: no kbank in /proc/devices
+PASS: nbanks=9: no /sys/class/kbank
+PASS: nbanks=-1: insmod fails with 'Invalid parameters'
+PASS: nbanks=-1: error logged
+PASS: nbanks=-1: no /dev/kbank*
+PASS: nbanks=-1: no kbank in /proc/devices
+PASS: nbanks=-1: no /sys/class/kbank
+PASS: size=0: insmod fails with 'Invalid parameters'
+PASS: size=0: error logged
+PASS: size=0: no /dev/kbank*
+PASS: size=0: no kbank in /proc/devices
+PASS: size=0: no /sys/class/kbank
+PASS: size=65537: insmod fails with 'Invalid parameters'
+PASS: size=65537: error logged
+PASS: size=65537: no /dev/kbank*
+PASS: size=65537: no kbank in /proc/devices
+PASS: size=65537: no /sys/class/kbank
+PASS: fail_at=6: insmod fails with 'Invalid parameters'
+PASS: fail_at=6: error logged
+PASS: fail_at=6: no /dev/kbank*
+PASS: fail_at=6: no kbank in /proc/devices
+PASS: fail_at=6: no /sys/class/kbank
+PASS: fail_at=-1: insmod fails with 'Invalid parameters'
+PASS: fail_at=-1: error logged
+PASS: fail_at=-1: no /dev/kbank*
+PASS: fail_at=-1: no kbank in /proc/devices
+PASS: fail_at=-1: no /sys/class/kbank
+== forced init failures (nbanks=3): every unwind path
+PASS: fail_at=1 (bank array): insmod fails with 'Cannot allocate memory'
+PASS: fail_at=1 (bank array): error logged
+PASS: fail_at=1 (bank array): no /dev/kbank*
+PASS: fail_at=1 (bank array): no kbank in /proc/devices
+PASS: fail_at=1 (bank array): no /sys/class/kbank
+PASS: fail_at=2 (last buffer): insmod fails with 'Cannot allocate memory'
+PASS: fail_at=2 (last buffer): error logged
+PASS: fail_at=2 (last buffer): no /dev/kbank*
+PASS: fail_at=2 (last buffer): no kbank in /proc/devices
+PASS: fail_at=2 (last buffer): no /sys/class/kbank
+PASS: fail_at=3 (cdev_add): insmod fails with 'No such device'
+PASS: fail_at=3 (cdev_add): error logged
+PASS: fail_at=3 (cdev_add): no /dev/kbank*
+PASS: fail_at=3 (cdev_add): no kbank in /proc/devices
+PASS: fail_at=3 (cdev_add): no /sys/class/kbank
+PASS: fail_at=4 (class_create): insmod fails with 'No such device'
+PASS: fail_at=4 (class_create): error logged
+PASS: fail_at=4 (class_create): no /dev/kbank*
+PASS: fail_at=4 (class_create): no kbank in /proc/devices
+PASS: fail_at=4 (class_create): no /sys/class/kbank
+PASS: fail_at=5 (last device): insmod fails with 'No such device'
+PASS: fail_at=5 (last device): error logged
+PASS: fail_at=5 (last device): no /dev/kbank*
+PASS: fail_at=5 (last device): no kbank in /proc/devices
+PASS: fail_at=5 (last device): no /sys/class/kbank
+PASS: a normal load still works after all forced failures
+PASS: and creates all 3 devices
+PASS: after the final unload: no /dev/kbank*
+PASS: after the final unload: no kbank in /proc/devices
+PASS: after the final unload: no /sys/class/kbank
+== kernel health
+PASS: no oops, BUG, or WARN in the kernel log
+
+== kernel log for this run
+kbank-test: 1321.1796539766 t1
+kbank: loading out-of-tree module taints kernel.
+kbank: module verification failed: signature and/or required key missing - tainting kernel
+kbank: registered 4 devices, major 240 (size=4096)
+kbank-test: 1321.1796539766 t2
+kbank: unregistered
+kbank: registered 4 devices, major 240 (size=4096)
+kbank: unregistered
+kbank-test: 1321.1796539766 t3
+kbank: registered 2 devices, major 240 (size=16)
+kbank: unregistered
+kbank-test: 1321.1796539766 nbanks=0
+kbank: range is 1-8, nbanks:0
+kbank-test: 1321.1796539766 nbanks=9
+kbank: range is 1-8, nbanks:9
+kbank-test: 1321.1796539766 nbanks=-1
+kbank: range is 1-8, nbanks:-1
+kbank-test: 1321.1796539766 size=0
+kbank: range is 1-65536, size:0
+kbank-test: 1321.1796539766 size=65537
+kbank: range is 1-65536, size:65537
+kbank-test: 1321.1796539766 fail_at=6
+kbank: range is 0-5, fail_at:6
+kbank-test: 1321.1796539766 fail_at=-1
+kbank: range is 0-5, fail_at:-1
+kbank-test: 1321.1796539766 fail_at=1 (bank array)
+kbank: failed kcalloc
+kbank: failed kcalloc
+kbank-test: 1321.1796539766 fail_at=2 (last buffer)
+kbank: failed at allocating buffers
+kbank: failed at allocating buffers
+kbank-test: 1321.1796539766 fail_at=3 (cdev_add)
+kbank: Failed to register character device
+kbank-test: 1321.1796539766 fail_at=4 (class_create)
+kbank: failed creating the class
+kbank-test: 1321.1796539766 fail_at=5 (last device)
+kbank: failed creating device kbank2
+kbank-test: 1321.1796539766 t4
+kbank: registered 3 devices, major 240 (size=4096)
+kbank: unregistered
+
+Passed: 124  Failed: 0

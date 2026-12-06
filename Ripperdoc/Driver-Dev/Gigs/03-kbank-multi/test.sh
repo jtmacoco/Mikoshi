@@ -235,13 +235,14 @@ check "append stopped at the bank size" "0123456789abcdef" "$(get 1)"
 unload >/dev/null
 
 echo "== invalid parameters must fail the load and leave nothing behind"
-load_fails "nbanks=0" "Invalid argument" nbanks=0
-load_fails "nbanks=9" "Invalid argument" nbanks=9
-load_fails "nbanks=-1" "Invalid argument" nbanks=-1
-load_fails "size=0" "Invalid argument" size=0
-load_fails "size=65537" "Invalid argument" size=65537
-load_fails "fail_at=6" "Invalid argument" fail_at=6
-load_fails "fail_at=-1" "Invalid argument" fail_at=-1
+# kmod's insmod prints EINVAL as "Invalid parameters", not strerror's "Invalid argument"
+load_fails "nbanks=0" "Invalid parameters" nbanks=0
+load_fails "nbanks=9" "Invalid parameters" nbanks=9
+load_fails "nbanks=-1" "Invalid parameters" nbanks=-1
+load_fails "size=0" "Invalid parameters" size=0
+load_fails "size=65537" "Invalid parameters" size=65537
+load_fails "fail_at=6" "Invalid parameters" fail_at=6
+load_fails "fail_at=-1" "Invalid parameters" fail_at=-1
 
 echo "== forced init failures (nbanks=3): every unwind path"
 load_fails "fail_at=1 (bank array)" "Cannot allocate memory" nbanks=3 fail_at=1
