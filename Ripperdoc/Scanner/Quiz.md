@@ -17,12 +17,12 @@ Study your level in [[Pattern Codex]], review [[Scanner Debrief]], then say **"j
 | Field | Value |
 |---|---|
 | Current level | 1 — Street Kid |
-| Sessions at this level | 1 |
+| Sessions at this level | 2 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 0 |
-| Total sessions | 1 |
-| Last session | [[2026-12-05 Scanner Quiz]] (72%) |
+| ⚡ Preview hits at level | 1 |
+| Total sessions | 2 |
+| Last session | [[2026-12-06 Scanner Quiz]] (78%) |
 
 | Say | Runs |
 |---|---|
@@ -38,10 +38,11 @@ Patterns or confusions I missed. An item clears after 2 ✅ in separate sessions
 
 | Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Two pointers vs sliding window | 1 | 1 | 0 | 2026-12-05 |
-| Missed: sorted + pairs + O(1) space → two pointers | 1 | 1 | 0 | 2026-12-05 |
-| Stack: give the clue (most recent / nesting) | 1 | 1 | 0 | 2026-12-05 |
-| Missed: k closest → heap (⚡ Preview) | 2 | 1 | 0 | 2026-12-05 |
+| Stack: give the clue (most recent / nesting) | 1 | 2 | 0 | 2026-12-06 |
+| Missed: sorted + pairs + O(1) space → two pointers | 1 | 2 | 0 | 2026-12-06 |
+| Two pointers vs sliding window | 1 | 1 | 1 | 2026-12-06 |
+| Missed: k closest → heap (⚡ Preview) | 2 | 1 | 1 | 2026-12-06 |
+| Missed: `n ≤ 5 000` → O(n²) is fine | 1 | 1 | 0 | 2026-12-06 |
 
 ### Parked
 
@@ -110,4 +111,5 @@ Newest first. Full details live in [[Scanner Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-06 Scanner Quiz]] | 1 | 7 / 9 (78%) | none | Clue left off twice (stack, sorted pair); misread `n ≤ 5 000` |
 | [[2026-12-05 Scanner Quiz]] | 1 | 6.5 / 9 (72%) | none | Two pointers vs window; stack used as a fallback guess |

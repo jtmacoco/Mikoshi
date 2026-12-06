@@ -10,7 +10,7 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-05 Linux Quiz]]
+Built from: [[2026-12-06 Linux Quiz]]
 
 ## Notes
 
@@ -80,7 +80,7 @@ kill -l         # list all signals
 #### Loops
 
 ##### `for` loop over files
-Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again)
+Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`)
 
 A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
 
@@ -103,9 +103,59 @@ for f in *.sh; do chmod +x "$f"; echo "$f"; done    # ✅
 ```
 - The last command needs a `;` too, just like the others.
 - Quote it: `"$f"`. Unquoted, `my app.log` splits into two words.
+- Close every quote. `echo "checking $f; done` leaves the `"` open, so `; done` becomes part of the text and bash waits at `>`. If you see a `>` prompt, look for an open quote first.
 
 > [!question]- Self-check: make a `.bak` copy of every `.conf` file here.
 > `for f in *.conf; do cp "$f" "$f.bak"; done`
+
+#### Command substitution
+
+##### `$(cmd)`: use a command's output as a value
+Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`)
+
+`$(cmd)` runs `cmd` and swaps its output into that spot, as if you'd typed it there. Use it to store output in a variable or drop it into a string.
+
+```bash
+today=$(date +%F)              # 2026-12-06
+echo "Kernel: $(uname -r)"     # Kernel: 7.2.6-arch2-1
+n=$(ls *.log | wc -l)          # how many .log files
+tar -czf "backup-$(date +%F).tar.gz" notes/
+```
+- `date` on its own prints the full date and time. `+%F` = `YYYY-MM-DD`, `+%H:%M` = hour:minute.
+- Backticks (`` `date` ``) mean the same thing in older scripts. `$( )` is easier to read and nests.
+- Quote it when the output might contain spaces: `"$(cmd)"`.
+- Don't confuse it with `${var}`: curly braces = a variable, round brackets = run a command.
+
+> [!question]- Self-check: put the current kernel release into a variable called `kver`.
+> `kver=$(uname -r)`
+
+#### Arguments
+
+##### `$#` / `-z "$1"`: check that an argument was passed
+Missed: 12-06 🟡 (used `-n`, no `;` before `return`, `return` instead of `exit`)
+
+```bash
+#!/usr/bin/env bash
+if [ $# -eq 0 ]; then
+    echo "usage: ./deploy.sh <target>"
+    exit 1
+fi
+echo "deploying to $1"
+```
+
+| Variable | Holds |
+|---|---|
+| `$0` | the script's name |
+| `$1`, `$2` | first, second argument |
+| `$#` | how many arguments |
+| `$@` | all of them (loop over with `"$@"`) |
+
+- `-z "$1"` = empty (true when nothing was passed). `-n "$1"` = **not** empty, the opposite.
+- `exit 1` ends the script with a failure code. `return` only works inside a function or a sourced file.
+- In a one-liner, each command needs its own `;`: `echo "usage"; exit 1; fi`.
+
+> [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
+> `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 #### Exit codes
 
@@ -128,7 +178,7 @@ make || echo "build failed"
 #### Quoting
 
 ##### `'single'` vs `"double"` vs no quotes
-Missed: 12-05 ❌ (⚡ L4 preview, said `echo '$name' "$name" $name` prints `jt jt jt`)
+Missed: 12-05 ❌ (⚡ L4 preview, said `echo '$name' "$name" $name` prints `jt jt jt`) · ✅ 12-06 (1 of 2 to clear)
 
 ```bash
 name="jt"
@@ -148,7 +198,7 @@ Default to `"$var"`. Use `'...'` when you want the exact text, like `grep '^$'`,
 #### Conditionals
 
 ##### `if [ -f file ]`: run something only if a file exists
-Missed: 12-03 ❌ (⚡ L4 preview, wrote `fi config.yaml; echo "found"; done`)
+Missed: 12-03 ❌ (⚡ L4 preview, wrote `fi config.yaml; echo "found"; done`) · 12-06 🟡 (structure right; `[-d build]` with no spaces, `exec "mkdir build"`)
 
 `if` runs a test. If the test passes (exit code 0), the `then` part runs. Otherwise the `else` part runs. `fi` (`if` backwards) closes it.
 
@@ -173,6 +223,8 @@ if [ -f config.yaml ]; then echo found; else echo missing; fi
 - `[` is a command, so it needs spaces: `[ -f x ]`, not `[-f x]`.
 - `then` needs a `;` or a new line before it, just like `do` in a loop.
 - Don't mix in loop words: loops use `do … done`, `if` uses `then … fi`.
+- Inside `then`/`else`, write the command as you'd type it: `mkdir build`. No `exec`, no quotes around the whole thing. `exec` replaces the shell, and `"mkdir build"` looks for one program with a space in its name.
+- Shortcut: `[ -d build ] || mkdir build`, or simply `mkdir -p build`.
 
 > [!question]- Self-check: print `no build dir` if `build/` doesn't exist.
 > `if [ ! -d build ]; then echo "no build dir"; fi` (or `[ -d build ] || echo "no build dir"`)
@@ -180,7 +232,7 @@ if [ -f config.yaml ]; then echo found; else echo missing; fi
 #### Disk usage
 
 ##### `du -sh * | sort -h`: what's eating the space
-Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 · 12-03 🟡 (`du -ah`, no `tail -3`) · 12-05 🟡 (`du -sh ~`, one total for all of home)
+Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 · 12-03 🟡 (`du -ah`, no `tail -3`) · 12-05 🟡 (`du -sh ~`, one total for all of home) · ✅ 12-06 (1 of 2 to clear)
 
 ```bash
 du -sh * | sort -h    # biggest last
@@ -211,19 +263,6 @@ Read the `available` column, not `free`. Linux uses spare RAM as disk cache and 
 
 #### Archives
 
-##### `tar -xzf … -C dir`: extract somewhere else
-Missed: 11-30 ❌ (wrote `-czvf`) · 12-01 🟡 (right `-x`, but no archive name or `-C`) · 12-01 #2 ❌ (`tar -xzvf kernel.tar.gz ~/src`, no `-C`) · 12-02 🟡 (`tar -xzvf -C ~/configs`, no archive name) · ✅ 12-03 (1 of 2 to clear)
-
-```bash
-tar -xzf backup.tar.gz -C /tmp/restore   # extract into /tmp/restore
-tar -xfz backup.tar.gz                   # ❌ looks for an archive named "z"
-tar -czf backup.tar.gz /tmp/restore      # ⚠️ create: overwrites backup.tar.gz
-```
-**C** = "**C**d there first": `-C dir` changes to that directory first (it must already exist). Without it, a path after the archive name means "extract only this file from inside". `-f` takes the next word, so keep `f` last.
-
-> [!question]- Self-check: unpack `src.tar.gz` into `~/build`, which exists.
-> `tar -xzf src.tar.gz -C ~/build`
-
 ##### `tar -czf`: create a compressed archive
 Missed: 12-02 🟡 (wrote `tar -czvf -r notes-backup.tar.gz notes`) · ✅ 12-05 (1 of 2 to clear)
 
@@ -253,12 +292,14 @@ Your prompt usually shows both as `user@host`. `whoami` = who, `hostname` = whic
 > `hostname`
 
 ##### `uptime`: how long it's been up, and how busy
-Missed: 12-05 ❌ (answered `uname -a`)
+Missed: 12-05 ❌ (answered `uname -a`) · 12-06 🟡 (`uptime -a`; there's no `-a`)
 
 ```bash
 uptime      #  10:42:07 up 3 days,  2:15,  2 users,  load average: 0.52, 0.48, 0.41
 uptime -p   # up 3 days, 2 hours
 ```
+Just `uptime`, no flags. `-a` belongs to `uname`, and `uptime -a` errors out.
+
 The load average is how many processes were running or waiting, averaged over 1, 5 and 15 minutes. Compare it with your core count (`nproc`).
 
 | Command | Answers |
@@ -285,22 +326,6 @@ You'll use `-r` for kernel modules: `/lib/modules/$(uname -r)/build`.
 
 > [!question]- Self-check: print only the kernel release.
 > `uname -r`
-
-##### `id`: your user ID and groups
-Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
-
-Linux tracks users and groups by number. `id` shows yours, which helps when you get "permission denied".
-
-```bash
-id          # uid=1000(jt) gid=1000(jt) groups=1000(jt),998(wheel)
-id -u       # just the user ID (0 = root)
-id bob      # someone else's
-whoami      # just your name
-groups      # just your group names
-```
-
-> [!question]- Self-check: are you in the `docker` group?
-> `id` (or `groups`) and look for `docker`
 
 ### Kernel track
 
@@ -395,7 +420,6 @@ Plain grep treats `|` as a literal character. `-E` makes it mean "or". Put the w
 > [!question]- Self-check: lines with `fail` or `panic` in `dmesg` output, any case.
 > `dmesg | grep -iE 'fail|panic'`
 
-Last 10 only.
 ##### `sort -o f f`: don't redirect into the file you're reading
 Parked 2026-12-01
 Missed: 11-23 ❌ · ✅ 11-26 (1 of 2 to clear)
@@ -491,8 +515,26 @@ List first: an archive with no top-level folder dumps its files into your curren
 > [!question]- Self-check: does `src.tar.gz` contain a `Makefile`? Don't extract it.
 > `tar -tf src.tar.gz | grep Makefile`
 
+##### `id`: your user ID and groups
+Parked 2026-12-06
+Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
+
+Linux tracks users and groups by number. `id` shows yours, which helps when you get "permission denied".
+
+```bash
+id          # uid=1000(jt) gid=1000(jt) groups=1000(jt),998(wheel)
+id -u       # just the user ID (0 = root)
+id bob      # someone else's
+whoami      # just your name
+groups      # just your group names
+```
+
+> [!question]- Self-check: are you in the `docker` group?
+> `id` (or `groups`) and look for `docker`
+
 ## Cleared
 Last 10 only.
+- `tar -xzf … -C dir` — cleared 2026-12-06
 - `pgrep` — cleared 2026-12-02
 - `Ctrl+Z` → `jobs` → `fg` — cleared 2026-12-01
 - `chmod 750` (rwx → numbers) — cleared 2026-12-01
@@ -502,7 +544,6 @@ Last 10 only.
 - `Ctrl+R` — cleared 2026-11-26
 - `cut -d -f` — cleared 2026-11-25
 - `sort | uniq -c | sort -nr` — cleared 2026-11-25
-- `tr 'a-z' 'A-Z'` — cleared 2026-11-25
 
 ## Links
 

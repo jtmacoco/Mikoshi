@@ -19,12 +19,12 @@ Say **"jack in git"** to start. Review [[Git Debrief]] first.
 | Field | Value |
 |---|---|
 | Current level | 2 — Punk |
-| Sessions at this level | 0 |
+| Sessions at this level | 1 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 0 |
-| Total sessions | 13 |
-| Last session | 2026-12-05 — 89% (⬆️ from L1) |
+| ⚡ Preview hits at level | 1 |
+| Total sessions | 14 |
+| Last session | 2026-12-06 — 61% (none) |
 
 | Say | Runs |
 |---|---|
@@ -39,11 +39,15 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| `git status -s` new files (`A`/`AM` = new + staged, `??` = never added) | 1 | 3 | 0 | 2026-12-05 |
-| `git mv` status (`R  old -> new`, staged rename, LEFT column) | 1 | 2 | 0 | 2026-12-05 |
-| `.gitignore` `dir/*.ext` (`*` doesn't cross `/`; `dir/**/*.ext` for any depth) | 1 | 2 | 1 | 2026-12-05 |
-| `.gitignore` anchoring (slash at start/middle = tied to `.gitignore`'s folder) | 1 | 1 | 1 | 2026-12-05 |
-| `git rm` status (`D ` = staged deletion, LEFT column) | 1 | 1 | 0 | 2026-12-05 |
+| `git mv` status (`R  old -> new`, staged rename, LEFT column) | 1 | 3 | 0 | 2026-12-06 |
+| `.gitignore` `dir/*.ext` (`*` doesn't cross `/`; `dir/**/*.ext` for any depth) | 1 | 3 | 0 | 2026-12-06 |
+| `git status -s` new files (`A`/`AM` = new + staged, `??` = never added) | 1 | 3 | 1 | 2026-12-06 |
+| `.gitignore` anchoring (slash at start/middle = tied to `.gitignore`'s folder) | 1 | 2 | 0 | 2026-12-06 |
+| `git rm` status (`D ` = staged deletion, LEFT column) | 1 | 2 | 0 | 2026-12-06 |
+| Branch = movable pointer to a commit; HEAD → branch → commit | 2 | 1 | 0 | 2026-12-06 |
+| Fast-forward vs `--no-ff` (`--ff-only`) | 2 | 1 | 0 | 2026-12-06 |
+| Conflict flow: remove all markers → `git add` → `git commit`; bail = `git merge --abort` | 2 | 1 | 0 | 2026-12-06 |
+| `git push -u origin <branch>` (set upstream) | 2 | 1 | 0 | 2026-12-06 |
 | `git switch -c` (modern `checkout -b`) | 2 | 1 | 1 | 2026-12-05 |
 
 ### Parked
@@ -134,6 +138,7 @@ Newest first. Full details live in [[Git Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-06 Git Quiz\|2026-12-06]] | 2 — Punk | 5.5 / 9 (61%) | none | First L2 session; remotes/tracking ✅; `mv`/`rm` columns (3rd time) + merge/conflict flow weakest |
 | [[2026-12-05 Git Quiz\|2026-12-05]] | 1 — Street Kid | 8 / 9 (89%) | ⬆️ up to 2 | Streak 2/2 → Punk; 5 cleared incl. `show`/`log`; staged-column letters (`A`, `R`, `D`) weakest |
 | [[2026-12-03 Git Quiz\|2026-12-03]] | 1 — Street Kid | 8 / 9 (89%) | none | Best yet (streak 1/2); diff pair cleared; `log`/`show` clean; `.gitignore` anchoring + `git mv` status weakest |
 | [[2026-12-02 Git Quiz\|2026-12-02]] | 1 — Street Kid | 6.5 / 9 (72%) | none | `diff`/`--staged` ✅ at last; 7 cleared; `log`/`show` swap + `rm --cached` column weakest |
