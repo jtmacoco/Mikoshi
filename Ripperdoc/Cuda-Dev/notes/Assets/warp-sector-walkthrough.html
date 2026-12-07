@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warp Sector Walkthrough</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f7f7f4;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --border: #d8d8d3;
+    --cell: #ecebe6;
+    --sector-line: #b9b8b0;
+    --sector-fill: #FAE3BE;
+    --used: #EF9F27;
+    --current: #D4537E;
+    --lane: #7F77DD;
+    --lane-text: #ffffff;
+    --good: #1D9E75;
+    --bad: #D4537E;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1e;
+      --panel: #262624;
+      --text-primary: #e8e8e3;
+      --text-secondary: #a3a39a;
+      --border: #3d3d3a;
+      --cell: #2f2f2c;
+      --sector-line: #55554f;
+      --sector-fill: #5a3d10;
+      --used: #EF9F27;
+      --current: #F06A98;
+      --lane: #8F88E8;
+      --good: #3BC596;
+      --bad: #F06A98;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .group { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .group button { border: 0; border-radius: 0; border-right: 1px solid var(--border); }
+  .group button:last-child { border-right: 0; }
+  button {
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  button.on { background: var(--lane); color: var(--lane-text); }
+  button:hover:not(.on) { background: var(--panel); }
+  .label { color: var(--text-secondary); font-size: 12px; margin-right: 2px; }
+  .main { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+  .sub { color: var(--text-secondary); font-size: 12px; margin: 0 0 8px; }
+  svg text { font-family: inherit; }
+  .recipe { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6; min-height: 84px; }
+  .recipe b { color: var(--current); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: auto auto; gap: 2px 14px; font-size: 13px; }
+  .stats div:nth-child(odd) { color: var(--text-secondary); }
+  .stats .big { font-weight: 600; }
+  .good { color: var(--good); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  .bottom { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+  .bottom .card { flex: 1 1 280px; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <span class="label">Kernel</span>
+  <div class="group" id="kernel">
+    <button data-k="A" class="on">A: x → col</button>
+    <button data-k="B">B: x → row</button>
+  </div>
+  <span class="label">Block</span>
+  <div class="group" id="shape">
+    <button data-s="16x16" class="on">16×16</button>
+    <button data-s="32x8">32×8</button>
+    <button data-s="256x1">256×1</button>
+    <button data-s="1x256">1×256</button>
+    <button data-s="8x32">8×32</button>
+  </div>
+  <button id="play">▶ Play</button>
+  <button id="step">Step</button>
+  <button id="all">All 32</button>
+  <button id="reset">Reset</button>
+</div>
+
+<div class="main">
+  <div class="card">
+    <h3>1 · Warp 0 inside the block</h3>
+    <p class="sub" id="warpSub"></p>
+    <svg id="warp"></svg>
+  </div>
+  <div class="card">
+    <h3>2 · Where warp 0 lands in matrix <code>a</code> (top-left corner)</h3>
+    <p class="sub">Each row of 8 cells = one 32 B sector. w = 16392, so every row starts a new sector.</p>
+    <svg id="matrix"></svg>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--sector-fill);border:1px solid var(--sector-line)"></span>sector fetched (32 B)</span>
+      <span><span class="sw" style="background:var(--used)"></span>float actually used (4 B)</span>
+      <span><span class="sw" style="background:var(--current)"></span>current lane</span>
+    </div>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="card">
+    <h3>3 · The 4-step recipe for the current lane</h3>
+    <div class="recipe" id="recipe"></div>
+  </div>
+  <div class="card">
+    <h3>4 · Efficiency → time</h3>
+    <div class="stats" id="stats"></div>
+  </div>
+</div>
+
+<script>
+const W = 16392;           // benchmark width (floats)
+const ROWS = 32, COLS = 40, CELL = 10;
+const A_TIME = 4.9;        // ms, A at ~92% of 360 GB/s
+const SHAPES = { "16x16": [16,16], "32x8": [32,8], "256x1": [256,1], "1x256": [1,256], "8x32": [8,32] };
+const NS = "http://www.w3.org/2000/svg";
+
+let kernel = "A", shape = "16x16", shown = 0, timer = null;
+
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+function lanes() {
+  const bx = SHAPES[shape][0];
+  return Array.from({ length: 32 }, (_, l) => {
+    const tx = l % bx, ty = Math.floor(l / bx);
+    const row = kernel === "A" ? ty : tx;
+    const col = kernel === "A" ? tx : ty;
+    const idx = row * W + col, byte = idx * 4, sector = Math.floor(byte / 32);
+    return { l, tx, ty, row, col, idx, byte, sector };
+  });
+}
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function drawWarp(L) {
+  const [bx, by] = SHAPES[shape];
+  const wx = Math.min(bx, 32), wy = 32 / wx;
+  const c = wx >= 32 ? 11 : (wy >= 32 ? 9 : 16);
+  const svg = document.getElementById("warp");
+  svg.innerHTML = "";
+  const pad = 22;
+  svg.setAttribute("width", wx * c + pad + 4);
+  svg.setAttribute("height", wy * c + pad + 4);
+  el("text", { x: pad, y: 10, "font-size": 10, fill: css("--text-secondary") }, svg).textContent = "threadIdx.x →";
+  const t = el("text", { x: 10, y: pad + 8, "font-size": 10, fill: css("--text-secondary"),
+    transform: `rotate(90 10 ${pad + 8})` }, svg);
+  t.textContent = "y →";
+  L.forEach((p, i) => {
+    const x = pad + p.tx * c, y = pad - 6 + p.ty * c;
+    const fill = i === shown - 1 ? css("--current") : i < shown ? css("--lane") : css("--cell");
+    el("rect", { x, y, width: c - 1, height: c - 1, rx: 2, fill }, svg);
+    if (c >= 16) {
+      const tt = el("text", { x: x + c / 2 - 0.5, y: y + c / 2 + 3, "font-size": 8, "text-anchor": "middle",
+        fill: i < shown ? "#fff" : css("--text-secondary") }, svg);
+      tt.textContent = p.l;
+    }
+  });
+  document.getElementById("warpSub").textContent =
+    `Block ${bx}×${by} = 256 threads, numbered x first. Warp 0 = lanes 0–31 = ${wx} x × ${wy} y.`;
+}
+
+function drawMatrix(L) {
+  const svg = document.getElementById("matrix");
+  svg.innerHTML = "";
+  const ox = 24, oy = 16;
+  svg.setAttribute("width", ox + COLS * CELL + 4);
+  svg.setAttribute("height", oy + ROWS * CELL + 4);
+  const vis = L.slice(0, shown);
+  const sectors = new Set(vis.map(p => p.sector));
+  const used = new Set(vis.map(p => p.row + "," + p.col));
+  const cur = shown > 0 ? L[shown - 1] : null;
+
+  for (let c = 0; c < COLS; c += 8) {
+    el("text", { x: ox + c * CELL, y: 10, "font-size": 9, fill: css("--text-secondary") }, svg).textContent = "col " + c;
+  }
+  for (let r = 0; r < ROWS; r += 4) {
+    el("text", { x: 0, y: oy + r * CELL + 8, "font-size": 9, fill: css("--text-secondary") }, svg).textContent = r;
+  }
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const sec = Math.floor((r * W + c) * 4 / 32);
+      let fill = sectors.has(sec) ? css("--sector-fill") : css("--cell");
+      if (used.has(r + "," + c)) fill = css("--used");
+      if (cur && cur.row === r && cur.col === c) fill = css("--current");
+      el("rect", { x: ox + c * CELL, y: oy + r * CELL, width: CELL - 1, height: CELL - 1, fill }, svg);
+    }
+    for (let c = 0; c <= COLS; c += 8) {
+      el("line", { x1: ox + c * CELL - 0.5, x2: ox + c * CELL - 0.5, y1: oy + r * CELL, y2: oy + r * CELL + CELL - 1,
+        stroke: css("--sector-line"), "stroke-width": 1.5 }, svg);
+    }
+  }
+}
+
+function drawRecipe(L) {
+  const box = document.getElementById("recipe");
+  if (shown === 0) { box.innerHTML = "Press <b>Play</b> or <b>Step</b> to walk warp 0 one lane at a time."; return; }
+  const p = L[shown - 1];
+  const before = new Set(L.slice(0, shown - 1).map(q => q.sector));
+  const map = kernel === "A" ? "row = y, col = x" : "row = x, col = y";
+  box.innerHTML =
+    `lane ${p.l}<br>` +
+    `① threadIdx = (x ${p.tx}, y ${p.ty})<br>` +
+    `② kernel ${kernel}: ${map} → <b>(row ${p.row}, col ${p.col})</b><br>` +
+    `③ idx = ${p.row} × ${W} + ${p.col} = ${p.idx.toLocaleString()} → byte ${p.byte.toLocaleString()}<br>` +
+    `④ sector = ${p.byte.toLocaleString()} / 32 = <b>${p.sector.toLocaleString()}</b> ` +
+    (before.has(p.sector) ? "(already fetched, free)" : "(new sector, +32 B)");
+}
+
+function drawStats(L) {
+  const vis = L.slice(0, shown);
+  const S = new Set(vis.map(p => p.sector)).size;
+  const moved = S * 32, usedB = vis.length * 4;
+  const done = shown === 32;
+  const eff = moved ? usedB / moved : 0;
+  let rows = [
+    ["lanes walked", `${shown} / 32`],
+    ["distinct sectors", `<span class="big">${S}</span>`],
+    ["bytes moved", `${S} × 32 = ${moved} B`],
+    ["bytes used", `${vis.length} × 4 = ${usedB} B`],
+    ["efficiency", moved ? `<span class="${eff >= 0.99 ? "good" : "bad"}">${(eff * 100).toFixed(1)}%</span>` : "–"],
+  ];
+  if (done) {
+    const ratio = moved / usedB;
+    rows.push(["penalty (moved ÷ used)", `× ${ratio}`]);
+    if (shape === "1x256") {
+      rows.push(["time estimate", "your README prediction: do it by hand"]);
+    } else {
+      rows.push(["time ≈ 4.9 ms × penalty", `<span class="big">${(A_TIME * ratio).toFixed(1)} ms</span> (worst case; L2 can soften it)`]);
+    }
+  }
+  document.getElementById("stats").innerHTML = rows.map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join("");
+}
+
+function render() { const L = lanes(); drawWarp(L); drawMatrix(L); drawRecipe(L); drawStats(L); }
+
+function stop() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("play").textContent = "▶ Play"; }
+
+function setGroup(id, attr, val) {
+  document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset[attr] === val));
+}
+
+document.querySelectorAll("#kernel button").forEach(b => b.onclick = () => {
+  kernel = b.dataset.k; setGroup("kernel", "k", kernel); stop(); shown = 0; render();
+});
+document.querySelectorAll("#shape button").forEach(b => b.onclick = () => {
+  shape = b.dataset.s; setGroup("shape", "s", shape); stop(); shown = 0; render();
+});
+document.getElementById("step").onclick = () => { stop(); if (shown < 32) shown++; render(); };
+document.getElementById("all").onclick = () => { stop(); shown = 32; render(); };
+document.getElementById("reset").onclick = () => { stop(); shown = 0; render(); };
+document.getElementById("play").onclick = () => {
+  if (timer) { stop(); return; }
+  if (shown >= 32) shown = 0;
+  document.getElementById("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { shown++; render(); if (shown >= 32) stop(); }, 320);
+};
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

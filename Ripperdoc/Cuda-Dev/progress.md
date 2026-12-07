@@ -47,11 +47,11 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 | compute-sanitizer (memcheck / initcheck) | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q3 partial: right tool (initcheck), didn't say what it reports. 02: read memcheck report (kernel, line, thread/block, bytes past alloc) and initcheck. Mistake: matched addresses across runs (must be same run, same tool) |
 | CUDA_CHECK macro (preprocessor) | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q2 ✓: spotted wrapped void launch, missing do/while (redefinition + if/else), #call; missed missing exit. 02: missing `;`, didn't know `#arg`, called `CUDA_CHECK()` empty, wrapped void kernel launch, put Sync inside macro. do/while(0) + single eval right unprompted |
 | 2D indexing (x → contiguous dim) | 2 | 1 | – | 2026-11-08 | Mapped row from threadIdx.x went unnoticed (Q1) |
-| Memory coalescing | 2 | 1 | 2026-12-01 | 2026-11-08 | Q1. 01-saxpy: 1D idx coalesced correctly (trivial case, not yet 2D). 03 (12-01): understood warps + coalescing in words but couldn't turn README sector questions into steps; needed worked example (A 32×8 = 4 sectors, help level 4). On B: kept A's mapping (thread 1 → (0,1), should be (1,0)) and wrote float index 33 [[memory-coalescing]] |
+| Memory coalescing | 2 | 1 | 2026-12-01 | 2026-11-08 | Q1. 01-saxpy: 1D idx coalesced correctly (trivial case, not yet 2D). 03 (12-01): understood warps + coalescing in words but couldn't turn README sector questions into steps; needed worked example (A 32×8 = 4 sectors, help level 4). On B: kept A's mapping (thread 1 → (0,1), should be (1,0)) and wrote float index 33 [[memory-coalescing]] [[back-of-envelope-math]] |
 | When shared memory helps (data reuse) | 2 | 1 | – | 2026-11-08 | Proposed smem for elementwise; missed blur (Q1 follow-up) |
 | Warps / SIMT / divergence | 3 | 2 | – | 2026-11-08 | Warp definition right; didn't explain divergence (Q5) |
 | Occupancy & its limiters | 3 | 2 | 2026-11-21 | 2026-11-08 | Couldn't compute (Q2). 01-saxpy sweep: knew 16-block cap limits tpb=32, but couldn't turn it into occupancy %; re-explained min-over-limits method (help level 2). 2026-11-21: computed tpb 64/256/1024 correctly unaided, incl. round-down for 1024 and seeing thread cap take over at 256 [[occupancy]] |
-| Roofline / arithmetic intensity | 3 | 1 | 2026-12-01 | 2026-11-08 | Couldn't compute for SAXPY (Q4). 01-saxpy: got 12 B/elem right, slipped 10× on total (16.08 GB vs 1.61), needed "show me" for time = bytes / BW. 03-matrix-add (11-30): asked for the bytes formula, 1e9 and what n is. 12-01: bytes/AI/bound rows right unaided; asked for ideal-time formula again (level 2), then got 4.48 ms ✓ [[roofline]] [[bytes-moved]] [[arithmetic-intensity]] |
+| Roofline / arithmetic intensity | 3 | 1 | 2026-12-01 | 2026-11-08 | Couldn't compute for SAXPY (Q4). 01-saxpy: got 12 B/elem right, slipped 10× on total (16.08 GB vs 1.61), needed "show me" for time = bytes / BW. 03-matrix-add (11-30): asked for the bytes formula, 1e9 and what n is. 12-01: bytes/AI/bound rows right unaided; asked for ideal-time formula again (level 2), then got 4.48 ms ✓ [[roofline]] [[bytes-moved]] [[arithmetic-intensity]] [[back-of-envelope-math]] |
 | Little's law / latency hiding | 3 | 2 | 2026-11-21 | 2026-11-21 | Sweep: said warps needed "for computation" (partial); then named float4 as the ILP lever ✓ but called it "like quantization" ✗ [[littles-law]] |
 | Vectorized loads (float4) vs quantization | 3 | 2 | 2026-11-21 | 2026-11-21 | Confused float4 (same bytes, wider loads) with quantization (fewer bytes) [[littles-law]] |
 | __syncthreads placement | 4 | 2 | – | 2026-11-08 | Spotted sync-in-branch; missed sync after smem load (Q3) |
@@ -110,6 +110,17 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 
 ## Session log
 <!-- The tutor adds an entry here at the end of each session. Newest first. -->
+### 2026-12-06: Gigs/03-matrix-add (predictions, in progress)
+- Status: in-progress. B 256×1 = 32 sectors ✓ (mapping right; left out the stride → sector step, w×4 B apart). A at 16×16 ≈ 4.9 ms ✓ (4.48 / 0.92). B 16×16 warp = 16 rows × 2 cols → 16 sectors, ¼ used ✓ unaided once warp shape shown
+- Highest help level: 1 (split "A/B time" row into sub-questions; showed 16×16 warp shape)
+- Struggled with: didn't know how to start the time-prediction row (two estimates in one question)
+- B 16×16 ≈ 19.6 ms ✓ (4.9 × 4)
+- Sector table for all 4 shapes ✓ unaided, incl. 1×256 flip (A strided 32/⅛, B coalesced 4/100%). Clicked: warp shape × mapping decides coalescing
+- Notes written: [[back-of-envelope-math]] (all prediction math + worked examples) + animation notes/Assets/warp-sector-walkthrough.html
+- README row 5: B half right; claimed block shape never changes A (contradicts own 1×256 table: A strided 32/⅛). Time row had only 4.48 (ideal), B missing
+- Fixed: row 4 ✓; row 5 ✓ incl. general rule "A changes only if blockDim.x < 8". Slip: B fraction formula used blockDim.x instead of min(blockDim.x, 32) (gives 1/64 at 256×1)
+- 1×256 times ✓ unaided (A 39 ms = 4.9 × 8, B 4.9 ms). **Predictions complete**
+- Next: stub `make run` (note error + where caught), write both kernels + grids, `make run`, `make check`, block sweep, then kernels + grids, `make run`
 ### 2026-12-03: Gigs/03-matrix-add (predictions, in progress)
 - Status: in-progress. Re-explained what the sector rows ask + A 32×8 = 4 (already worked 12-01). B 32×8 table done: mapping right (x → row, stride 16392 floats), sectors right, 32 sectors / 1024 B / 12.5% ✓
 - Slips: byte typos (64468 for 65568, 13136 for 131136); first answer was A's table because the screen cut off the question (not a misconception). Phrased "32 threads share one" for "each thread its own sector"

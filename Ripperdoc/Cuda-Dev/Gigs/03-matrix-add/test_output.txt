@@ -1,0 +1,6 @@
+Device: NVIDIA GeForce RTX 3060 (sm_86, 28 SMs)   block 16x16
+
+Edge-case sizes:
+CUDA error: invalid argument
+  at main.cu:103
+  in  cudaGetLastError()
