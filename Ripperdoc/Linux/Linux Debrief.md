@@ -10,7 +10,7 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-07 Linux Quiz]]
+Built from: [[2026-12-08 Linux Quiz]]
 
 ## Notes
 
@@ -19,7 +19,7 @@ Built from: [[2026-12-07 Linux Quiz]]
 #### Processes
 
 ##### `kill` / `pkill` vs `-9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag") · ✅ 12-05 · 12-07 🟡 (why ✅, but no number 15 and `kill 4821 SIGTERM`)
+Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag") · ✅ 12-05 · 12-07 🟡 (why ✅, but no number 15 and `kill 4821 SIGTERM`) · ✅ 12-08 (1 of 2 to clear)
 
 ```bash
 kill 1234       # SIGTERM (15): "please quit", the default
@@ -50,7 +50,7 @@ kill -TERM 1234 # name as a flag, before the PID
 #### Loops
 
 ##### `for` loop over files
-Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`) · 12-07 ❌ (skipped)
+Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`) · 12-07 ❌ (skipped) · 12-08 🟡 (all right, but closed with `end`)
 
 A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
 
@@ -74,6 +74,7 @@ for f in *.sh; do chmod +x "$f"; echo "$f"; done    # ✅
 - The last command needs a `;` too, just like the others.
 - Quote it: `"$f"`. Unquoted, `my app.log` splits into two words.
 - Close every quote. `echo "checking $f; done` leaves the `"` open, so `; done` becomes part of the text and bash waits at `>`. If you see a `>` prompt, look for an open quote first.
+- Loops close with `done`. Never `end` (that's Lua, Ruby or fish). Pairs: `do … done`, `if … fi`, `case … esac`.
 
 > [!question]- Self-check: make a `.bak` copy of every `.conf` file here and print `backed up <name>` for each.
 > `for f in *.conf; do cp "$f" "$f.bak"; echo "backed up $f"; done`
@@ -114,6 +115,41 @@ while read -r line; do echo "checking $line"; done < hosts.txt
 > [!question]- Self-check: ping each host in `hosts.txt` once.
 > `while read -r h; do ping -c 1 "$h"; done < hosts.txt`
 
+##### `for ((i=0; i<5; i++))`: C-style counting loop
+Missed: 12-08 ❌ (wrote `for i in range(0..4)`)
+
+Bash has no `range()`. There are three ways to count:
+
+```bash
+for ((i=0; i<5; i++)); do echo "$i"; done   # C-style: start; condition; step
+for i in {0..4}; do echo "$i"; done         # brace range (no variables inside)
+for i in $(seq 0 4); do echo "$i"; done     # seq: works with variables
+```
+- C-style needs **double** parentheses. Inside `(( ))` you can skip the `$` and use `i++`.
+- `{0..$n}` won't expand. Use C-style or `seq` when the end is a variable.
+
+> [!question]- Self-check: count from 10 down to 1.
+> `for ((i=10; i>=1; i--)); do echo "$i"; done` (or `for i in {10..1}`)
+
+##### `((counter++))`: math in bash
+Missed: 12-08 🟡 (bare `counter++` in a `while true` loop, so it looped forever; `==` instead of `-eq`)
+
+Bash treats every word as a command or a string. Math only happens inside `(( ))` or `$(( ))`.
+
+```bash
+counter=1
+while [ "$counter" -le 5 ]; do
+    echo "$counter"
+    ((counter++))                # or: counter=$((counter + 1))
+done
+```
+- Bare `counter++` → `counter++: command not found`, and the value never changes.
+- `(( ))` does the math. `$(( ))` does the math **and** returns the result: `total=$((a + b))`.
+- Compare numbers in `[ ]` with `-eq -ne -lt -le -gt -ge`. `==` compares strings. Inside `(( ))` you can use `<`, `==` and so on.
+
+> [!question]- Self-check: add 1 to `n` and print it, in one line.
+> `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
+
 #### case
 
 ##### `case … esac`: pick a branch by matching a value
@@ -139,7 +175,7 @@ esac
 #### Command substitution
 
 ##### `$(cmd)`: use a command's output as a value
-Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`) · 12-07 🟡 (`$( )` right; plain `wc`, `echo count`)
+Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`) · 12-07 🟡 (`$( )` right; plain `wc`, `echo count`) · ✅ 12-08 (1 of 2 to clear)
 
 `$(cmd)` runs `cmd` and swaps its output into that spot, as if you'd typed it there. Use it to store output in a variable or drop it into a string.
 
@@ -159,38 +195,34 @@ tar -czf "backup-$(date +%F).tar.gz" notes/
 > [!question]- Self-check: put the current kernel release into a variable called `kver`.
 > `kver=$(uname -r)`
 
-#### Arguments
+#### Functions
 
-##### `$#` / `-z "$1"`: check that an argument was passed
-Missed: 12-06 🟡 (used `-n`, no `;` before `return`, `return` instead of `exit`)
+##### `name() { …; }`: define and call a function
+Missed: 12-08 ❌ (wrote `greet(arg) echo "Hello $arg"`)
+
+A function is a named group of commands that you call like any other command. Bash functions **never list parameters**. The arguments show up as `$1`, `$2` and so on, just like a script's.
 
 ```bash
-#!/usr/bin/env bash
-if [ $# -eq 0 ]; then
-    echo "usage: ./deploy.sh <target>"
-    exit 1
-fi
-echo "deploying to $1"
+greet() {
+    local name="$1"          # optional: give $1 a readable name
+    echo "Hello, $name"
+}
+
+greet jt                     # → Hello, jt   (no parentheses when calling)
+msg=$(greet jt)              # capture the output
 ```
+- The `()` is always empty. The body goes in `{ }`.
+- One-liner: `greet() { echo "Hello, $1"; }`. Leave a space after `{` and put a `;` before `}`.
+- `return N` only sets an exit code (0–255). To return text, `echo` it and capture it with `$( )`.
+- `local` keeps a variable inside the function.
 
-| Variable | Holds |
-|---|---|
-| `$0` | the script's name |
-| `$1`, `$2` | first, second argument |
-| `$#` | how many arguments |
-| `$@` | all of them (loop over with `"$@"`) |
-
-- `-z "$1"` = empty (true when nothing was passed). `-n "$1"` = **not** empty, the opposite.
-- `exit 1` ends the script with a failure code. `return` only works inside a function or a sourced file.
-- In a one-liner, each command needs its own `;`: `echo "usage"; exit 1; fi`.
-
-> [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
-> `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
+> [!question]- Self-check: write `die` that prints its first argument and exits with 1.
+> `die() { echo "$1"; exit 1; }`
 
 #### Exit codes
 
 ##### `a && b || c`: run on success / run on failure
-Missed: 12-07 ❌ (answered with exit codes `1`, `0`, `15` instead of the printed text)
+Missed: 12-07 ❌ (answered with exit codes `1`, `0`, `15` instead of the printed text) · ✅ 12-08 (1 of 2 to clear)
 
 Every command exits with a code: `0` = success, non-zero = failure. `&&` and `||` look at that code to decide whether the **next** command runs. What appears on screen is whatever the commands that ran print.
 
@@ -209,30 +241,10 @@ ls /nope; echo $?               # 2   (any non-zero = failure)
 > [!question]- Self-check: what does `grep -q root /etc/passwd && echo yes || echo no` print?
 > `yes` (root is in there, so grep exits 0)
 
-#### Quoting
-
-##### `'single'` vs `"double"` vs no quotes
-Missed: 12-05 ❌ (⚡ L4 preview, said `echo '$name' "$name" $name` prints `jt jt jt`) · ✅ 12-06 (1 of 2 to clear)
-
-```bash
-name="jt"
-echo '$name' "$name" $name    # $name jt jt
-```
-| Quotes | `$var` expands? | Spaces kept? |
-|---|---|---|
-| `'single'` | ❌ literal text | ✅ |
-| `"double"` | ✅ | ✅ one word |
-| none | ✅ | ❌ split on spaces, globs expand |
-
-Default to `"$var"`. Use `'...'` when you want the exact text, like `grep '^$'`, `awk '{print $1}'` or `sed 's/a/b/'`, so the shell doesn't touch the `$`.
-
-> [!question]- Self-check: `f="my notes.txt"`. Why does `rm $f` fail, and what's the fix?
-> Unquoted, it splits into `my` and `notes.txt`. Use `rm "$f"`.
-
 #### Conditionals
 
 ##### `if [ -f file ]`: run something only if a file exists
-Missed: 12-03 ❌ (⚡ L4 preview, wrote `fi config.yaml; echo "found"; done`) · 12-06 🟡 (structure right; `[-d build]` with no spaces, `exec "mkdir build"`)
+Missed: 12-03 ❌ (⚡ L4 preview, wrote `fi config.yaml; echo "found"; done`) · 12-06 🟡 (structure right; `[-d build]` with no spaces, `exec "mkdir build"`) · ✅ 12-08 (1 of 2 to clear)
 
 `if` runs a test. If the test passes (exit code 0), the `then` part runs. Otherwise the `else` part runs. `fi` (`if` backwards) closes it.
 
@@ -283,20 +295,6 @@ For another folder, glob **inside** it: `du -sh ~/*`. `du -sh ~` is one line (ho
 > [!question]- Self-check: the 5 biggest things in `/var`, without `cd`.
 > `sudo du -sh /var/* | sort -h | tail -5`
 
-#### Archives
-
-##### `tar -czf`: create a compressed archive
-Missed: 12-02 🟡 (wrote `tar -czvf -r notes-backup.tar.gz notes`) · ✅ 12-05 (1 of 2 to clear)
-
-```bash
-tar -czf notes-backup.tar.gz notes/       # ✅
-tar -czvf -r notes-backup.tar.gz notes    # ❌ creates an archive named "-r"
-```
-`f` grabs the **next word** as the archive name, so the name must come right after the flags. tar always recurses into directories, so it doesn't need `-r`. In tar, `-r` means **append**. The `-r` habit comes from `cp -r`, `rm -r` and `zip -r`.
-
-> [!question]- Self-check: pack `src/` and `Makefile` into `kernel.tar.gz`.
-> `tar -czf kernel.tar.gz src/ Makefile`
-
 #### Users & system
 
 ##### `hostname`: which machine am I on?
@@ -337,13 +335,14 @@ The load average is how many processes were running or waiting, averaged over 1,
 #### find -exec (L5 preview)
 
 ##### `find … -exec cmd {} \;`: run a command on each file found
-Missed: 12-07 🟡 (⚡ L5 preview, `-exec rm` with no `{} \;`)
+Missed: 12-07 🟡 (⚡ L5 preview, `-exec rm` with no `{} \;`) · 12-08 ❌ (⚡ L5 preview, `find . "*.o" -exec rm`: no `-name`, no `{} \;`)
 
 ```bash
 find . -name "*.tmp" -exec rm {} \;    # one rm per file
 find . -name "*.tmp" -exec rm {} +     # one rm for many files, faster
 find . -name "*.tmp" -delete           # built-in for this exact job
 ```
+- The pattern needs `-name` (or `-iname`) in front. A bare `"*.o"` is read as a folder to search.
 - `{}` is replaced by each path that `find` matches.
 - `\;` ends the command. The `\` stops the shell from treating `;` as its own separator.
 - `+` packs many paths into one command, like `xargs`.
@@ -357,6 +356,66 @@ No sessions yet.
 
 ## Parked
 Out of the queue for now (it was full). Not quizzed, not cleared.
+
+##### `tar -czf`: create a compressed archive
+Parked 2026-12-08
+Missed: 12-02 🟡 (wrote `tar -czvf -r notes-backup.tar.gz notes`) · ✅ 12-05 (1 of 2 to clear)
+
+```bash
+tar -czf notes-backup.tar.gz notes/       # ✅
+tar -czvf -r notes-backup.tar.gz notes    # ❌ creates an archive named "-r"
+```
+`f` grabs the **next word** as the archive name, so the name must come right after the flags. tar always recurses into directories, so it doesn't need `-r`. In tar, `-r` means **append**. The `-r` habit comes from `cp -r`, `rm -r` and `zip -r`.
+
+> [!question]- Self-check: pack `src/` and `Makefile` into `kernel.tar.gz`.
+> `tar -czf kernel.tar.gz src/ Makefile`
+
+##### `'single'` vs `"double"` vs no quotes
+Parked 2026-12-08
+Missed: 12-05 ❌ (⚡ L4 preview, said `echo '$name' "$name" $name` prints `jt jt jt`) · ✅ 12-06 (1 of 2 to clear)
+
+```bash
+name="jt"
+echo '$name' "$name" $name    # $name jt jt
+```
+
+| Quotes | `$var` expands? | Spaces kept? |
+|---|---|---|
+| `'single'` | ❌ literal text | ✅ |
+| `"double"` | ✅ | ✅ one word |
+| none | ✅ | ❌ split on spaces, globs expand |
+
+Default to `"$var"`. Use `'...'` when you want the exact text, like `grep '^$'`, `awk '{print $1}'` or `sed 's/a/b/'`, so the shell doesn't touch the `$`.
+
+> [!question]- Self-check: `f="my notes.txt"`. Why does `rm $f` fail, and what's the fix?
+> Unquoted, it splits into `my` and `notes.txt`. Use `rm "$f"`.
+
+##### `$#` / `-z "$1"`: check that an argument was passed
+Parked 2026-12-08
+Missed: 12-06 🟡 (used `-n`, no `;` before `return`, `return` instead of `exit`)
+
+```bash
+#!/usr/bin/env bash
+if [ $# -eq 0 ]; then
+    echo "usage: ./deploy.sh <target>"
+    exit 1
+fi
+echo "deploying to $1"
+```
+
+| Variable | Holds |
+|---|---|
+| `$0` | the script's name |
+| `$1`, `$2` | first, second argument |
+| `$#` | how many arguments |
+| `$@` | all of them (loop over with `"$@"`) |
+
+- `-z "$1"` = empty (true when nothing was passed). `-n "$1"` = **not** empty, the opposite.
+- `exit 1` ends the script with a failure code. `return` only works inside a function or a sourced file.
+- In a one-liner, each command needs its own `;`: `echo "usage"; exit 1; fi`.
+
+> [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
+> `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 ##### `whatis`: one-line description of a command
 Parked 2026-11-21
