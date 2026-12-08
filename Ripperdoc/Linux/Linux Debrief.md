@@ -10,55 +10,25 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-06 Linux Quiz]]
+Built from: [[2026-12-07 Linux Quiz]]
 
 ## Notes
 
 ### Main track
 
-#### Keyboard & jobs
-
-##### `bg`: resume a suspended job in the background
-Missed: 12-01 ❌ (wrote `fg &`) · ✅ 12-01 #2 (1 of 2 to clear)
-
-```bash
-make            # running in the foreground
-# Ctrl+Z        → [1]+ Stopped  make
-bg              # keeps building, you get the prompt back
-jobs            # [1]+ Running  make &
-fg              # pull it back to the foreground
-```
-`fg` = foreground, `bg` = background. `&` only works when you **start** a command (`make &`). It can't be added to a job that's already paused.
-
-> [!question]- Self-check: you started `./long_test.sh` without `&` and want your shell back without killing it.
-> `Ctrl+Z`, then `bg`
-
-#### Permissions
-
-##### `chown user:group file`: change the owner
-Missed: 12-01 🟡 (no file name) · ✅ 12-02 (1 of 2 to clear)
-
-```bash
-sudo chown jt:devs server.log   # owner jt, group devs
-sudo chown :devs server.log     # group only
-sudo chown -R jt:devs proj/     # whole tree
-```
-The target goes **last**, just like `chmod`. Without it you get `missing operand`. Changing a file you don't own needs `sudo`.
-
-> [!question]- Self-check: give user `www` and group `www` ownership of everything under `/srv/site`.
-> `sudo chown -R www:www /srv/site`
-
 #### Processes
 
 ##### `kill` / `pkill` vs `-9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag") · ✅ 12-05 (1 of 2 to clear)
+Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag") · ✅ 12-05 · 12-07 🟡 (why ✅, but no number 15 and `kill 4821 SIGTERM`)
 
 ```bash
 kill 1234       # SIGTERM (15): "please quit", the default
 kill -9 1234    # SIGKILL: dies instantly, can't be caught or ignored
 pkill -9 firefox
 kill -l         # list all signals
+kill -TERM 1234 # name as a flag, before the PID
 ```
+`kill 1234 SIGTERM` is wrong: everything after `kill` without a `-` is read as a PID, so `SIGTERM` gives an error.
 
 | Signal  | Number | Sent by                                     |
 | ------- | ------ | ------------------------------------------- |
@@ -80,7 +50,7 @@ kill -l         # list all signals
 #### Loops
 
 ##### `for` loop over files
-Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`)
+Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`) · 12-07 ❌ (skipped)
 
 A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
 
@@ -105,13 +75,71 @@ for f in *.sh; do chmod +x "$f"; echo "$f"; done    # ✅
 - Quote it: `"$f"`. Unquoted, `my app.log` splits into two words.
 - Close every quote. `echo "checking $f; done` leaves the `"` open, so `; done` becomes part of the text and bash waits at `>`. If you see a `>` prompt, look for an open quote first.
 
-> [!question]- Self-check: make a `.bak` copy of every `.conf` file here.
-> `for f in *.conf; do cp "$f" "$f.bak"; done`
+> [!question]- Self-check: make a `.bak` copy of every `.conf` file here and print `backed up <name>` for each.
+> `for f in *.conf; do cp "$f" "$f.bak"; echo "backed up $f"; done`
+
+##### `"$i"`: read the loop variable
+Missed: 12-07 🟡 (wrote `"Pass {$1}"`)
+
+```bash
+for i in {1..5}; do echo "Pass $i"; done      # ✅
+for i in {1..5}; do echo "Pass ${i}"; done    # ✅ same, braces optional here
+for i in {1..5}; do echo "Pass {$1}"; done    # ❌ prints "Pass {}"
+```
+- Use the name you picked after `for`. `$1` is the script's first argument, which is a different thing.
+- Braces go **inside** the `$`: `${i}`. In `{$i}`, the `{` is printed as a plain character.
+- You need `${i}` only when letters follow right after it: `"${i}th"`.
+
+> [!question]- Self-check: print `file1.txt` through `file3.txt` with a range loop.
+> `for n in {1..3}; do echo "file${n}.txt"; done`
+
+##### `while read -r line`: loop over lines of a file
+Missed: 12-07 ❌ (skipped, new)
+
+`for` loops over words, files and ranges. `while read` loops over the **lines** of a file, one at a time.
+
+```bash
+while read -r line; do
+    echo "checking $line"
+done < hosts.txt
+
+# one-liner
+while read -r line; do echo "checking $line"; done < hosts.txt
+```
+- `while CMD; do …; done` repeats as long as `CMD` succeeds.
+- `read -r line` puts the next line into `line`, then fails at the end of the file, and that ends the loop.
+- `-r` keeps backslashes literal. Always add it.
+- `< file` goes after `done`, so it feeds the whole loop. `read -r line < file` inside the loop would reread line 1 forever.
+
+> [!question]- Self-check: ping each host in `hosts.txt` once.
+> `while read -r h; do ping -c 1 "$h"; done < hosts.txt`
+
+#### case
+
+##### `case … esac`: pick a branch by matching a value
+Missed: 12-07 ❌ (skipped, new)
+
+`case` compares one value against patterns and runs the first match. It's cleaner than a stack of `if`/`elif` when one variable has several possible values.
+
+```bash
+case "$1" in
+    start)        echo "starting" ;;
+    stop|halt)    echo "stopping" ;;
+    *)            echo "usage: $0 start|stop" ;;
+esac
+```
+- `pattern)` opens a branch. `|` means "or".
+- `;;` ends a branch. Leaving it out is a syntax error (it's optional only on the last branch).
+- `*)` is the catch-all, like `else`.
+- `esac` closes it (case backwards), like `fi` for `if`. Never `done`: that word is only for loops.
+
+> [!question]- Self-check: two bugs in `case $1 in a) echo A b) echo B;; done`?
+> No `;;` after `echo A`, and it should close with `esac`, not `done`.
 
 #### Command substitution
 
 ##### `$(cmd)`: use a command's output as a value
-Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`)
+Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`) · 12-07 🟡 (`$( )` right; plain `wc`, `echo count`)
 
 `$(cmd)` runs `cmd` and swaps its output into that spot, as if you'd typed it there. Use it to store output in a variable or drop it into a string.
 
@@ -125,6 +153,8 @@ tar -czf "backup-$(date +%F).tar.gz" notes/
 - Backticks (`` `date` ``) mean the same thing in older scripts. `$( )` is easier to read and nests.
 - Quote it when the output might contain spaces: `"$(cmd)"`.
 - Don't confuse it with `${var}`: curly braces = a variable, round brackets = run a command.
+- To read the value back, put a `$` in front: `echo "$count"`. `echo count` prints the word `count`.
+- `wc` alone prints lines, words and bytes. `wc -l` = lines only.
 
 > [!question]- Self-check: put the current kernel release into a variable called `kver`.
 > `kver=$(uname -r)`
@@ -159,21 +189,25 @@ echo "deploying to $1"
 
 #### Exit codes
 
-##### `$?`: did the last command work?
-Missed: 12-01 #2 🟡 (⚡ L4 preview, knew non-zero = error, not what `$?` is) · ✅ 12-02 (⚡ preview, 1 of 2 to clear)
+##### `a && b || c`: run on success / run on failure
+Missed: 12-07 ❌ (answered with exit codes `1`, `0`, `15` instead of the printed text)
 
-Every command finishes with an **exit code**: `0` = success, anything else = failure. `$?` holds the code from the command that just finished.
+Every command exits with a code: `0` = success, non-zero = failure. `&&` and `||` look at that code to decide whether the **next** command runs. What appears on screen is whatever the commands that ran print.
 
 ```bash
-ls /nope; echo $?     # 2
-ls /;     echo $?     # 0
-make && ./run         # run only if make exited 0
-make || echo "build failed"
+false && echo "A" || echo "B"   # B   (false fails → skip A → run B)
+true  && echo "C" || echo "D"   # C   (true works → run C → C worked → skip D)
+make && ./run                   # run only if the build worked
+cd build || exit 1              # bail if the folder isn't there
+ls /nope; echo $?               # 2   (any non-zero = failure)
 ```
-`$?` is overwritten by every command, including `echo`. Save it right away with `rc=$?` if you need it later.
+- `&&` = "and then, if that worked". `||` = "or else, if that failed".
+- The exit code is never printed unless you `echo $?`.
+- `15` is a signal number (SIGTERM), not an exit code.
+- `a && b || c` isn't a true if/else: if `b` fails, `c` runs too.
 
-> [!question]- Self-check: run `grep -q TODO main.c` and print `found` only if it matched.
-> `grep -q TODO main.c && echo found` (or check `[ $? -eq 0 ]`)
+> [!question]- Self-check: what does `grep -q root /etc/passwd && echo yes || echo no` print?
+> `yes` (root is in there, so grep exits 0)
 
 #### Quoting
 
@@ -249,18 +283,6 @@ For another folder, glob **inside** it: `du -sh ~/*`. `du -sh ~` is one line (ho
 > [!question]- Self-check: the 5 biggest things in `/var`, without `cd`.
 > `sudo du -sh /var/* | sort -h | tail -5`
 
-##### `free -h`: how much RAM is left
-Missed: 12-01 ❌ (answered `df -h`) · ✅ 12-02 (1 of 2 to clear)
-
-```bash
-free -h     # RAM + swap, human-readable
-df -h       # disk space per filesystem (not RAM)
-```
-Read the `available` column, not `free`. Linux uses spare RAM as disk cache and gives it back on demand, so `free` always looks low.
-
-> [!question]- Self-check: the machine is swapping. Check how much RAM and swap are used.
-> `free -h`
-
 #### Archives
 
 ##### `tar -czf`: create a compressed archive
@@ -312,20 +334,22 @@ The load average is how many processes were running or waiting, averaged over 1,
 > [!question]- Self-check: the box feels slow. One command to see whether the load has been high for the last 15 minutes.
 > `uptime` (the third load number)
 
-##### `uname`: kernel and architecture
-Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
+#### find -exec (L5 preview)
 
-`uname` ("unix name") tells you which kernel and machine you're on. On its own it just prints `Linux`. Flags ask for more.
+##### `find … -exec cmd {} \;`: run a command on each file found
+Missed: 12-07 🟡 (⚡ L5 preview, `-exec rm` with no `{} \;`)
 
 ```bash
-uname -a    # everything: kernel, hostname, version, architecture
-uname -r    # kernel release only, like 6.9.1-arch1-1
-uname -m    # architecture only, like x86_64
+find . -name "*.tmp" -exec rm {} \;    # one rm per file
+find . -name "*.tmp" -exec rm {} +     # one rm for many files, faster
+find . -name "*.tmp" -delete           # built-in for this exact job
 ```
-You'll use `-r` for kernel modules: `/lib/modules/$(uname -r)/build`.
+- `{}` is replaced by each path that `find` matches.
+- `\;` ends the command. The `\` stops the shell from treating `;` as its own separator.
+- `+` packs many paths into one command, like `xargs`.
 
-> [!question]- Self-check: print only the kernel release.
-> `uname -r`
+> [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
+> `find src -name "*.c" -exec chmod 644 {} +`
 
 ### Kernel track
 
@@ -531,6 +555,82 @@ groups      # just your group names
 
 > [!question]- Self-check: are you in the `docker` group?
 > `id` (or `groups`) and look for `docker`
+
+##### `bg`: resume a suspended job in the background
+Parked 2026-12-07
+Missed: 12-01 ❌ (wrote `fg &`) · ✅ 12-01 #2 (1 of 2 to clear)
+
+```bash
+make            # running in the foreground
+# Ctrl+Z        → [1]+ Stopped  make
+bg              # keeps building, you get the prompt back
+jobs            # [1]+ Running  make &
+fg              # pull it back to the foreground
+```
+`fg` = foreground, `bg` = background. `&` only works when you **start** a command (`make &`). It can't be added to a job that's already paused.
+
+> [!question]- Self-check: you started `./long_test.sh` without `&` and want your shell back without killing it.
+> `Ctrl+Z`, then `bg`
+
+##### `chown user:group file`: change the owner
+Parked 2026-12-07
+Missed: 12-01 🟡 (no file name) · ✅ 12-02 (1 of 2 to clear)
+
+```bash
+sudo chown jt:devs server.log   # owner jt, group devs
+sudo chown :devs server.log     # group only
+sudo chown -R jt:devs proj/     # whole tree
+```
+The target goes **last**, just like `chmod`. Without it you get `missing operand`. Changing a file you don't own needs `sudo`.
+
+> [!question]- Self-check: give user `www` and group `www` ownership of everything under `/srv/site`.
+> `sudo chown -R www:www /srv/site`
+
+##### `free -h`: how much RAM is left
+Parked 2026-12-07
+Missed: 12-01 ❌ (answered `df -h`) · ✅ 12-02 (1 of 2 to clear)
+
+```bash
+free -h     # RAM + swap, human-readable
+df -h       # disk space per filesystem (not RAM)
+```
+Read the `available` column, not `free`. Linux uses spare RAM as disk cache and gives it back on demand, so `free` always looks low.
+
+> [!question]- Self-check: the machine is swapping. Check how much RAM and swap are used.
+> `free -h`
+
+##### `uname`: kernel and architecture
+Parked 2026-12-07
+Missed: 11-30 ❌ (didn't know it) · ✅ 12-01 (1 of 2 to clear)
+
+`uname` ("unix name") tells you which kernel and machine you're on. On its own it just prints `Linux`. Flags ask for more.
+
+```bash
+uname -a    # everything: kernel, hostname, version, architecture
+uname -r    # kernel release only, like 6.9.1-arch1-1
+uname -m    # architecture only, like x86_64
+```
+You'll use `-r` for kernel modules: `/lib/modules/$(uname -r)/build`.
+
+> [!question]- Self-check: print only the kernel release.
+> `uname -r`
+
+##### `$?`: did the last command work?
+Parked 2026-12-07
+Missed: 12-01 #2 🟡 (⚡ L4 preview, knew non-zero = error, not what `$?` is) · ✅ 12-02 (⚡ preview, 1 of 2 to clear)
+
+Every command finishes with an **exit code**: `0` = success, anything else = failure. `$?` holds the code from the command that just finished.
+
+```bash
+ls /nope; echo $?     # 2
+ls /;     echo $?     # 0
+make && ./run         # run only if make exited 0
+make || echo "build failed"
+```
+`$?` is overwritten by every command, including `echo`. Save it right away with `rc=$?` if you need it later.
+
+> [!question]- Self-check: run `grep -q TODO main.c` and print `found` only if it matched.
+> `grep -q TODO main.c && echo found` (or check `[ $? -eq 0 ]`)
 
 ## Cleared
 Last 10 only.

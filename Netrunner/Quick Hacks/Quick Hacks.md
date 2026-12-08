@@ -27,3 +27,4 @@ return function View() {
 ## Links
 
 - ⬆ [[Netrunner]]
+- ⬇ [[Netrunner/Quick Hacks/Regex|Regex Quick Hack]]

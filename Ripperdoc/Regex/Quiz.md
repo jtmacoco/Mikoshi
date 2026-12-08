@@ -16,14 +16,14 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 
 | Field | Value |
 |---|---|
-| Current level | 1 — Street Kid |
-| Current lesson | [[L1 Plain Text and the Dot]] |
-| Sessions at this level | 2 |
-| Streak (≥80%) | 1 |
+| Current level | 2 — Punk |
+| Current lesson | [[L2 Character Sets]] |
+| Sessions at this level | 0 |
+| Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 2 |
-| Total sessions | 2 |
-| Last session | [[2026-12-06 Regex Quiz]] (83%) |
+| ⚡ Preview hits at level | 0 |
+| Total sessions | 3 |
+| Last session | [[2026-12-07 Regex Quiz]] (89%) |
 
 | Say | Runs |
 |---|---|
@@ -39,12 +39,11 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Match anywhere: the pattern can sit inside a longer string (`h.t` in "shot") | 1 | 4 | 1 | 2026-12-06 |
-| `.` = exactly one char, never zero or two (`5.5` ≠ "5..5", `3.0` ≠ "30") | 1 | 2 | 0 | 2026-12-06 |
-| `\.` for a literal dot (`v.\.2` rejects "v1x2") | 1 | 1 | 1 | 2026-12-06 |
-| `.` not `*` for "any one char" (`p.n`, not `p*n`) | 1 | 1 | 1 | 2026-12-06 |
-| `.` matches digits too (`5.5` hits "505") | 1 | 1 | 0 | 2026-12-06 |
-| `-i` ignores case only, letters stay adjacent (`run` ≠ "Ruin") | 1 | 1 | 0 | 2026-12-06 |
+| Match anywhere: the pattern can sit inside a longer string (`h.t` in "shot", `a.e` in "area") | 1 | 5 | 0 | 2026-12-07 |
+| `.` = exactly one char, never zero or two (`5.5` ≠ "5..5", `3.0` ≠ "30") | 1 | 2 | 1 | 2026-12-07 |
+| `.` matches digits too (`5.5` hits "505") | 1 | 1 | 1 | 2026-12-07 |
+| `-i` ignores case only, letters stay adjacent (`run` ≠ "Ruin") | 1 | 1 | 1 | 2026-12-07 |
+| `.` matches a space too (`m.p` hits "m p") | 1 | 1 | 0 | 2026-12-07 |
 
 ### Parked
 
@@ -125,5 +124,6 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-07 Regex Quiz\|2026-12-07]] | 1 | 8 / 9 (89%) | ⬆️ to 2 | `.` with digits fixed; missed space in "m p" and "area" |
 | [[2026-12-06 Regex Quiz\|2026-12-06]] | 1 | 7.5 / 9 (83%) | none | Match-anywhere clicked; `.` in numbers still shaky |
 | [[2026-12-05 Regex Quiz\|2026-12-05]] | 1 | 4.5 / 9 (50%) | none | Escaping solid; keeps missing matches inside longer strings |

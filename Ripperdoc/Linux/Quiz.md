@@ -21,12 +21,12 @@ Two tracks, leveled independently.
 | Field | Main Track | Kernel Track |
 |---|---|---|
 | Current level | 4 — Netrunner | K1 — Ripper |
-| Sessions at this level | 1 | 0 |
+| Sessions at this level | 2 | 0 |
 | Streak (≥80%) | 0 | 0 |
-| Streak (<50%) | 0 | 0 |
+| Streak (<50%) | 1 | 0 |
 | ⚡ Preview hits at level | 1 | 0 |
-| Total sessions | 21 | 0 |
-| Last session | 2026-12-06 (67%) | — |
+| Total sessions | 22 | 0 |
+| Last session | 2026-12-07 (39%) | — |
 
 | Say | Runs |
 |---|---|
@@ -43,21 +43,21 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Track | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|---|
-| `for f in *.txt; do echo "$f"; done` (glob, `$`, `;` before `done`, close every `"`) | Main | 4 | 4 | 0 | 2026-12-06 |
-| `kill` / `pkill` default = SIGTERM (15, lets it clean up) vs `-9` SIGKILL (9; kernel kills it, can't be caught); `Ctrl+C` = SIGINT | Main | 3 | 4 | 1 | 2026-12-05 |
+| `for f in *.txt; do echo "$f"; done` (glob, `$`, `;` before `done`, close every `"`) | Main | 4 | 5 | 0 | 2026-12-07 |
+| `kill` / `pkill` default = SIGTERM (15, lets it clean up) vs `-9` SIGKILL (9; kernel kills it, can't be caught); `Ctrl+C` = SIGINT; name as a flag: `kill -TERM PID` | Main | 3 | 5 | 0 | 2026-12-07 |
 | `du -sh * \| sort -h \| tail -3` (`-s` + `*` = one total per item, not `-a`; `~/*` not `~`) | Main | 3 | 4 | 1 | 2026-12-06 |
-| `uname -a` / `uname -r` (kernel version, architecture) | Main | 3 | 1 | 1 | 2026-12-01 |
-| `free -h` (RAM; `df -h` = disk) | Main | 3 | 1 | 1 | 2026-12-02 |
-| `chown user:group file` (file name goes last) | Main | 3 | 1 | 1 | 2026-12-02 |
-| `bg` (resume a suspended job in the background; `&` only at launch) | Main | 3 | 1 | 1 | 2026-12-01 |
-| `$?` (exit code of the last command; 0 = success) | Main | 4 | 1 | 1 | 2026-12-02 |
-| `tar -czf out.tar.gz dir/` (archive name right after `f`; no `-r`, tar recurses on its own) | Main | 3 | 1 | 1 | 2026-12-05 |
 | `hostname` (machine name; `whoami` = user name; plain `uname` = `Linux`) | Main | 3 | 2 | 0 | 2026-12-03 |
 | `if [ -f file ]; then …; else …; fi` (`fi` closes `if`, spaces inside `[ ]`, plain command after `else`) | Main | 4 | 2 | 0 | 2026-12-06 |
 | `uptime` (time up + load averages; no `-a`, `-p` = pretty; `uname` = kernel info) | Main | 3 | 2 | 0 | 2026-12-06 |
+| `$(cmd)` command substitution (`count=$(ls \| wc -l)`, then `$count` to read it) | Main | 4 | 2 | 0 | 2026-12-07 |
+| `tar -czf out.tar.gz dir/` (archive name right after `f`; no `-r`, tar recurses on its own) | Main | 3 | 1 | 1 | 2026-12-05 |
 | `'$var'` literal vs `"$var"` expands (single quotes never expand) | Main | 4 | 1 | 1 | 2026-12-06 |
-| `$(cmd)` command substitution (`today=$(date +%F)`) | Main | 4 | 1 | 0 | 2026-12-06 |
 | `[ $# -eq 0 ]` / `[ -z "$1" ]` usage check + `exit 1` (`-n` = not empty; `return` only in functions) | Main | 4 | 1 | 0 | 2026-12-06 |
+| `a && b \|\| c` (`&&` runs on success, `\|\|` on failure; output is the echoed text, not exit codes) | Main | 4 | 1 | 0 | 2026-12-07 |
+| `"$i"` / `"${i}"` loop variable (not `{$i}`; `$1` = first script arg) | Main | 4 | 1 | 0 | 2026-12-07 |
+| `while read -r line; do …; done < file` (redirect after `done`) | Main | 4 | 1 | 0 | 2026-12-07 |
+| `case "$1" in pat) …;; esac` (`;;` ends a branch, `esac` closes) | Main | 4 | 1 | 0 | 2026-12-07 |
+| `find . -name '*.tmp' -exec rm {} \;` (`{}` = each file, `\;` ends it; `+` batches) | Main | 5 | 1 | 0 | 2026-12-07 |
 
 ### Parked
 
@@ -80,6 +80,11 @@ Out of the queue because it hit the 15-item cap. Not quizzed, not cleared. Most-
 | `grep -v '^$'` (`^` = line start, `$` = line end, so `^$` = empty line) | Main | 2 | 1 | 0 | 2026-11-26 | 2026-12-05 |
 | `tar -tf file.tar.gz` (`-t` = list contents; `-f` = file name comes next) | Main | 3 | 1 | 0 | 2026-11-28 | 2026-12-05 |
 | `id` (user ID and groups) | Main | 3 | 1 | 1 | 2026-12-01 | 2026-12-06 |
+| `uname -a` / `uname -r` (kernel version, architecture) | Main | 3 | 1 | 1 | 2026-12-01 | 2026-12-07 |
+| `bg` (resume a suspended job in the background; `&` only at launch) | Main | 3 | 1 | 1 | 2026-12-01 | 2026-12-07 |
+| `free -h` (RAM; `df -h` = disk) | Main | 3 | 1 | 1 | 2026-12-02 | 2026-12-07 |
+| `chown user:group file` (file name goes last) | Main | 3 | 1 | 1 | 2026-12-02 | 2026-12-07 |
+| `$?` (exit code of the last command; 0 = success) | Main | 4 | 1 | 1 | 2026-12-02 | 2026-12-07 |
 
 ---
 
@@ -224,6 +229,7 @@ Newest first. Full details live in [[Linux Results]].
 
 | Date | Track | Level | Score | Change | Note |
 |---|---|---|---|---|---|
+| 2026-12-07 | Main | 4 — Netrunner | 3.5 / 9 (39%) | none (<50% streak 1/2) | [[2026-12-07 Linux Quiz]] |
 | 2026-12-06 | Main | 4 — Netrunner | 6 / 9 (67%) | none | [[2026-12-06 Linux Quiz]] |
 | 2026-12-05 | Main | 3 — Merc | 7.5 / 9 (83%) | ⬆️ up to 4 — Netrunner (streak 2/2) | [[2026-12-05 Linux Quiz]] |
 | 2026-12-03 | Main | 3 — Merc | 7.5 / 9 (83%) | none (streak 1/2) | [[2026-12-03 Linux Quiz]] |

@@ -402,7 +402,9 @@ Where `tag` is the closest ancestor tag in history, `numCommits` is how many
 A way to branch off and work on separate features
 
 ```bash
+git switch -c <branch> # create branch and switch to it (modern)
 git checkout -b <branch> # create branch and checkout to the new branch
+git switch - # back to the previous branch
 git branch <branch> # create a branch but don't checkout to it
 git branch <branch1> <branch2> # create branch1 from from branch2
 

@@ -1,0 +1,36 @@
+---
+title: Regex
+source: "[[Quick Hacks]]"
+tags: [netrunner, regex]
+created: 2026-12-07
+stack: grep -E
+status: reference
+---
+
+## Problem / Goal
+
+Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Regex]] practice once they clear the review queue.
+
+## Approach
+
+| Want | Pattern | Not | Why |
+|---|---|---|---|
+| A literal dot | `file\.txt` | `file.txt` | A bare `.` is any char, so it also hits "fileXtxt" |
+| Any one char | `c.t` | `c*t` | `*` isn't a glob. It repeats the char before it, so `c*t` hits any line with a t |
+
+## Code / Snippets
+
+```bash
+grep -E 'file\.txt' words.txt   # file.txt, file.txt.bak, myfile.txt
+grep -E 'file.txt'  words.txt   # also fileXtxt, file_txt
+grep -E 'c.t'       words.txt   # cat, cut, cot, c.t, scatter (not ct, coat)
+```
+
+## Notes
+
+- Always single-quote patterns so the shell leaves `\` and `*` alone.
+
+## Links
+
+- ⬆ [[Quick Hacks]]
+- [[Mikoshi/Ripperdoc/Regex/Regex|Regex practice]]
