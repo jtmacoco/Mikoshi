@@ -17,8 +17,8 @@ cssclasses:
 > [!abstract] ⟁ Jump points
 > | Sector | Destinations |
 > |---|---|
-> | 🩺 [[Ripperdoc]] | [[Cuda Dev]] · [[Driver Dev]] · [[Mikoshi/Ripperdoc/Git/Git\|Git]] · [[Mikoshi/Ripperdoc/Linux/Linux\|Linux]] · [[Mikoshi/Ripperdoc/Regex/Regex\|Regex]] · [[Scanner]] · [[Kiroshi Optics]] |
-> | 📋 Debriefs | [[Git Debrief\|Git]] · [[Linux Debrief\|Linux]] · [[Regex Debrief\|Regex]] · [[Scanner Debrief\|Scanner]] |
+> | 🩺 [[Ripperdoc]] | [[Cuda Dev]] · [[Driver Dev]] · [[Mikoshi/Ripperdoc/Git/Git\|Git]] · [[Mikoshi/Ripperdoc/K3s/K3s\|K3s]] · [[Mikoshi/Ripperdoc/Linux/Linux\|Linux]] · [[Mikoshi/Ripperdoc/Regex/Regex\|Regex]] · [[Scanner]] · [[Kiroshi Optics]] |
+> | 📋 Debriefs | [[Git Debrief\|Git]] · [[K3s Debrief\|K3s]] · [[Linux Debrief\|Linux]] · [[Regex Debrief\|Regex]] · [[Scanner Debrief\|Scanner]] |
 > | 🧊 [[ICEbreaker]] | [[Leetcode]] |
 > | 💻 [[Netrunner]] | [[Reading Hex]] |
 
@@ -76,6 +76,12 @@ const SCANNER = "Mikoshi/Ripperdoc/Scanner";
 const scanRun = dv.pages(`"${SCANNER}/Results"`).where(p => p.file.name.startsWith(`${day} Scanner Quiz`)).sort(p => p.file.name, "desc").first();
 const scanStatus = scanRun ? `✓ ${scanRun.score} (level ${scanRun.level})` : `not done yet · say "jack in scanner"`;
 dv.paragraph(`🎯 ${dv.fileLink(`${SCANNER}/Quiz.md`, false, "Pattern Scan")} · ${scanStatus} · ${dv.fileLink(`${SCANNER}/Pattern Codex.md`, false, "Codex")}`);
+
+// Today's K3s Drill: latest result note from today, otherwise a nudge to read the lesson and jack in.
+const K3S = "Mikoshi/Ripperdoc/K3s";
+const k3sRun = dv.pages(`"${K3S}/Results"`).where(p => p.file.name.startsWith(`${day} K3s Quiz`)).sort(p => p.file.name, "desc").first();
+const k3sStatus = k3sRun ? `✓ ${k3sRun.score} (level ${k3sRun.level})` : `not done yet · say "jack in k3s"`;
+dv.paragraph(`☸️ ${dv.fileLink(`${K3S}/Quiz.md`, false, "K3s Drill")} · ${k3sStatus} · ${dv.fileLink(`${K3S}/K3s Debrief.md`, false, "Debrief")}`);
 ```
 
 ---

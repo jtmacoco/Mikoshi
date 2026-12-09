@@ -7,12 +7,12 @@ created: 2026-12-08
 
 # TODO
 - [ ] Practice Coding
-- [ ] Mental Math
+- [x] Mental Math
 - [ ] Leetcode
 - [x] Linux Quiz
-- [ ] Git Quiz
-- [ ] Hex Drill
-- [ ] Regex Drill
-- [ ] Pattern Scan
+- [x] Git Quiz
+- [x] Hex Drill
+- [x] Regex Drill
+- [x] Pattern Scan
  
 # Shard Log

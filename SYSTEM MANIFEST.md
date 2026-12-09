@@ -54,6 +54,9 @@ description: "Root of Mikoshi. Top-level MOC"
 │   ├──  Game Hacking        # Modding via RE (single-player)
 │   ├──  Git
 │   │   └──  Results
+│   ├──  K3s                 # Kubernetes from zero via k3s/k3d: lessons + quiz
+│   │   ├──  Lessons
+│   │   └──  Results
 │   ├──  Kiroshi Optics      # Hex & binary speed drill
 │   ├──  Linux
 │   │   └──  Results
@@ -85,6 +88,7 @@ description: "Root of Mikoshi. Top-level MOC"
     - [[Exploit Dev]]
     - [[Game Hacking]]
     - [[Mikoshi/Ripperdoc/Git/Git|Git]]
+    - [[Mikoshi/Ripperdoc/K3s/K3s|K3s]]
     - [[Kiroshi Optics]]
     - [[Mikoshi/Ripperdoc/Linux/Linux|Linux]]
     - [[Malware RE]]

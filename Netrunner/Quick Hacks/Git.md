@@ -301,6 +301,8 @@ git commit -m "Stop tracking node_modules"
 ```gitignore
 /build/      # root build/ only
 build/       # build/ at any depth (src/build/ too)
+docs/*.pdf      # docs/a.pdf only — * doesn't cross /
+docs/**/*.pdf   # any depth under docs/
 ```
 
 **Negation**

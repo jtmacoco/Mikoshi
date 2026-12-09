@@ -104,3 +104,4 @@ Track my quiz progress
 | 2026-12-04 | Chapter 1 - Addition & Subtraction | 21/25 | 235.5 | 84% |
 | 2026-12-06 | Chapter 1 - Addition & Subtraction | 24/25 | 282.9 | 96% |
 | 2026-12-06 | Chapter 1 - Addition & Subtraction | 21/25 | 210.3 | 84% |
+| 2026-12-09 | Chapter 1 - Addition & Subtraction | 21/25 | 247.9 | 84% |

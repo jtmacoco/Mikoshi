@@ -99,4 +99,4 @@ return function View() {
 ## Links
 
 - ⬆ [[SYSTEM MANIFEST]]
-- ⬇ [[C]] · [[C++]] · [[CUDA Programming]] · [[Docker]] · [[Linux Kernel]] · [[ML Codebase]] · [[Parallel]] · [[Quick Hacks]]
+- ⬇ [[Algorithm Patterns]] · [[Git Branches and HEAD]] · [[C]] · [[C++]] · [[CUDA Programming]] · [[Docker]] · [[Linux Kernel]] · [[ML Codebase]] · [[Parallel]] · [[Quick Hacks]]

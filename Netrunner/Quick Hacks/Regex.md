@@ -17,6 +17,7 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 |---|---|---|---|
 | A literal dot | `file\.txt` | `file.txt` | A bare `.` is any char, so it also hits "fileXtxt" |
 | Any one char | `c.t` | `c*t` | `*` isn't a glob. It repeats the char before it, so `c*t` hits any line with a t |
+| Exactly one char, any kind | `3.14` | `3.*14` | `.` fills one slot, so it also hits "3x14" but never "314" |
 
 ## Code / Snippets
 
@@ -24,10 +25,12 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 grep -E 'file\.txt' words.txt   # file.txt, file.txt.bak, myfile.txt
 grep -E 'file.txt'  words.txt   # also fileXtxt, file_txt
 grep -E 'c.t'       words.txt   # cat, cut, cot, c.t, scatter (not ct, coat)
+grep -E '3.14'      words.txt   # 3.14, 3x14 (not 314)
 ```
 
 ## Notes
 
+- `.` really is any char: digits, punctuation and spaces count.
 - Always single-quote patterns so the shell leaves `\` and `*` alone.
 
 ## Links
