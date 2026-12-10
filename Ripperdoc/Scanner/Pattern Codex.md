@@ -67,9 +67,31 @@ Study sheet for the [[Scanner]] quiz. For each pattern: the clues that give it a
 
 | This vs that | Tell them apart |
 |---|---|
-| Heap vs sort | Need only the top **k**, or the data streams in → heap. Need everything in order once → sort |
+| Heap vs sort | Need only the top **k**, or the data streams in → heap. Need everything in order once → sort. **k ≪ n** (top 20 of 2 × 10⁶) → heap of size k, O(n log k) instead of O(n log n) |
 | Sliding window vs prefix sum | Window works when values are **positive** (growing the window only ever adds). Negatives, or "sum equals k" → prefix sum + hash map |
 | Tree DFS vs BFS | Answer depends on subtrees (height, diameter) → DFS. "Per level" or "closest" → BFS |
+
+---
+
+### Level 3 — Merc
+
+| Pattern | Clues | Typical time | Your problems |
+|---|---|---|---|
+| **Graph DFS/BFS · flood fill** | grid of cells, "islands", "connected", regions, visit every reachable node, clone a graph | O(V + E), grid O(m·n) | [[200. Number of Islands]] · [[695. Max Area of Island]] · [[133. Clone Graph]] · [[417. Pacific Atlantic Water Flow]] |
+| **BFS shortest path** | **fewest** steps/moves/minutes, unweighted grid or graph, spreads from many sources at once | O(V + E) | [[994. Rotting Oranges]] |
+| **Backtracking** | "all" subsets/permutations/combinations, generate every valid…, `n ≤ 20` or smaller, place/undo choices | O(2ⁿ) or O(n!) | [[78. Subsets]] · [[46. Permutations]] · [[39. Combination Sum]] · [[79. Word Search]] |
+| **Greedy** | best local choice never needs undoing, "can you reach", min jumps, sort then take, one pass keeping a best-so-far | O(n) or O(n log n) | [[55. Jump Game]] · [[45. Jump Game II]] · [[134. Gas Station]] |
+| **Topological sort** | prerequisites, dependencies, "order to take/build", detect a cycle in a directed graph | O(V + E) | [[207. Course Schedule]] · [[210. Course Schedule II]] |
+| **Union-find** | connected components, "redundant edge", is it one tree, merging groups as edges arrive | ~O(E · α(n)) | [[684. Redundant Connection]] · [[323. Number of Connected Components in an Undirected Graph]] · [[261. Graph Valid Tree]] |
+
+#### Confusables
+
+| This vs that | Tell them apart |
+|---|---|
+| BFS vs DFS (graph) | **Fewest** steps in an unweighted graph → BFS. Just visit/count/fill everything → either, DFS is shorter to write |
+| Backtracking vs DP | List **all** the options → backtracking. **Count** them or find min/max → usually DP |
+| Greedy vs backtracking | A local choice that's always safe → greedy. Choices that might need undoing → backtracking |
+| Topological sort vs union-find | **Directed** edges, order or prerequisites → topo sort. **Undirected**, components or cycles → union-find (or DFS) |
 
 ## Links
 

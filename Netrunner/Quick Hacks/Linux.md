@@ -112,7 +112,8 @@ created: 2026-08-15
 | `ps aux` | All running processes |
 | `pgrep -a name` | PID(s) by name, with full command line (case-sensitive) |
 | `htop` | Interactive process viewer |
-| `kill -9 PID` | Force kill process |
+| `kill PID` | Ask it to quit: SIGTERM (15), lets it clean up. Try first |
+| `kill -9 PID` | Force kill: SIGKILL (9), kernel ends it, can't be caught |
 | `killall name` | Kill by process name |
 | `jobs` | List background jobs |
 | `fg` | Bring job to foreground |
@@ -138,6 +139,7 @@ created: 2026-08-15
 |---|---|
 | `df -h` | Disk usage human readable |
 | `du -sh *` | Size of each item in dir |
+| `du -sh /path/* \| sort -h \| tail -5` | 5 biggest items in a folder, biggest last |
 | `free -h` | Memory usage |
 | `lsblk` | List block devices |
 
@@ -204,6 +206,17 @@ created: 2026-08-15
 | `for f in *.sh; do chmod +x "$f"; echo "$f"; done` | Several commands per file |
 
 > Put `;` before `do` **and** before `done`. Read the variable with `$` and quote it: `"$f"`.
+
+---
+
+## Command Substitution
+| Command | Action |
+|---|---|
+| `x=$(cmd)` | Store a command's output in a variable; read it back with `"$x"` |
+| `echo "Kernel: $(uname -r)"` | Drop output straight into a string |
+| `n=$(wc -l < "$f")` | Line count as a bare number (no file name) |
+
+> `$( )` runs a command, `${ }` reads a variable. Give the inner command its input: a bare `$(wc -l)` waits on stdin and hangs.
 
 ---
 

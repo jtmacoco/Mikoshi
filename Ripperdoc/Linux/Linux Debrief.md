@@ -10,47 +10,16 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-08 Linux Quiz]]
+Built from: [[2026-12-09 Linux Quiz]]
 
 ## Notes
 
 ### Main track
 
-#### Processes
-
-##### `kill` / `pkill` vs `-9`: ask nicely, then force
-Missed: 11-27 🟡 (wrote `kill -f`) · ✅ 11-28 · 12-01 🟡 (said `pkill` defaults to `-9`) · 12-02 🟡 (said SIGINT) · 12-03 🟡 (no number 15; "can't ignore because of the -9 flag") · ✅ 12-05 · 12-07 🟡 (why ✅, but no number 15 and `kill 4821 SIGTERM`) · ✅ 12-08 (1 of 2 to clear)
-
-```bash
-kill 1234       # SIGTERM (15): "please quit", the default
-kill -9 1234    # SIGKILL: dies instantly, can't be caught or ignored
-pkill -9 firefox
-kill -l         # list all signals
-kill -TERM 1234 # name as a flag, before the PID
-```
-`kill 1234 SIGTERM` is wrong: everything after `kill` without a `-` is read as a PID, so `SIGTERM` gives an error.
-
-| Signal  | Number | Sent by                                     |
-| ------- | ------ | ------------------------------------------- |
-| SIGINT  | 2      | `Ctrl+C`                                    |
-| SIGTERM | 15     | plain `kill` / `pkill`                      |
-| SIGKILL | 9      | `kill -9`                                   |
-| SIGHUP  | 1      | terminal / SSH closing (`nohup` ignores it) |
-
-`kill` and `pkill` both default to SIGTERM. Try that first. SIGTERM lets the program **clean up** (save, release locks, delete temp files). SIGKILL skips all of that, so it can leave corrupt files or stale locks. There's no `-f` flag.
-
-**Why SIGKILL can't be ignored:** it's never delivered to the program. The kernel removes the process directly, so there's no handler to catch it. The `-9` is just the number. The kernel is what makes it unstoppable.
-
-> [!question]- Self-check: why can a program clean up after `kill` but not after `kill -9`?
-> SIGTERM (15) is delivered and the program can catch it. SIGKILL (9) is handled by the kernel, so the program never runs again.
-
-> [!question]- Self-check: `qemu` hangs and ignores `pkill qemu`. Next step?
-> `pkill -9 qemu`
-
 #### Loops
 
 ##### `for` loop over files
-Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`) · 12-07 ❌ (skipped) · 12-08 🟡 (all right, but closed with `end`)
+Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`) · 12-07 ❌ (skipped) · 12-08 🟡 (all right, but closed with `end`) · ✅ 12-09 (1 of 2 to clear)
 
 A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
 
@@ -94,8 +63,31 @@ for i in {1..5}; do echo "Pass {$1}"; done    # ❌ prints "Pass {}"
 > [!question]- Self-check: print `file1.txt` through `file3.txt` with a range loop.
 > `for n in {1..3}; do echo "file${n}.txt"; done`
 
+##### `for arg in "$@"`: loop over a script's arguments
+Missed: 12-09 ❌ (skipped, new)
+
+When you run `./build.sh fast debug clean`, the words after the script name are its **arguments**. `"$@"` expands to all of them, each one kept as its own word. Drop it in where you'd normally put a glob or list:
+
+```bash
+#!/usr/bin/env bash
+for arg in "$@"; do
+    echo "option: $arg"
+done
+# ./build.sh fast debug clean →
+# option: fast
+# option: debug
+# option: clean
+```
+- It's the same `for x in LIST` loop as `*.txt`. Only the list changes.
+- Keep the quotes: `"$@"` keeps `"my file"` as one argument. Bare `$@` splits it in two.
+- `$#` = how many, `$1` = just the first, `"$@"` = all of them.
+- Shortcut: `for arg; do …; done` (no `in`) loops over `"$@"` by default.
+
+> [!question]- Self-check: print `got N args` and then each argument on its own line.
+> `echo "got $# args"; for a in "$@"; do echo "$a"; done`
+
 ##### `while read -r line`: loop over lines of a file
-Missed: 12-07 ❌ (skipped, new)
+Missed: 12-07 ❌ (skipped, new) · 12-09 🟡 (wrote `while -r hosts`, no `read`)
 
 `for` loops over words, files and ranges. `while read` loops over the **lines** of a file, one at a time.
 
@@ -107,7 +99,7 @@ done < hosts.txt
 # one-liner
 while read -r line; do echo "checking $line"; done < hosts.txt
 ```
-- `while CMD; do …; done` repeats as long as `CMD` succeeds.
+- `while CMD; do …; done` repeats as long as `CMD` succeeds. `read` **is** that command. `while -r x` has no command, so bash tries to run `-r`.
 - `read -r line` puts the next line into `line`, then fails at the end of the file, and that ends the loop.
 - `-r` keeps backslashes literal. Always add it.
 - `< file` goes after `done`, so it feeds the whole loop. `read -r line < file` inside the loop would reread line 1 forever.
@@ -132,7 +124,7 @@ for i in $(seq 0 4); do echo "$i"; done     # seq: works with variables
 > `for ((i=10; i>=1; i--)); do echo "$i"; done` (or `for i in {10..1}`)
 
 ##### `((counter++))`: math in bash
-Missed: 12-08 🟡 (bare `counter++` in a `while true` loop, so it looped forever; `==` instead of `-eq`)
+Missed: 12-08 🟡 (bare `counter++` in a `while true` loop, so it looped forever; `==` instead of `-eq`) · 12-09 🟡 (fixed `<=` → `-le`, missed bare `count++`)
 
 Bash treats every word as a command or a string. Math only happens inside `(( ))` or `$(( ))`.
 
@@ -145,7 +137,8 @@ done
 ```
 - Bare `counter++` → `counter++: command not found`, and the value never changes.
 - `(( ))` does the math. `$(( ))` does the math **and** returns the result: `total=$((a + b))`.
-- Compare numbers in `[ ]` with `-eq -ne -lt -le -gt -ge`. `==` compares strings. Inside `(( ))` you can use `<`, `==` and so on.
+- Compare numbers in `[ ]` with `-eq -ne -lt -le -gt -ge`. `==` compares strings. Inside `[ ]`, `<` is a **redirect**. Inside `(( ))` you can use `<`, `<=`, `==` and so on: `while (( n <= 3 ))`.
+- When fixing a loop, check both ends: the test **and** the line that changes the counter.
 
 > [!question]- Self-check: add 1 to `n` and print it, in one line.
 > `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
@@ -153,7 +146,7 @@ done
 #### case
 
 ##### `case … esac`: pick a branch by matching a value
-Missed: 12-07 ❌ (skipped, new)
+Missed: 12-07 ❌ (skipped, new) · ✅ 12-09 (1 of 2 to clear)
 
 `case` compares one value against patterns and runs the first match. It's cleaner than a stack of `if`/`elif` when one variable has several possible values.
 
@@ -175,7 +168,7 @@ esac
 #### Command substitution
 
 ##### `$(cmd)`: use a command's output as a value
-Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`) · 12-07 🟡 (`$( )` right; plain `wc`, `echo count`) · ✅ 12-08 (1 of 2 to clear)
+Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`) · 12-07 🟡 (`$( )` right; plain `wc`, `echo count`) · ✅ 12-08 · 12-09 🟡 (`$(wc)` with no file, so it hung on stdin)
 
 `$(cmd)` runs `cmd` and swaps its output into that spot, as if you'd typed it there. Use it to store output in a variable or drop it into a string.
 
@@ -191,14 +184,18 @@ tar -czf "backup-$(date +%F).tar.gz" notes/
 - Don't confuse it with `${var}`: curly braces = a variable, round brackets = run a command.
 - To read the value back, put a `$` in front: `echo "$count"`. `echo count` prints the word `count`.
 - `wc` alone prints lines, words and bytes. `wc -l` = lines only.
+- Give the command its input. `$(wc -l)` with no file waits on the keyboard (stdin), so the script hangs. Use `$(wc -l < "$f")` for the bare number, or `wc -l "$f"` for `12 notes.md`.
 
 > [!question]- Self-check: put the current kernel release into a variable called `kver`.
 > `kver=$(uname -r)`
 
+> [!question]- Self-check: print each `.md` file followed by its line count.
+> `for f in *.md; do echo "$f $(wc -l < "$f")"; done`
+
 #### Functions
 
 ##### `name() { …; }`: define and call a function
-Missed: 12-08 ❌ (wrote `greet(arg) echo "Hello $arg"`)
+Missed: 12-08 ❌ (wrote `greet(arg) echo "Hello $arg"`) · ✅ 12-09 (1 of 2 to clear)
 
 A function is a named group of commands that you call like any other command. Bash functions **never list parameters**. The arguments show up as `$1`, `$2` and so on, just like a script's.
 
@@ -275,26 +272,6 @@ if [ -f config.yaml ]; then echo found; else echo missing; fi
 > [!question]- Self-check: print `no build dir` if `build/` doesn't exist.
 > `if [ ! -d build ]; then echo "no build dir"; fi` (or `[ -d build ] || echo "no build dir"`)
 
-#### Disk usage
-
-##### `du -sh * | sort -h`: what's eating the space
-Missed: 11-19 ❌ · 11-28 🟡 (no `*`, `sort -rn`) · ✅ 11-30 · 12-03 🟡 (`du -ah`, no `tail -3`) · 12-05 🟡 (`du -sh ~`, one total for all of home) · ✅ 12-06 (1 of 2 to clear)
-
-```bash
-du -sh * | sort -h    # biggest last
-```
-`du` sums up everything inside each folder, which `ls -lh` doesn't do. `-s` gives one total per item, `-h` makes sizes readable, and `sort -h` understands `K`/`M`/`G`.
-
-Without `*` you get one total for the whole folder. `sort -n` ignores the units (`900K` sorts above `2G`), and `-r` puts the biggest first. `-a` lists **every file** in the whole tree, so don't use it here. Add `| tail -3` to keep only the 3 biggest.
-
-For another folder, glob **inside** it: `du -sh ~/*`. `du -sh ~` is one line (home's total), so there's nothing to sort.
-
-> [!question]- Self-check: show only the 3 biggest items here.
-> `du -sh * | sort -h | tail -3`
-
-> [!question]- Self-check: the 5 biggest things in `/var`, without `cd`.
-> `sudo du -sh /var/* | sort -h | tail -5`
-
 #### Users & system
 
 ##### `hostname`: which machine am I on?
@@ -322,12 +299,12 @@ Just `uptime`, no flags. `-a` belongs to `uname`, and `uptime -a` errors out.
 
 The load average is how many processes were running or waiting, averaged over 1, 5 and 15 minutes. Compare it with your core count (`nproc`).
 
-| Command | Answers |
-|---|---|
-| `uptime` | how long it's been **up**, and the load |
-| `uname` | which **kernel** (`-r` release, `-m` arch) |
-| `hostname` | which **machine** |
-| `whoami` | which **user** |
+| Command    | Answers                                    |
+| ---------- | ------------------------------------------ |
+| `uptime`   | how long it's been **up**, and the load    |
+| `uname`    | which **kernel** (`-r` release, `-m` arch) |
+| `hostname` | which **machine**                          |
+| `whoami`   | which **user**                             |
 
 > [!question]- Self-check: the box feels slow. One command to see whether the load has been high for the last 15 minutes.
 > `uptime` (the third load number)
@@ -349,6 +326,23 @@ find . -name "*.tmp" -delete           # built-in for this exact job
 
 > [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
 > `find src -name "*.c" -exec chmod 644 {} +`
+
+#### awk (L5 preview)
+
+##### `awk '{print $2}'`: print one column
+Missed: 12-09 🟡 (⚡ L5 preview, `awk {print $2}` with no quotes)
+
+`awk` splits each line into fields on whitespace: `$1`, `$2`, … `$NF` (the last one). The program goes in **single quotes**.
+
+```bash
+ps aux | awk '{print $2}'           # PID column
+ps aux | awk 'NR>1 {print $2}'      # skip the header row
+awk -F: '{print $1}' /etc/passwd    # -F sets the separator (here :)
+```
+Without quotes, the shell expands `$2` first (to nothing) and splits on the spaces, so awk gets `{print` and `}` and errors out. The single quotes rule from the parked quoting entry applies here too.
+
+> [!question]- Self-check: print the user and command (columns 1 and 11) from `ps aux`.
+> `ps aux | awk '{print $1, $11}'`
 
 ### Kernel track
 
@@ -693,6 +687,8 @@ make || echo "build failed"
 
 ## Cleared
 Last 10 only.
+- `kill` / `kill -9` (SIGTERM 15 vs SIGKILL 9) — cleared 2026-12-09
+- `du -sh * | sort -h | tail` — cleared 2026-12-09
 - `tar -xzf … -C dir` — cleared 2026-12-06
 - `pgrep` — cleared 2026-12-02
 - `Ctrl+Z` → `jobs` → `fg` — cleared 2026-12-01
@@ -701,8 +697,6 @@ Last 10 only.
 - `2>&1` — cleared 2026-11-27
 - `find ~ -type f -name/-size/-mtime` — cleared 2026-11-27
 - `Ctrl+R` — cleared 2026-11-26
-- `cut -d -f` — cleared 2026-11-25
-- `sort | uniq -c | sort -nr` — cleared 2026-11-25
 
 ## Links
 

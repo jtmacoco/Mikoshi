@@ -21,12 +21,12 @@ Two tracks, leveled independently.
 | Field | Main Track | Kernel Track |
 |---|---|---|
 | Current level | 4 — Netrunner | K1 — Ripper |
-| Sessions at this level | 3 | 0 |
+| Sessions at this level | 4 | 0 |
 | Streak (≥80%) | 0 | 0 |
 | Streak (<50%) | 0 | 0 |
 | ⚡ Preview hits at level | 1 | 0 |
-| Total sessions | 23 | 0 |
-| Last session | 2026-12-08 (67%) | — |
+| Total sessions | 24 | 0 |
+| Last session | 2026-12-09 (72%) | — |
 
 | Say | Runs |
 |---|---|
@@ -43,21 +43,21 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Track | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|---|
-| `for f in *.txt; do echo "$f"; done` (glob, `$`, `;` before `done`, close every `"`, `done` not `end`) | Main | 4 | 6 | 0 | 2026-12-08 |
-| `kill` / `pkill` default = SIGTERM (15, lets it clean up) vs `-9` SIGKILL (9; kernel kills it, can't be caught); `Ctrl+C` = SIGINT; name as a flag: `kill -TERM PID` | Main | 3 | 5 | 1 | 2026-12-08 |
-| `du -sh * \| sort -h \| tail -3` (`-s` + `*` = one total per item, not `-a`; `~/*` not `~`) | Main | 3 | 4 | 1 | 2026-12-06 |
+| `for f in *.txt; do echo "$f"; done` (glob, `$`, `;` before `done`, close every `"`, `done` not `end`) | Main | 4 | 6 | 1 | 2026-12-09 |
+| `$(cmd)` command substitution (`count=$(ls \| wc -l)`, then `$count`; give `wc` a file: `$(wc -l < "$f")`) | Main | 4 | 3 | 0 | 2026-12-09 |
 | `hostname` (machine name; `whoami` = user name; plain `uname` = `Linux`) | Main | 3 | 2 | 0 | 2026-12-03 |
 | `if [ -f file ]; then …; else …; fi` (`fi` closes `if`, spaces inside `[ ]`, plain command after `else`) | Main | 4 | 2 | 1 | 2026-12-08 |
 | `uptime` (time up + load averages; no `-a`, `-p` = pretty; `uname` = kernel info) | Main | 3 | 2 | 0 | 2026-12-06 |
-| `$(cmd)` command substitution (`count=$(ls \| wc -l)`, then `$count` to read it) | Main | 4 | 2 | 1 | 2026-12-08 |
 | `find . -name '*.tmp' -exec rm {} \;` (`-name` before the pattern, `{}` = each file, `\;` ends it; `+` batches) | Main | 5 | 2 | 0 | 2026-12-08 |
+| `while read -r line; do …; done < file` (`read` is the command `while` runs; redirect after `done`) | Main | 4 | 2 | 0 | 2026-12-09 |
+| `((counter++))` / `counter=$((counter + 1))` (bare `counter++` is a command; `-eq`/`-le` for numbers in `[ ]`) | Main | 4 | 2 | 0 | 2026-12-09 |
 | `a && b \|\| c` (`&&` runs on success, `\|\|` on failure; output is the echoed text, not exit codes) | Main | 4 | 1 | 1 | 2026-12-08 |
+| `case "$1" in pat) …;; esac` (`;;` ends a branch, `esac` closes) | Main | 4 | 1 | 1 | 2026-12-09 |
+| `greet() { echo "Hello, $1"; }` then `greet jt` (empty `()`, body in `{ }`, args are `$1`…) | Main | 4 | 1 | 1 | 2026-12-09 |
 | `"$i"` / `"${i}"` loop variable (not `{$i}`; `$1` = first script arg) | Main | 4 | 1 | 0 | 2026-12-07 |
-| `while read -r line; do …; done < file` (redirect after `done`) | Main | 4 | 1 | 0 | 2026-12-07 |
-| `case "$1" in pat) …;; esac` (`;;` ends a branch, `esac` closes) | Main | 4 | 1 | 0 | 2026-12-07 |
-| `((counter++))` / `counter=$((counter + 1))` (bare `counter++` is a command; `-eq` for numbers in `[ ]`) | Main | 4 | 1 | 0 | 2026-12-08 |
-| `greet() { echo "Hello, $1"; }` then `greet jt` (empty `()`, body in `{ }`, args are `$1`…) | Main | 4 | 1 | 0 | 2026-12-08 |
 | `for ((i=0; i<5; i++)); do …; done` (C-style; no `range()` in bash) | Main | 4 | 1 | 0 | 2026-12-08 |
+| `for arg in "$@"; do …; done` (every script argument, each kept whole) | Main | 4 | 1 | 0 | 2026-12-09 |
+| `awk '{print $2}'` (single quotes around the program so the shell leaves `$2` alone) | Main | 5 | 1 | 0 | 2026-12-09 |
 
 ### Parked
 
@@ -232,6 +232,7 @@ Newest first. Full details live in [[Linux Results]].
 
 | Date | Track | Level | Score | Change | Note |
 |---|---|---|---|---|---|
+| 2026-12-09 | Main | 4 — Netrunner | 6.5 / 9 (72%) | none | [[2026-12-09 Linux Quiz]] |
 | 2026-12-08 | Main | 4 — Netrunner | 6 / 9 (67%) | none (<50% streak reset) | [[2026-12-08 Linux Quiz]] |
 | 2026-12-07 | Main | 4 — Netrunner | 3.5 / 9 (39%) | none (<50% streak 1/2) | [[2026-12-07 Linux Quiz]] |
 | 2026-12-06 | Main | 4 — Netrunner | 6 / 9 (67%) | none | [[2026-12-06 Linux Quiz]] |

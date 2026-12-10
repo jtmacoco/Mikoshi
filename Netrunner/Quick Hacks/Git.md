@@ -434,6 +434,49 @@ git branch -f main feature
 
 ---
 
+# git merge: fast-forward vs merge commit
+
+`git merge <branch>` merges `<branch>` **into the branch you're on**.
+
+```
+Not diverged → fast-forward: main slides to E, nothing new is created
+A---B---C  main
+         \
+          D---E  feature
+
+Diverged → creates merge commit M (two parents: F and E)
+A---B---C---F---M  main
+         \     /
+          D---E  feature
+```
+
+```bash
+git merge feature           # ff if possible, otherwise merge commit
+git merge --no-ff feature   # always make a merge commit (keeps the branch visible)
+git merge --ff-only feature # ff or abort: "fatal: Not possible to fast-forward"
+```
+
+---
+
+# Merge conflicts
+
+```
+<<<<<<< HEAD
+int zoom = 4;      ← your branch (ours)
+=======
+int zoom = 8;      ← branch being merged in (theirs)
+>>>>>>> kiroshi
+```
+
+```bash
+# edit until only the code you want is left, ALL markers gone
+git add optics.c     # marks the conflict resolved
+git commit           # finishes the merge
+git merge --abort    # bail out → back to before the merge
+```
+
+---
+
 # git fetch
 
 `git fetch` performs two main steps
