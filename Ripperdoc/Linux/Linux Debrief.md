@@ -10,7 +10,7 @@ status: active
 
 Review notes built from the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]. Read it before jacking in. Most-missed first. Answer each self-check in your head before you peek.
 
-Built from: [[2026-12-09 Linux Quiz]]
+Built from: [[2026-12-10 Linux Quiz]]
 
 ## Notes
 
@@ -18,50 +18,46 @@ Built from: [[2026-12-09 Linux Quiz]]
 
 #### Loops
 
-##### `for` loop over files
-Missed: 11-27 ❌ (⚡ L4 preview) · 11-28 🟡 (⚡ L4 preview, no `;` before `done`, unquoted `$file`) · 11-30 🟡 (⚡ L4 preview, no `;` before `done` again) · 12-06 🟡 (structure right, missing closing `"`) · 12-07 ❌ (skipped) · 12-08 🟡 (all right, but closed with `end`) · ✅ 12-09 (1 of 2 to clear)
+##### `while read -r line`: loop over lines of a file
+Missed: 12-07 ❌ (skipped, new) · 12-09 🟡 (wrote `while -r hosts`, no `read`) · 12-10 🟡 (`while -r line` again, no `read`)
 
-A `for` loop runs the same commands once for each item in a list. Each time through, the variable holds the next item.
+`for` loops over words, files and ranges. `while read` loops over the **lines** of a file, one at a time.
 
 ```bash
-for VAR in LIST; do
-    commands using "$VAR"
+while read -r line; do
+    echo "checking $line"
+done < hosts.txt
+
+# one-liner
+while read -r line; do echo "checking $line"; done < hosts.txt
+```
+- `while CMD; do …; done` repeats as long as `CMD` succeeds. `read` **is** that command. `while -r x` has no command, so bash tries to run `-r`.
+- `read -r line` puts the next line into `line`, then fails at the end of the file, and that ends the loop.
+- `-r` keeps backslashes literal. Always add it.
+- `< file` goes after `done`, so it feeds the whole loop. `read -r line < file` inside the loop would reread line 1 forever.
+
+> [!question]- Self-check: ping each host in `hosts.txt` once.
+> `while read -r h; do ping -c 1 "$h"; done < hosts.txt`
+
+##### `((counter++))`: math in bash
+Missed: 12-08 🟡 (bare `counter++` in a `while true` loop, so it looped forever; `==` instead of `-eq`) · 12-09 🟡 (fixed `<=` → `-le`, missed bare `count++`)
+
+Bash treats every word as a command or a string. Math only happens inside `(( ))` or `$(( ))`.
+
+```bash
+counter=1
+while [ "$counter" -le 5 ]; do
+    echo "$counter"
+    ((counter++))                # or: counter=$((counter + 1))
 done
-
-for f in *.txt; do echo "$f"; done     # one-liner form
-for n in 1 2 3; do echo "$n"; done     # plain list
-for i in {1..5}; do echo "$i"; done    # range
 ```
-- The list is the **glob** `*.txt`, and the shell expands it into the file names. `.` is a single item.
-- Read the variable with `$`: `"$f"`. Plain `f` is just the letter f.
-- `do` and `done` each need a new line or `;` before them. Without it, `done` becomes one more argument and bash waits at a `>` prompt.
+- Bare `counter++` → `counter++: command not found`, and the value never changes.
+- `(( ))` does the math. `$(( ))` does the math **and** returns the result: `total=$((a + b))`.
+- Compare numbers in `[ ]` with `-eq -ne -lt -le -gt -ge`. `==` compares strings. Inside `[ ]`, `<` is a **redirect**. Inside `(( ))` you can use `<`, `<=`, `==` and so on: `while (( n <= 3 ))`.
+- When fixing a loop, check both ends: the test **and** the line that changes the counter.
 
-```bash
-for f in *.sh; do chmod +x "$f"; echo "$f" done     # ❌ done is an argument to echo
-for f in *.sh; do chmod +x "$f"; echo "$f"; done    # ✅
-```
-- The last command needs a `;` too, just like the others.
-- Quote it: `"$f"`. Unquoted, `my app.log` splits into two words.
-- Close every quote. `echo "checking $f; done` leaves the `"` open, so `; done` becomes part of the text and bash waits at `>`. If you see a `>` prompt, look for an open quote first.
-- Loops close with `done`. Never `end` (that's Lua, Ruby or fish). Pairs: `do … done`, `if … fi`, `case … esac`.
-
-> [!question]- Self-check: make a `.bak` copy of every `.conf` file here and print `backed up <name>` for each.
-> `for f in *.conf; do cp "$f" "$f.bak"; echo "backed up $f"; done`
-
-##### `"$i"`: read the loop variable
-Missed: 12-07 🟡 (wrote `"Pass {$1}"`)
-
-```bash
-for i in {1..5}; do echo "Pass $i"; done      # ✅
-for i in {1..5}; do echo "Pass ${i}"; done    # ✅ same, braces optional here
-for i in {1..5}; do echo "Pass {$1}"; done    # ❌ prints "Pass {}"
-```
-- Use the name you picked after `for`. `$1` is the script's first argument, which is a different thing.
-- Braces go **inside** the `$`: `${i}`. In `{$i}`, the `{` is printed as a plain character.
-- You need `${i}` only when letters follow right after it: `"${i}th"`.
-
-> [!question]- Self-check: print `file1.txt` through `file3.txt` with a range loop.
-> `for n in {1..3}; do echo "file${n}.txt"; done`
+> [!question]- Self-check: add 1 to `n` and print it, in one line.
+> `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
 
 ##### `for arg in "$@"`: loop over a script's arguments
 Missed: 12-09 ❌ (skipped, new)
@@ -86,27 +82,6 @@ done
 > [!question]- Self-check: print `got N args` and then each argument on its own line.
 > `echo "got $# args"; for a in "$@"; do echo "$a"; done`
 
-##### `while read -r line`: loop over lines of a file
-Missed: 12-07 ❌ (skipped, new) · 12-09 🟡 (wrote `while -r hosts`, no `read`)
-
-`for` loops over words, files and ranges. `while read` loops over the **lines** of a file, one at a time.
-
-```bash
-while read -r line; do
-    echo "checking $line"
-done < hosts.txt
-
-# one-liner
-while read -r line; do echo "checking $line"; done < hosts.txt
-```
-- `while CMD; do …; done` repeats as long as `CMD` succeeds. `read` **is** that command. `while -r x` has no command, so bash tries to run `-r`.
-- `read -r line` puts the next line into `line`, then fails at the end of the file, and that ends the loop.
-- `-r` keeps backslashes literal. Always add it.
-- `< file` goes after `done`, so it feeds the whole loop. `read -r line < file` inside the loop would reread line 1 forever.
-
-> [!question]- Self-check: ping each host in `hosts.txt` once.
-> `while read -r h; do ping -c 1 "$h"; done < hosts.txt`
-
 ##### `for ((i=0; i<5; i++))`: C-style counting loop
 Missed: 12-08 ❌ (wrote `for i in range(0..4)`)
 
@@ -122,26 +97,6 @@ for i in $(seq 0 4); do echo "$i"; done     # seq: works with variables
 
 > [!question]- Self-check: count from 10 down to 1.
 > `for ((i=10; i>=1; i--)); do echo "$i"; done` (or `for i in {10..1}`)
-
-##### `((counter++))`: math in bash
-Missed: 12-08 🟡 (bare `counter++` in a `while true` loop, so it looped forever; `==` instead of `-eq`) · 12-09 🟡 (fixed `<=` → `-le`, missed bare `count++`)
-
-Bash treats every word as a command or a string. Math only happens inside `(( ))` or `$(( ))`.
-
-```bash
-counter=1
-while [ "$counter" -le 5 ]; do
-    echo "$counter"
-    ((counter++))                # or: counter=$((counter + 1))
-done
-```
-- Bare `counter++` → `counter++: command not found`, and the value never changes.
-- `(( ))` does the math. `$(( ))` does the math **and** returns the result: `total=$((a + b))`.
-- Compare numbers in `[ ]` with `-eq -ne -lt -le -gt -ge`. `==` compares strings. Inside `[ ]`, `<` is a **redirect**. Inside `(( ))` you can use `<`, `<=`, `==` and so on: `while (( n <= 3 ))`.
-- When fixing a loop, check both ends: the test **and** the line that changes the counter.
-
-> [!question]- Self-check: add 1 to `n` and print it, in one line.
-> `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
 
 #### case
 
@@ -168,7 +123,7 @@ esac
 #### Command substitution
 
 ##### `$(cmd)`: use a command's output as a value
-Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`) · 12-07 🟡 (`$( )` right; plain `wc`, `echo count`) · ✅ 12-08 · 12-09 🟡 (`$(wc)` with no file, so it hung on stdin)
+Missed: 12-06 ❌ (hint, then skipped; hadn't used `date`) · 12-07 🟡 (`$( )` right; plain `wc`, `echo count`) · ✅ 12-08 · 12-09 🟡 (`$(wc)` with no file, so it hung on stdin) · 12-10 🟡 (`$(wc -l /etc/passwd)` printed the name too; no label)
 
 `$(cmd)` runs `cmd` and swaps its output into that spot, as if you'd typed it there. Use it to store output in a variable or drop it into a string.
 
@@ -185,6 +140,9 @@ tar -czf "backup-$(date +%F).tar.gz" notes/
 - To read the value back, put a `$` in front: `echo "$count"`. `echo count` prints the word `count`.
 - `wc` alone prints lines, words and bytes. `wc -l` = lines only.
 - Give the command its input. `$(wc -l)` with no file waits on the keyboard (stdin), so the script hangs. Use `$(wc -l < "$f")` for the bare number, or `wc -l "$f"` for `12 notes.md`.
+
+> [!question]- Self-check: store how many lines `/etc/passwd` has in `users` and print `users: N`.
+> `users=$(wc -l < /etc/passwd); echo "users: $users"` (`wc -l /etc/passwd` would give `42 /etc/passwd`)
 
 > [!question]- Self-check: put the current kernel release into a variable called `kver`.
 > `kver=$(uname -r)`
@@ -217,6 +175,24 @@ msg=$(greet jt)              # capture the output
 > `die() { echo "$1"; exit 1; }`
 
 #### Exit codes
+
+##### `return 0` = success: function exit codes
+Missed: 12-10 🟡 (said `check 20 && echo "b: big"` prints `1`)
+
+A function's `return N` sets its exit code, the same as a command's. Bash's rule: **0 = success (true)**, anything else = failure. It's the opposite of C.
+
+```bash
+check() { (( $1 > 10 )) && return 0 || return 1; }
+check 20 && echo "big"      # big     (returned 0 → && runs)
+check 3  || echo "small"    # small   (returned 1 → || runs)
+check 5; echo "$?"          # 1
+if check 20; then echo yes; fi   # yes
+```
+- `return` prints nothing. Only `$?` shows the number.
+- `&&` and `if` both treat `0` as true.
+
+> [!question]- Self-check: `is_root() { [ "$(id -u)" -eq 0 ]; }`. What does `is_root || echo "need sudo"` print for a normal user?
+> `need sudo` (the test fails, so the function returns 1 and `||` runs)
 
 ##### `a && b || c`: run on success / run on failure
 Missed: 12-07 ❌ (answered with exit codes `1`, `0`, `15` instead of the printed text) · ✅ 12-08 (1 of 2 to clear)
@@ -271,6 +247,34 @@ if [ -f config.yaml ]; then echo found; else echo missing; fi
 
 > [!question]- Self-check: print `no build dir` if `build/` doesn't exist.
 > `if [ ! -d build ]; then echo "no build dir"; fi` (or `[ -d build ] || echo "no build dir"`)
+
+##### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
+Missed: 12-06 🟡 (used `-n`, no `;` before `return`, `return` instead of `exit`) · 12-10 🟡 (`[[ -d $1 ]]` right; unclosed `"`, no `$1` in message, `return 1` again)
+
+```bash
+#!/usr/bin/env bash
+if [ $# -eq 0 ]; then
+    echo "usage: ./deploy.sh <target>"
+    exit 1
+fi
+echo "deploying to $1"
+```
+
+| Variable | Holds |
+|---|---|
+| `$0` | the script's name |
+| `$1`, `$2` | first, second argument |
+| `$#` | how many arguments |
+| `$@` | all of them (loop over with `"$@"`) |
+
+- `-z "$1"` = empty (true when nothing was passed). `-n "$1"` = **not** empty, the opposite.
+- `exit 1` ends the script with a failure code. `return` only works inside a function or a sourced file.
+- In a one-liner, each command needs its own `;`: `echo "usage"; exit 1; fi`.
+- Close every `"`. An open quote swallows `; exit 1; fi` and bash waits at `>`.
+- One-line guard: `[[ -d $1 ]] || { echo "not a directory: $1"; exit 1; }`.
+
+> [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
+> `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 #### Users & system
 
@@ -351,6 +355,22 @@ No sessions yet.
 ## Parked
 Out of the queue for now (it was full). Not quizzed, not cleared.
 
+##### `"$i"`: read the loop variable
+Parked 2026-12-10
+Missed: 12-07 🟡 (wrote `"Pass {$1}"`)
+
+```bash
+for i in {1..5}; do echo "Pass $i"; done      # ✅
+for i in {1..5}; do echo "Pass ${i}"; done    # ✅ same, braces optional here
+for i in {1..5}; do echo "Pass {$1}"; done    # ❌ prints "Pass {}"
+```
+- Use the name you picked after `for`. `$1` is the script's first argument, which is a different thing.
+- Braces go **inside** the `$`: `${i}`. In `{$i}`, the `{` is printed as a plain character.
+- You need `${i}` only when letters follow right after it: `"${i}th"`.
+
+> [!question]- Self-check: print `file1.txt` through `file3.txt` with a range loop.
+> `for n in {1..3}; do echo "file${n}.txt"; done`
+
 ##### `tar -czf`: create a compressed archive
 Parked 2026-12-08
 Missed: 12-02 🟡 (wrote `tar -czvf -r notes-backup.tar.gz notes`) · ✅ 12-05 (1 of 2 to clear)
@@ -383,33 +403,6 @@ Default to `"$var"`. Use `'...'` when you want the exact text, like `grep '^$'`,
 
 > [!question]- Self-check: `f="my notes.txt"`. Why does `rm $f` fail, and what's the fix?
 > Unquoted, it splits into `my` and `notes.txt`. Use `rm "$f"`.
-
-##### `$#` / `-z "$1"`: check that an argument was passed
-Parked 2026-12-08
-Missed: 12-06 🟡 (used `-n`, no `;` before `return`, `return` instead of `exit`)
-
-```bash
-#!/usr/bin/env bash
-if [ $# -eq 0 ]; then
-    echo "usage: ./deploy.sh <target>"
-    exit 1
-fi
-echo "deploying to $1"
-```
-
-| Variable | Holds |
-|---|---|
-| `$0` | the script's name |
-| `$1`, `$2` | first, second argument |
-| `$#` | how many arguments |
-| `$@` | all of them (loop over with `"$@"`) |
-
-- `-z "$1"` = empty (true when nothing was passed). `-n "$1"` = **not** empty, the opposite.
-- `exit 1` ends the script with a failure code. `return` only works inside a function or a sourced file.
-- In a one-liner, each command needs its own `;`: `echo "usage"; exit 1; fi`.
-
-> [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
-> `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 ##### `whatis`: one-line description of a command
 Parked 2026-11-21
@@ -687,6 +680,7 @@ make || echo "build failed"
 
 ## Cleared
 Last 10 only.
+- `for f in *.txt; do …; done` (loop over files) — cleared 2026-12-10
 - `kill` / `kill -9` (SIGTERM 15 vs SIGKILL 9) — cleared 2026-12-09
 - `du -sh * | sort -h | tail` — cleared 2026-12-09
 - `tar -xzf … -C dir` — cleared 2026-12-06
@@ -696,7 +690,6 @@ Last 10 only.
 - `grep -l` — cleared 2026-12-01
 - `2>&1` — cleared 2026-11-27
 - `find ~ -type f -name/-size/-mtime` — cleared 2026-11-27
-- `Ctrl+R` — cleared 2026-11-26
 
 ## Links
 

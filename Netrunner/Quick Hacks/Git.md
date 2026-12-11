@@ -241,7 +241,9 @@ M  a.c    staged, no further edits
  M b.c    edited, not staged
 MM c.c    staged, then edited again (add snapshots the file at that moment)
 A  d.c    new file, staged
-R  n.c    renamed with git mv, staged (shows old -> new)
+AM d.c    new file, staged, then edited again
+R  o.c -> n.c   renamed with git mv, staged (always shows old -> new)
+RM o.c -> n.c   renamed, then edited without staging
  D f.c    deleted with rm, not staged
 D  g.c    deleted with git rm, staged
 ?? e.c    untracked
@@ -379,6 +381,14 @@ git tag v1 c1
 ```
 
 where `v1` is tag name and `c1` is the commit (hash)
+
+```bash
+git tag -a v1.0 -m "Release"   # annotated: full object with tagger, date, message (use for releases)
+git tag v1.0                   # lightweight: just a name on a commit
+git push origin v1.0           # push one tag by name
+git push --follow-tags         # push commits + their annotated tags (safer than --tags)
+git tag -d v1.0                # 🔴 -d DELETES a local tag
+```
 
 ---
 # git describe

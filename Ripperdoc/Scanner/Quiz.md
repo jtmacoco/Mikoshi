@@ -17,12 +17,12 @@ Study your level in [[Pattern Codex]], review [[Scanner Debrief]], then say **"j
 | Field | Value |
 |---|---|
 | Current level | 2 — Punk |
-| Sessions at this level | 0 |
+| Sessions at this level | 1 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 0 |
-| Total sessions | 5 |
-| Last session | [[2026-12-09 Scanner Quiz]] (94%) |
+| ⚡ Preview hits at level | 1 |
+| Total sessions | 6 |
+| Last session | [[2026-12-10 Scanner Quiz]] (72%) |
 
 | Say | Runs |
 |---|---|
@@ -38,8 +38,11 @@ Patterns or confusions I missed. An item clears after 2 ✅ in separate sessions
 
 | Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Heap vs sort: top k with k ≪ n → heap | 2 | 3 | 0 | 2026-12-09 |
-| Clue left off: "longest substring" → contiguous → window | 1 | 1 | 0 | 2026-12-09 |
+| Heap vs sort: top k with k ≪ n → heap | 2 | 4 | 0 | 2026-12-10 |
+| Missed: many range queries → prefix sum | 2 | 1 | 0 | 2026-12-10 |
+| Missed: "gets stuck in a loop" + O(1) space → fast & slow | 2 | 1 | 0 | 2026-12-10 |
+| Tree DFS vs BFS: "per layer" → BFS | 2 | 1 | 0 | 2026-12-10 |
+| Clue left off: "longest substring" → contiguous → window | 1 | 1 | 1 | 2026-12-10 |
 
 ### Parked
 
@@ -108,6 +111,7 @@ Newest first. Full details live in [[Scanner Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-10 Scanner Quiz]] | 2 | 6.5 / 9 (72%) | none | Intervals solid; fast & slow skipped; range queries and per-layer clues missed; heap vs sort again |
 | [[2026-12-09 Scanner Quiz]] | 1 | 8.5 / 9 (94%) | ⬆️ up to 2 | Three review items cleared; odd one out without a clue; ⚡ sort over heap again |
 | [[2026-12-08 Scanner Quiz]] | 1 | 9 / 9 (100%) | none | Perfect; stack + sorted-pair items cleared; ⚡ picked sort over heap |
 | [[2026-12-07 Scanner Quiz]] | 1 | 7 / 9 (78%) | none | Two pointers on unsorted data twice ("in order" ≠ sorted); stack clue given |

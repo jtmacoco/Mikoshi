@@ -28,3 +28,4 @@ return function View() {
 
 - ⬆ [[Netrunner]]
 - ⬇ [[Netrunner/Quick Hacks/Regex|Regex Quick Hack]]
+- ⬇ [[Netrunner/Quick Hacks/K3s|K3s Quick Hack]]
