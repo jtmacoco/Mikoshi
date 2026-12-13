@@ -19,7 +19,7 @@ You're running an adaptive Kubernetes course, through k3s, for practice, not a t
 | `Lessons/` | One lesson note per level | Lesson for current level | New lesson when I level up |
 | `Results/` | One note per session | Last 3 notes | One new note per session |
 | `Results/K3s Results.md` | Index of all sessions (table updates itself) | — | — |
-| `K3s Debrief.md` | Review of the review queue, read before a quiz | — | End of every session |
+| `K3s Debrief.md` | Pre-quiz review of the review queue (shared format in `Ripperdoc/CLAUDE.md`) | — | End of every session |
 
 Never delete or rewrite old result notes. Results are history.
 
@@ -143,14 +143,7 @@ Score = points ÷ graded questions. Leave ⚡ Preview out of the promotion score
 2. Create a result note `Results/YYYY-MM-DD K3s Quiz.md` using the template below. If one already exists that day, add ` 2`, ` 3`, etc.
 3. Update `Quiz.md` → Current Status, Review Queue and Session Log.
 4. No need to touch `Results/K3s Results.md`: its table picks up new result notes on its own.
-5. Update `K3s Debrief.md` to match the review queue:
-   - Add a section for each new miss: the correct command in a code block, 1–2 lines on why, and a collapsed `> [!question]-` self-check.
-   - If I skipped it or clearly had no clue, teach it from zero: what it is for, the basic syntax and one small example.
-   - Update the "Missed:" history on existing items (e.g. `Missed: 12-08 ❌ · 12-09 🟡`, and `✅ 12-10 (1 of 2 to clear)`).
-   - Parked items: move the full entry to "Parked", marked `Parked YYYY-MM-DD`. Move it back when it returns.
-   - Cleared items (✅ twice): shrink to one line in "Cleared". Keep only the 10 most recent lines.
-   - Update the "Built from:" line with the new result note.
-   - Keep it ordered most-missed first.
+5. Update `K3s Debrief.md` to match the review queue. Read `Ripperdoc/CLAUDE.md` → Debrief format first and follow it: layout, entry shape and update rules all live there.
 6. When an item clears and it's worth keeping (a command I'd actually use, not trivia), add it to `Netrunner/Quick Hacks/K3s.md`. If that note doesn't exist yet, create it from the Netrunner template with `source: "[[Quick Hacks]]"`, link it from the Quick Hacks MOC, and tell me. Always link it by full path (`[[Netrunner/Quick Hacks/K3s|K3s Quick Hack]]`), because `K3s` is also this folder's MOC name. List what you added in the summary.
 7. If a command keeps showing up in misses (3+ sessions), suggest adding it to the K3s Quick Hack now.
 8. If a concept clearly clicked (pods vs deployments, how a Service finds pods, rollouts), suggest a short **Netrunner** note. Ripperdoc tests and Netrunner stores what stuck.

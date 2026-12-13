@@ -19,7 +19,7 @@ You're running an adaptive regex course for practice, not a test. I'm starting f
 | `Lessons/` | One lesson note per level | Lesson for current level | New lesson when I level up |
 | `Results/` | One note per session | Last 3 notes | One new note per session |
 | `Results/Regex Results.md` | Index of all sessions (table updates itself) | — | — |
-| `Regex Debrief.md` | Review of the review queue, read before a quiz | — | End of every session |
+| `Regex Debrief.md` | Pre-quiz review of the review queue (shared format in `Ripperdoc/CLAUDE.md`) | — | End of every session |
 | `Assets/` | Practice text: `words.txt`, `auth.log`, `access.log`, `contacts.txt`, `inventory.csv`, `snippet.c` | When building scenario questions | Only to add new practice text |
 
 Never delete or rewrite old result notes. Results are history.
@@ -132,13 +132,8 @@ Score = points ÷ graded questions. Leave ⚡ Preview out of the promotion score
 2. Create a result note `Results/YYYY-MM-DD Regex Quiz.md` using the template below. If one already exists that day, add ` 2`, ` 3`, etc.
 3. Update `Quiz.md` → Current Status, Review Queue and Session Log.
 4. No need to touch `Results/Regex Results.md`: its table picks up new result notes on its own.
-5. Update `Regex Debrief.md` to match the review queue:
-   - Add a section for each new miss: the correct pattern, 1–2 lines on why, a tiny match/no-match example and a collapsed `> [!question]-` self-check.
-   - Update the "Missed:" history on existing items.
-   - Parked items: move the full entry to "Parked", marked `Parked YYYY-MM-DD`. Move it back when it returns.
-   - Cleared items (✅ twice): shrink to one line in "Cleared". Keep only the 10 most recent lines.
-   - Update the "Built from:" line with the new result note.
-   - Keep it ordered most-missed first.
+5. Update `Regex Debrief.md` to match the review queue. Read `Ripperdoc/CLAUDE.md` → Debrief format first and follow it: layout, entry shape and update rules all live there.
+   - Each entry's example is a tiny match / no-match block: the pattern, then ✅ and ❌ sample strings.
 6. When an item clears and it's worth keeping (a pattern I'd actually use, not trivia), add it to `Netrunner/Quick Hacks/Regex.md`. If that note doesn't exist yet, create it from the Netrunner template with `source: "[[Quick Hacks]]"`, link it from the Quick Hacks MOC, and tell me. Always link it by full path (`[[Netrunner/Quick Hacks/Regex|Regex Quick Hack]]`), because `Regex` is also this folder's MOC name. List what you added in the summary.
 7. If a pattern keeps showing up in misses (3+ sessions), suggest adding it to the Regex Quick Hack now.
 8. If a concept clearly clicked (sets, anchors, greedy vs lazy), suggest a short **Netrunner** note. Ripperdoc tests and Netrunner stores what stuck.

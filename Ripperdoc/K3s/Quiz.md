@@ -18,12 +18,12 @@ Read the lesson for your level in [[K3s Lessons]], review [[K3s Debrief]], then 
 |---|---|
 | Current level | 1 — Street Kid |
 | Current lesson | [[L1 What Is a Cluster]] |
-| Sessions at this level | 3 |
+| Sessions at this level | 4 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
 | ⚡ Preview hits at level | 0 |
-| Total sessions | 3 |
-| Last session | [[2026-12-10 K3s Quiz]] (72%) |
+| Total sessions | 4 |
+| Last session | [[2026-12-12 K3s Quiz]] (61%) |
 
 | Say | Runs |
 |---|---|
@@ -39,15 +39,14 @@ Commands and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| `kubectl config current-context` | 1 | 3 | 0 | 2026-12-10 |
-| `get pods -o wide` (⚡ preview) | 2 | 3 | 0 | 2026-12-10 |
-| cluster → node → pod (what each is) | 1 | 2 | 1 | 2026-12-10 |
-| kubectl = client → API server | 1 | 2 | 1 | 2026-12-10 |
-| pod containers: same node, shared `localhost` | 1 | 1 | 1 | 2026-12-10 |
-| Traefik = k3s built-in Ingress | 1 | 1 | 1 | 2026-12-10 |
-| k3s vs k3d | 1 | 1 | 1 | 2026-12-10 |
-| `kubectl config use-context` | 1 | 1 | 0 | 2026-12-10 |
-| k3d `serverlb` isn't a node | 1 | 1 | 0 | 2026-12-10 |
+| `get pods -o wide` (⚡ preview) | 2 | 4 | 0 | 2026-12-12 |
+| `kubectl config current-context` | 1 | 3 | 1 | 2026-12-12 |
+| cluster → node → pod (what each is) | 1 | 3 | 0 | 2026-12-12 |
+| kubectl = client → API server | 1 | 3 | 0 | 2026-12-12 |
+| Traefik = k3s built-in Ingress | 1 | 2 | 0 | 2026-12-12 |
+| k3d `serverlb` isn't a node | 1 | 2 | 0 | 2026-12-12 |
+| `kubectl config use-context` | 1 | 1 | 1 | 2026-12-12 |
+| k3s server also runs app pods | 1 | 1 | 0 | 2026-12-12 |
 
 ### Parked
 
@@ -126,6 +125,7 @@ Newest first. Full details live in [[K3s Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-12 K3s Quiz\|2026-12-12]] | 1 — Street Kid | 5.5/9 (61%) | none | Context commands ✅. Cleared k3s vs k3d, pod `localhost`. Missed API server, Traefik, server runs pods |
 | [[2026-12-10 K3s Quiz\|2026-12-10]] | 1 — Street Kid | 6.5/9 (72%) | none | Vocab clicked. Missed `config current-context`/`use-context`, serverlb, `-o wide` |
 | [[2026-12-09 K3s Quiz\|2026-12-09]] | 1 — Street Kid | 4.5/9 (50%) | none | Strong on reading output. Missed k3s vs k3d, Traefik, node/pod order |
 | [[2026-12-08 K3s Quiz\|2026-12-08]] | 1 — Street Kid | 6/9 (67%) | none | First session. Missed context, kubectl/API server, the three nouns |

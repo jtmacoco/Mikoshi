@@ -60,20 +60,20 @@ created: 2026-08-15
 ---
 
 ## Search & Filter
-| Command | Action |
-|---|---|
-| `grep -rn "pattern"` | Recursive search with line numbers |
-| `grep -i` | Case insensitive |
-| `grep -l TODO *.c` | File names only (pass files as args, don't pipe names in) |
-| `grep -rl TODO --include='*.c' .` | Same, into subfolders, `.c` only |
-| `awk '{print $1}'` | Print first column |
-| `sed 's/old/new/g'` | Find and replace |
-| `cut -d: -f1` | Keep field 1 (`-d` delimiter, `-f` fields to keep) |
-| `cut -d: -f1,7` | Keep fields 1 and 7 → `root:/bin/bash` (one line, same delimiter) |
-| `cut -d: -f1,7 --output-delimiter=' '` | Same, joined with a space |
-| `sort \| uniq -c \| sort -nr` | Count each line, most frequent first |
-| `tr 'a-z' 'A-Z' < file` | Uppercase (`tr` reads stdin only) |
-| `tr -d '\r'` | Delete chars (strip Windows line endings) |
+| Command                                | Action                                                            |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| `grep -rn "pattern"`                   | Recursive search with line numbers                                |
+| `grep -i`                              | Case insensitive                                                  |
+| `grep -l TODO *.c`                     | File names only (pass files as args, don't pipe names in)         |
+| `grep -rl TODO --include='*.c' .`      | Same, into subfolders, `.c` only                                  |
+| `awk '{print $1}'`                     | Print first column                                                |
+| `sed 's/old/new/g'`                    | Find and replace                                                  |
+| `cut -d: -f1`                          | Keep field 1 (`-d` delimiter, `-f` fields to keep)                |
+| `cut -d: -f1,7`                        | Keep fields 1 and 7 → `root:/bin/bash` (one line, same delimiter) |
+| `cut -d: -f1,7 --output-delimiter=' '` | Same, joined with a space                                         |
+| `sort \| uniq -c \| sort -nr`          | Count each line, most frequent first                              |
+| `tr 'a-z' 'A-Z' < file`                | Uppercase (`tr` reads stdin only)                                 |
+| `tr -d '\r'`                           | Delete chars (strip Windows line endings)                         |
 
 > `uniq` only collapses lines that sit next to each other, so always `sort` first.
 
@@ -204,8 +204,20 @@ created: 2026-08-15
 |---|---|
 | `for f in *.txt; do echo "$f"; done` | Run a command on each matching file |
 | `for f in *.sh; do chmod +x "$f"; echo "$f"; done` | Several commands per file |
+| `while read -r line; do echo "$line"; done < hosts.txt` | Run a command on each line of a file |
 
-> Put `;` before `do` **and** before `done`. Read the variable with `$` and quote it: `"$f"`.
+> Put `;` before `do` **and** before `done`. Read the variable with `$` and quote it: `"$f"`. Loops close with `done`, never `end`. In `while read`, `read` is the command `while` runs, and `< file` goes after `done`.
+
+---
+
+## Conditionals
+| Command | Action |
+|---|---|
+| `if [ -f "$f" ]; then …; else …; fi` | Branch on a test (`-f` file, `-d` dir, `-z` empty) |
+| `[ -d build ] \|\| mkdir build` | One-line shortcut |
+| `case "$x" in a\|b) …;; *) …;; esac` | Match one value against patterns |
+
+> `[` is a command, so it needs spaces inside. `if` closes with `fi`, `case` with `esac`, and loops with `done`. `;;` ends a `case` branch.
 
 ---
 

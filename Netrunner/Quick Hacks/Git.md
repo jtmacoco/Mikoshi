@@ -38,6 +38,10 @@ created: 2026-08-02
 	- `add`: Action telling Git to create a new shortcut/link
 	- `upstream`: Default name given to the original repo
 	- `[URL]`: Web address of og repo
+- `git fetch upstream`: download the original's commits. Fetch is its own command, not `git remote fetch`
+- `git remote -v`: list remotes + their URLs
+- `git push -u origin <branch>`: first push of a new branch, sets the upstream
+- `git branch -u origin/<branch>`: forgot `-u`? Set the upstream afterwards
 ---
 # git rebase
 
@@ -419,6 +423,8 @@ git checkout -b <branch> # create branch and checkout to the new branch
 git switch - # back to the previous branch
 git branch <branch> # create a branch but don't checkout to it
 git branch <branch1> <branch2> # create branch1 from from branch2
+git branch -m <new> # rename the branch you're on
+git branch -m <old> <new> # rename any branch
 
 git branch <branch1> branch2>^^2^ # go back 2 commits then take the second parent of that commit then the first parent of that
 
@@ -498,3 +504,5 @@ git merge --abort    # bail out → back to before the merge
 `git fetch` downloads the latest state of the remote (GitHub, etc.) and updates your local _notes_ about it — without touching any of your own work.
 
 `git fetch` does not change anything about local state. It won't update the `main` branch or change anything about how the file system looks right now
+
+**`origin/*` is only as fresh as your last fetch.** `git branch -a` and `git status` ("up to date with origin/main") are offline. A teammate's new branch won't show until you `git fetch`; then `git switch <branch>` creates a local copy that tracks it.

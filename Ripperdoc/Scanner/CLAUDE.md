@@ -19,7 +19,7 @@ You're running an adaptive Leetcode **pattern recognition** quiz. I don't solve 
 | `Pattern Codex.md` | Study sheet: clues, constraints, typical time, my problems per pattern | Every session | New level section when I level up |
 | `Results/` | One note per session | Last 3 notes | One new note per session |
 | `Results/Scanner Results.md` | Index of all sessions (table updates itself) | — | — |
-| `Scanner Debrief.md` | Review of the review queue, read before a quiz | — | End of every session |
+| `Scanner Debrief.md` | Pre-quiz review of the review queue (shared format in `Ripperdoc/CLAUDE.md`) | — | End of every session |
 | `ICEbreaker/Leetcode/` | My solved problems, tagged by pattern | For Rewind questions | **Never.** Read-only from here |
 
 Never delete or rewrite old result notes. Results are history.
@@ -132,11 +132,9 @@ Score = points ÷ graded questions. Leave ⚡ Preview out of the promotion score
 2. Create `Results/YYYY-MM-DD Scanner Quiz.md` from the template below. If one already exists that day, add ` 2`, ` 3`, etc.
 3. Update `Quiz.md` → Current Status, Review Queue and Session Log.
 4. No need to touch `Results/Scanner Results.md`: it updates itself.
-5. Update `Scanner Debrief.md` to match the review queue:
-   - Each new miss gets a section: the pattern, the clue I missed, the confusable and why it doesn't fit, plus a collapsed `> [!question]-` self-check with a fresh one-line problem.
-   - Update the "Missed:" history on existing items and the "Built from:" line.
-   - Parked → move to "Parked" marked `Parked YYYY-MM-DD`. Cleared → one line in "Cleared" (keep the last 10).
-   - Keep it ordered most-missed first.
+5. Update `Scanner Debrief.md` to match the review queue. Read `Ripperdoc/CLAUDE.md` → Debrief format first and follow it: layout, entry shape and update rules all live there.
+   - Entries are confusions, not commands, so they have no code block. The heading is the confusion as it's logged in the queue, and the bullets are: **Clue:** what in the problem points to the pattern; **Confusable:** what I picked or might pick, and why it doesn't fit.
+   - The self-check is a fresh one-line problem, with the pattern and the deciding clue as the answer.
 6. When a pattern clears and clearly clicked, add it to `Netrunner/Algorithm Patterns.md` (one section per pattern: what it is, when to use it, the clue list, typical time). If that note doesn't exist, create it from the Netrunner template with `source: "[[Netrunner]]"`, link it from the Netrunner MOC, and tell me. Ripperdoc tests and Netrunner stores what stuck. Netrunner never links to this folder.
 7. If a confusion keeps coming back (3+ sessions), suggest adding a line for it to that level's Confusables table in the Codex.
 

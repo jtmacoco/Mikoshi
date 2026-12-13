@@ -150,7 +150,7 @@ if (fm && fm.quizCompleted) {
         await app.vault.create(logPath, "| Date | Chapter | Score | Time (s) | Accuracy |\n|---|---|---|---|---|\n");
         logFile = app.vault.getAbstractFileByPath(logPath);
       }
-      const today = new Date().toISOString().split("T")[0];
+      const today = moment().format("YYYY-MM-DD");
       const accuracy = ((correct / problems.length) * 100).toFixed(0);
       const row = `| ${today} | ${config.chapter} | ${correct}/${problems.length} | ${elapsedSec} | ${accuracy}% |\n`;
       const content = await app.vault.read(logFile);
