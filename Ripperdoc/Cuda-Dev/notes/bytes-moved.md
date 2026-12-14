@@ -81,3 +81,13 @@ ideal time = 0.16 / 360 = 0.44 ms
 
 > [!question]- Why is the 3-point stencil 8 B and not 16 B?
 > Each input is loaded from DRAM once and reused by its neighbours from cache: 1 read + 1 write.
+
+## Example
+$$
+h = 8197 \ w=16392 \\
+\text{compute:}\ c=a+b \\
+\text{bytes moved} = (\text{num array reads} + \text{num array writes}) * h * w * \text{bytes per element}\\
+= (2+1) *4* h*w \\
+= 1,612,382,688 bytes \\
+= 1.61 GB
+$$

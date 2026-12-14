@@ -18,12 +18,12 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 |---|---|
 | Current level | 3 — Gonk Slayer |
 | Current lesson | [[L3 Shortcuts and Anchors]] |
-| Sessions at this level | 2 |
+| Sessions at this level | 3 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
 | ⚡ Preview hits at level | 0 |
-| Total sessions | 7 |
-| Last session | [[2026-12-12 Regex Quiz]] (72%) |
+| Total sessions | 8 |
+| Last session | [[2026-12-13 Regex Quiz]] (78%) |
 
 | Say | Runs |
 |---|---|
@@ -39,13 +39,13 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| `^` / `$` = start / end of the **line**, not a word (`^\d$` = one-digit line) | 3 | 2 | 0 | 2026-12-12 |
-| "Exactly" → wrap in `^…$` (`v\d` hits "v12", "xv3") | 3 | 2 | 0 | 2026-12-12 |
-| Syslog pads days: `^Dec  2` (two spaces, no `$`, quoted, file named) | 3 | 2 | 0 | 2026-12-12 |
-| `+` repeats the one thing before it (`go+d` ≠ "gogod", ≠ "gd") | 4 | 2 | 0 | 2026-12-12 |
-| "Anything except x" = negated set `[^x]` (`b[^i]t`, not `b[a-z0-9]t`) | 2 | 1 | 1 | 2026-12-10 |
+| Syslog pads days: `^Dec  2` (two spaces, no `$`, quoted, file named) | 3 | 3 | 0 | 2026-12-13 |
+| `+` repeats the one thing before it (`x+y` ≠ "xyy", ≠ "xyxy") | 4 | 3 | 0 | 2026-12-13 |
+| `^` / `$` = start / end of the **line**, not a word (`^\d$` = one-digit line) | 3 | 2 | 1 | 2026-12-13 |
+| "Exactly" → wrap in `^…$` (`v\d` hits "v12", "xv3") | 3 | 2 | 1 | 2026-12-13 |
+| `\w` = letters, digits, `_` only. No space or `-` (`\w\w\w` misses "--x--") | 3 | 2 | 0 | 2026-12-13 |
+| `\S` = anything except whitespace (`a\Sb` hits "a-b", not "a b") | 3 | 1 | 0 | 2026-12-13 |
 | `\d` = one digit, same as `[0-9]` (`\d\d` hits "a42", not "4 2") | 3 | 1 | 1 | 2026-12-12 |
-| `\w` = letters, digits, `_` only. No space (`a\wb` misses "a b") | 3 | 1 | 1 | 2026-12-12 |
 
 ### Parked
 
@@ -126,6 +126,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-13 Regex Quiz\|2026-12-13]] | 3 | 7 / 9 (78%) | none | Anchors clicked; `\S` read backwards, `+` still on the wrong char |
 | [[2026-12-12 Regex Quiz\|2026-12-12]] | 3 | 6.5 / 9 (72%) | none | Shortcuts 3/3; still dropping or misplacing `$` |
 | [[2026-12-10 Regex Quiz\|2026-12-10]] | 3 | 4.5 / 9 (50%) | none | First L3 run; didn't know `\d`, left `$` off "exactly" patterns |
 | [[2026-12-09 Regex Quiz\|2026-12-09]] | 2 | 8 / 9 (89%) | ⬆️ to 3 | Cleared 3 review items; used `[a-z0-9]` where `[^i]` was needed |

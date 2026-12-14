@@ -19,12 +19,12 @@ Say **"jack in git"** to start. Review [[Git Debrief]] first.
 | Field | Value |
 |---|---|
 | Current level | 2 — Punk |
-| Sessions at this level | 6 |
+| Sessions at this level | 7 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 1 |
-| Total sessions | 19 |
-| Last session | 2026-12-12 — 61% (none) |
+| ⚡ Preview hits at level | 2 |
+| Total sessions | 20 |
+| Last session | 2026-12-13 — 50% (none) |
 
 | Say | Runs |
 |---|---|
@@ -39,13 +39,15 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Fast-forward vs merge commit: ff creates NO commit (pointer slides); diverged → plain `git merge` makes merge commit; `--ff-only` aborts (not force); `--no-ff` | 2 | 5 | 0 | 2026-12-12 |
-| Remotes: `git remote add upstream <url>`, `git fetch upstream` (not `git remote fetch`), `git remote -v` | 2 | 3 | 0 | 2026-12-12 |
-| `git push -u origin <branch>` (set upstream); no `[...]` in `branch -vv` = no upstream | 2 | 3 | 0 | 2026-12-12 |
-| `git commit --amend --no-edit` (add forgotten file to last commit) | 3 | 3 | 0 | 2026-12-12 |
-| `git branch -D` 🔴 orphans unmerged commits (doesn't delete them) → recover with `git reflog` + `git branch <name> <sha>` | 2 | 2 | 0 | 2026-12-12 |
+| Fast-forward vs merge commit: ff creates NO commit (pointer slides); diverged → plain `git merge` makes merge commit; `--ff-only` aborts (not force); `--no-ff` always makes merge commit | 2 | 6 | 0 | 2026-12-13 |
+| `git branch -D` 🔴 orphans unmerged commits (doesn't delete them) → recover with `git reflog` + `git branch <name> <sha>` | 2 | 3 | 0 | 2026-12-13 |
+| Remotes: `git remote add upstream <url>`, `git fetch upstream` (not `git remote fetch`), `git remote -v` | 2 | 3 | 1 | 2026-12-13 |
+| `git push -u origin <branch>` (set upstream); no `[...]` in `branch -vv` = no upstream | 2 | 3 | 1 | 2026-12-13 |
+| `git commit --amend --no-edit` (add forgotten file to last commit) | 3 | 3 | 1 | 2026-12-13 |
 | `git restore --staged <file>` (unstage, needs a path); `git restore .` 🔴 discards edits | 3 | 2 | 0 | 2026-12-10 |
-| `git merge --abort` (bail out of a conflicted merge); not `git restore .` 🔴 | 2 | 1 | 0 | 2026-12-12 |
+| `git merge --abort` (bail out of a conflicted merge); not `git restore .` 🔴 | 2 | 1 | 1 | 2026-12-13 |
+| `git branch -a` (local + remote-tracking), `git branch -v` (last commit per branch) | 2 | 1 | 0 | 2026-12-13 |
+| `git push origin --tags` (all tags) vs `--follow-tags` (annotated tags on pushed commits only) | 2 | 1 | 0 | 2026-12-13 |
 
 ### Parked
 
@@ -135,6 +137,7 @@ Newest first. Full details live in [[Git Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-13 Git Quiz\|2026-12-13]] | 2 — Punk | 5 / 10 (50%) | none | First ✅ on remotes, `push -u`, `merge --abort`, `--amend`; ff vs merge (6th miss, `--no-ff` too) + `branch -a`/`-v` weakest |
 | [[2026-12-12 Git Quiz\|2026-12-12]] | 2 — Punk | 5.5 / 9 (61%) | none | `branch -m` + `origin/*` freshness cleared; fetch/pull, tags ✅; ff vs merge (5th miss, `--ff-only` read as force) + `branch -D` weakest |
 | [[2026-12-10 Git Quiz\|2026-12-10]] | 2 — Punk | 6.5 / 9 (72%) | none | 4 cleared (`mv` status, branch/HEAD, new-file status, tags); fetch/pull + conflicts ✅; ff "creates a commit" + `fetch upstream`/`remote -v` + `push -u` weakest |
 | [[2026-12-09 Git Quiz\|2026-12-09]] | 2 — Punk | 8.5 / 9 (94%) | none | Best yet (streak 1/2); right top-level cmds; `.gitignore` anchoring + conflict flow cleared; `mv` status ✅ at last; ff vs merge commit weakest |

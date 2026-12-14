@@ -448,6 +448,17 @@ git branch -f main feature
 
  Doesn't touch your working directory or `HEAD` — it just relocates the branch pointer. If you're currently _on_ `<b1>`, you won't see the change reflected until you check it out again or move around.
 
+**Deleting a branch + getting it back**
+
+```bash
+git branch -d <branch>     # refuses if it has unmerged commits
+git branch -D <branch>     # 🔴 force: deletes the LABEL, commits are orphaned (not gone)
+git reflog                 # find the orphaned commit's sha
+git branch <branch> <sha>  # put the label back
+```
+
+Orphaned commits stay recoverable until garbage collection (~30+ days).
+
 ---
 
 # git merge: fast-forward vs merge commit

@@ -19,6 +19,7 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 | Any one char | `c.t` | `c*t` | `*` isn't a glob. It repeats the char before it, so `c*t` hits any line with a t |
 | Exactly one char, any kind | `3.14` | `3.*14` | `.` fills one slot, so it also hits "3x14" but never "314" |
 | One digit | `id[0-9]` | `id[1-9]` | Ranges include both ends, and digits start at 0 |
+| Any one char except x | `c[^o]t` | `c[a-z0-9]t` | A positive list misses spaces and punctuation, and may still let the banned char in |
 | Ignore case | `grep -Ei 'run'` | `grep -E '[Rr][Uu][Nn]'` | Shorter. Only case is ignored, so "Ruin" still fails |
 
 ## Code / Snippets

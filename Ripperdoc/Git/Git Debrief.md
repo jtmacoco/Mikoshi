@@ -10,18 +10,18 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Git/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-12 Git Quiz]]
+Built from: [[2026-12-13 Git Quiz]]
 
 ## Focus
 
-1. Fast-forward vs merge commit 🟡 ✅ ❌ 🟡 🟡 ❌
-2. Remotes: `add`, `fetch`, `-v` ❌ ✅ ❌ 🟡
-3. `git push -u` 🟡 ✅ 🟡 🟡
+1. Fast-forward vs merge commit 🟡 ✅ ❌ 🟡 🟡 ❌ ❌
+2. `git branch -D` 🟡 ❌ 🟡
+3. Remotes: `add`, `fetch`, `-v` ❌ ✅ ❌ 🟡 ✅
 
 ## Notes
 
 ### Fast-forward vs merge commit
-🟡 ✅ ❌ 🟡 🟡 ❌ · last slip: said diverged merge fails and `--ff-only` forces
+🟡 ✅ ❌ 🟡 🟡 ❌ ❌ · last slip: diverged merge "makes nothing", `--ff-only` "forces", `--no-ff` "no commit"
 
 ```
 fast-forward:  A-B-C-D-E        main just slides to E, nothing new
@@ -33,11 +33,34 @@ merge commit:  A-B-C-F---M      main → M (new commit, parents F and E)
 - Plain `git merge x` never fails on diverged branches. It makes the merge commit.
 - `--ff-only` = "fast-forward or abort" (a safety check, not a force). `--no-ff` = always make a merge commit.
 
+> [!info]- New to this?
+> | Command | Not diverged | Diverged |
+> |---|---|---|
+> | `git merge` | fast-forward (no commit) | merge commit M |
+> | `git merge --ff-only` | fast-forward | refuses, aborts |
+> | `git merge --no-ff` | merge commit M | merge commit M |
+
 > [!question]- Self-check: `main` at F, `feature` at E, both off C. `git merge --ff-only feature`?
 > Aborts: "Not possible to fast-forward". Nothing changes.
 
+
+### `git branch -D` and orphaned commits
+🟡 ❌ 🟡 · last slip: stopped at `git reflog`, never recreated the branch
+
+```bash
+git branch -D mantis       # 🔴 deletes the LABEL; the commit stays, just unpointed
+git reflog                 # find its sha (kept until gc, ~30+ days)
+git branch mantis <sha>    # bring the branch back
+```
+- A branch is a pointer. Deleting it never deletes commits.
+- `git reset` moves the branch you're on. Wrong tool here.
+
+> [!question]- Self-check: you `-D`-ed a branch with one unmerged commit. Get it back.
+> `git reflog` to find the sha, then `git branch <name> <sha>`.
+
+
 ### Remotes: `add`, `fetch`, `-v`
-❌ ✅ ❌ 🟡 · last slip: `git remote fetch` (not a command)
+❌ ✅ ❌ 🟡 ✅ · last slip: `git remote fetch` (not a command)
 
 ```bash
 git remote add upstream https://github.com/org/repo.git   # name it once
@@ -50,8 +73,9 @@ git remote -v                                            # list remotes + URLs
 > [!question]- Self-check: you cloned your fork. Add the original as `upstream`, download it, and check both remotes.
 > `git remote add upstream <url>`, `git fetch upstream`, `git remote -v`
 
+
 ### `git push -u` + reading "no upstream"
-🟡 ✅ 🟡 🟡 · last slip: read "no upstream" right, still pushed without `-u`
+🟡 ✅ 🟡 🟡 ✅ · last slip: read "no upstream" right, still pushed without `-u`
 
 ```bash
 git push -u origin ice-breaker   # push + set upstream; plain push/pull work after
@@ -62,8 +86,9 @@ git branch -u origin/ice-breaker # forgot -u? set it afterwards
 > [!question]- Self-check: `git branch -vv` shows `scan 3f2a1c9 Fix radar` with no brackets. What does that mean, and how do you fix it?
 > No upstream set. `git push -u origin scan`.
 
+
 ### `git commit --amend`
-❌ ❌ ❌ · last slip: skipped · ⚡ preview
+❌ ❌ ❌ ✅ · last slip: skipped · ⚡ preview
 
 ```bash
 git add config.h
@@ -78,19 +103,6 @@ git commit --amend -m "msg"    # just fix the message
 > [!question]- Self-check: you committed but forgot `util.h`. Not pushed. Put it in the same commit, same message.
 > `git add util.h` then `git commit --amend --no-edit`
 
-### `git branch -D` and orphaned commits
-🟡 ❌ · last slip: said `-D` removes the commit; tried `git reset` to recover
-
-```bash
-git branch -D mantis       # 🔴 deletes the LABEL; the commit stays, just unpointed
-git reflog                 # find its sha (kept until gc, ~30+ days)
-git branch mantis <sha>    # bring the branch back
-```
-- A branch is a pointer. Deleting it never deletes commits.
-- `git reset` moves the branch you're on. Wrong tool here.
-
-> [!question]- Self-check: you `-D`-ed a branch with one unmerged commit. Get it back.
-> `git reflog` to find the sha, then `git branch <name> <sha>`.
 
 ### `git restore --staged`
 ❌ 🟡 · last slip: left out the file name · ⚡ preview
@@ -103,8 +115,9 @@ git restore .                      # 🔴 throws away unstaged edits in EVERY fi
 > [!question]- Self-check: you staged `a.c` by mistake. Unstage it without losing the edits.
 > `git restore --staged a.c`
 
+
 ### `git merge --abort`: bail out of a conflicted merge
-🟡 · last slip: used `git restore .` 🔴
+🟡 ✅ · last slip: used `git restore .` 🔴
 
 ```bash
 git merge --abort    # files back + "merging" state cleared
@@ -114,6 +127,31 @@ git restore .        # 🔴 discards edits but git is STILL mid-merge
 
 > [!question]- Self-check: merge conflict in 3 files, you want out entirely. One command?
 > `git merge --abort`
+
+### `git branch -a` / `-v`: list branches
+❌ · last slip: said plain `git branch` and `git remote -v`
+
+```bash
+git branch -a     # local + remote-tracking (remotes/origin/main …)
+git branch -v     # each branch + last commit sha + subject
+git branch -vv    # same, plus upstream in [...]
+```
+- `git remote -v` lists remotes, not branches.
+
+> [!question]- Self-check: see every branch, including `origin/*` ones.
+> `git branch -a`
+
+### `git push --tags` vs `--follow-tags`
+❌ · last slip: used `--follow-tags` to push all tags
+
+```bash
+git push origin --tags         # every local tag
+git push --follow-tags         # only annotated tags on commits being pushed
+```
+- Lightweight tags never go with `--follow-tags`.
+
+> [!question]- Self-check: you made 3 tags (one lightweight). Push all of them in one go.
+> `git push origin --tags`
 
 ## Parked
 

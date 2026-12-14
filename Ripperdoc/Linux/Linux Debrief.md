@@ -10,20 +10,20 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-12 Linux Quiz]]
+Built from: [[2026-12-13 Linux Quiz]]
 
 ## Focus
 
-1. `$(cmd)` command substitution ❌ 🟡 ✅ 🟡 🟡 ❌
-2. `while read -r line` ❌ 🟡 🟡 🟡
-3. `for arg in "$@"` ❌ ✅ (one ✅ from clearing)
+1. `$(cmd)` command substitution ❌ 🟡 ✅ 🟡 🟡 ❌ ✅
+2. `$#` guard + `exit 1` 🟡 🟡 🟡 🟡
+3. `while read -r line` ❌ 🟡 🟡 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Main track
 
 #### `$(cmd)`: use a command's output as a value
-❌ 🟡 ✅ 🟡 🟡 ❌ · last slip: `$(wc -l /etc/hosts)` again, so the file name got in
+❌ 🟡 ✅ 🟡 🟡 ❌ ✅ · last slip: `$(wc -l /etc/hosts)` again, so the file name got in
 
 ```bash
 today=$(date +%F)              # 2026-12-06
@@ -37,8 +37,24 @@ echo "users: $n"               # read it back with a $
 > [!question]- Self-check: print each `.md` file followed by its line count.
 > `for f in *.md; do echo "$f $(wc -l < "$f")"; done`
 
+#### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
+🟡 🟡 🟡 🟡 · last slip: `0]` with no space, and an unclosed `"`
+
+```bash
+if [ $# -eq 0 ]; then
+    echo "usage: ./deploy.sh <target>"; exit 1
+fi
+[[ -d $1 ]] || { echo "not a directory: $1"; exit 1; }
+```
+- `exit 1` ends the script. `return` only works inside a function.
+- `[` is a command: spaces inside both brackets, `[ "$#" -eq 0 ]`.
+- Close every `"`. An open quote swallows the rest of the line, and bash waits at `>`.
+
+> [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
+> `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
+
 #### `while read -r line`: loop over lines of a file
-❌ 🟡 🟡 🟡 · last slip: `read` was there, but closed with `end` instead of `done`
+❌ 🟡 🟡 🟡 ✅ · last slip: `read` was there, but closed with `end` instead of `done`
 
 ```bash
 while read -r line; do
@@ -55,39 +71,8 @@ done < hosts.txt
 > [!question]- Self-check: ping each host in `hosts.txt` once.
 > `while read -r h; do ping -c 1 "$h"; done < hosts.txt`
 
-#### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
-🟡 🟡 🟡 · last slip: `if`/`else` was clean, but no `exit 1` in the failure branch
-
-```bash
-if [ $# -eq 0 ]; then
-    echo "usage: ./deploy.sh <target>"; exit 1
-fi
-[[ -d $1 ]] || { echo "not a directory: $1"; exit 1; }
-```
-- `exit 1` ends the script. `return` only works inside a function.
-- Close every `"`. An open quote swallows the rest of the line, and bash waits at `>`.
-- `$#` = how many arguments, `$1` = the first, `-z "$1"` = empty.
-
-> [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
-> `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
-
-#### `return 0` = success: function exit codes
-🟡 ❌ · last slip: skipped
-
-```bash
-check() { (( $1 > 10 )) && return 0 || return 1; }
-check 20 && echo "big"     # big   (returned 0 → && runs)
-check 3; echo "$?"         # 1
-```
-- **0 = success (true)**, anything else = failure. It's the opposite of C.
-- `return` prints nothing. Only `$?` shows the number.
-- `return` leaves the function. `exit` ends the whole script.
-
-> [!question]- Self-check: `is_root() { [ "$(id -u)" -eq 0 ]; }`. What does `is_root || echo "need sudo"` print for a normal user?
-> `need sudo` (the test fails, so the function returns 1 and `||` runs)
-
 #### `a && b || c`: run on success / run on failure
-❌ ✅ 🟡 · last slip: said `true || echo three && echo four` prints `three`
+❌ ✅ 🟡 🟡 · last slip: said `false || true && echo D` prints `0`
 
 ```bash
 false && echo "A" || echo "B"   # B
@@ -100,6 +85,21 @@ make && ./run                   # run only if the build worked
 
 > [!question]- Self-check: what does `grep -q root /etc/passwd && echo yes || echo no` print?
 > `yes` (root is in there, so grep exits 0)
+
+#### `return 0` = success: function exit codes
+🟡 ❌ ✅ · last slip: skipped
+
+```bash
+check() { (( $1 > 10 )) && return 0 || return 1; }
+check 20 && echo "big"     # big   (returned 0 → && runs)
+check 3; echo "$?"         # 1
+```
+- **0 = success (true)**, anything else = failure. It's the opposite of C.
+- `return` prints nothing. Only `$?` shows the number.
+- `return` leaves the function. `exit` ends the whole script.
+
+> [!question]- Self-check: `is_root() { [ "$(id -u)" -eq 0 ]; }`. What does `is_root || echo "need sudo"` print for a normal user?
+> `need sudo` (the test fails, so the function returns 1 and `||` runs)
 
 #### `((counter++))`: math in bash
 🟡 🟡 · last slip: fixed `<=` → `-le`, but left a bare `count++`
@@ -157,6 +157,39 @@ uname      # Linux  which kernel
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
 
+#### `seq` / `{1..3}`: number ranges
+❌ · last slip: skipped
+
+```bash
+for i in {1..3}; do echo "n$i"; done   # n1 n2 n3
+seq 0 5 15                             # 0 5 10 15 (one per line)
+for i in $(seq 1 "$n"); do …; done     # variables: use seq
+```
+- `seq FIRST STEP LAST`: the step goes in the **middle**.
+- `{a..b}` can't hold variables: `{1..$n}` stays literal. `{0..15..5}` takes a step.
+
+> [!info]- New to this?
+> `{1..3}` is brace expansion: bash rewrites it to `1 2 3` before the command runs, so `for i in {1..3}` is the same as `for i in 1 2 3`. `seq` is a separate program that prints numbers, one per line. With one argument it counts from 1 (`seq 3`), with two it's `FIRST LAST`, with three it's `FIRST STEP LAST`.
+
+> [!question]- Self-check: what does `seq 10 -2 4` print?
+> `10 8 6 4` (one per line; the step can be negative)
+
+#### `cp file{,.bak}`: back up a file without retyping the name
+❌ · last slip: typed the name twice (and `.yaml` for `.yml`) · ⚡ preview
+
+```bash
+cp config.yml{,.bak}     # → cp config.yml config.yml.bak
+mv config.yml{.bak,}     # → mv config.yml.bak config.yml (restore)
+mkdir -p src/{lib,bin}   # → src/lib src/bin
+```
+- Each item in `{ }` is glued to the text around it. An empty item = the bare name.
+
+> [!info]- New to this?
+> Brace expansion turns `pre{a,b}post` into `preapost prebpost` before the command runs. With `{,.bak}`, the first item is empty, so you get `config.yml` and `config.yml.bak`, which are exactly the two arguments `cp` needs. Check any expansion first with `echo`: `echo cp config.yml{,.bak}`.
+
+> [!question]- Self-check: rename `notes.txt` to `notes.md` with braces.
+> `mv notes.{txt,md}`
+
 #### `sed -i 's/old/new/g' file`: find and replace in a file
 ❌ · last slip: wrote `sed config.txt true false` · ⚡ preview
 
@@ -206,19 +239,6 @@ for i in $(seq 0 "$n"); do echo "$i"; done   # works with variables
 > [!question]- Self-check: count from 10 down to 1.
 > `for ((i=10; i>=1; i--)); do echo "$i"; done` (or `for i in {10..1}`)
 
-#### `"$i"`: read the loop variable
-🟡 · last slip: wrote `"Pass {$1}"`, the wrong variable with the braces outside the `$`
-
-```bash
-for i in {1..3}; do echo "Pass $i"; done     # Pass 1, Pass 2, Pass 3
-echo "${i}th"                                # braces go after the $
-```
-- The loop variable is whatever name you put after `for`. `$1` is the script's first argument.
-- `${i}` = `$i`, so the braces go inside. `{$i}` prints literal braces.
-
-> [!question]- Self-check: what does `for n in a b; do echo "{$n}"; done` print?
-> `{a}` and `{b}` (the braces are literal; you wanted `${n}`)
-
 #### `name() { …; }`: define and call a function
 ❌ ✅ · last slip: wrote `greet(arg) echo "Hello $arg"`
 
@@ -233,24 +253,14 @@ msg=$(greet jt)                 # capture the output
 > [!question]- Self-check: write `die`, which prints its first argument and exits with 1.
 > `die() { echo "$1"; exit 1; }`
 
-#### `awk '{print $2}'`: print one column
-🟡 · last slip: `awk {print $2}` with no quotes · ⚡ preview
-
-```bash
-ps aux | awk '{print $2}'          # PID column
-awk -F: '{print $1}' /etc/passwd   # -F sets the separator
-```
-- The program goes in **single quotes**. Without them the shell expands `$2` to nothing first.
-
-> [!question]- Self-check: print the user and command (columns 1 and 11) from `ps aux`.
-> `ps aux | awk '{print $1, $11}'`
-
 ### Kernel track
 
 No sessions yet.
 
 ## Parked
 
+- `awk '{print $2}'`: program in single quotes so the shell leaves `$2` alone · parked 2026-12-13
+- `"$i"` / `"${i}"`: braces go after the `$`; `$1` is the script's first argument · parked 2026-12-13
 - `tar -czf out.tar.gz dir/`: archive name right after `f`; no `-r`, tar recurses on its own · parked 2026-12-08
 - `'$var'` stays literal, `"$var"` expands; single quotes never expand · parked 2026-12-08
 - `bg`: resume a suspended job in the background; `&` only at launch · parked 2026-12-07

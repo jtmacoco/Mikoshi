@@ -1,6 +1,25 @@
 Device: NVIDIA GeForce RTX 3060 (sm_86, 28 SMs)   block 16x16
 
 Edge-case sizes:
-CUDA error: invalid argument
-  at main.cu:103
-  in  cudaGetLastError()
+  add_x_col      1 rows x     1 cols  PASS
+  add_x_row      1 rows x     1 cols  PASS
+  add_x_col   1000 rows x     1 cols  PASS
+  add_x_row   1000 rows x     1 cols  PASS
+  add_x_col      1 rows x  1000 cols  PASS
+  add_x_row      1 rows x  1000 cols  PASS
+  add_x_col     16 rows x    16 cols  PASS
+  add_x_row     16 rows x    16 cols  PASS
+  add_x_col     53 rows x    37 cols  PASS
+  add_x_row     53 rows x    37 cols  PASS
+  add_x_col     37 rows x    53 cols  PASS
+  add_x_row     37 rows x    53 cols  PASS
+  add_x_col   1023 rows x   257 cols  PASS
+  add_x_row   1023 rows x   257 cols  PASS
+
+Benchmark (8197 rows x 16392 cols):
+  add_x_col   8197 rows x 16392 cols  PASS
+  add_x_row   8197 rows x 16392 cols  PASS
+  add_x_col  block 16x16  median    4.878 ms (min 4.801, max 4.880)   330.5 GB/s useful =  91.8% of 360
+  add_x_row  block 16x16  median    9.745 ms (min 9.725, max 11.027)   165.5 GB/s useful =  46.0% of 360
+
+ALL TESTS PASSED

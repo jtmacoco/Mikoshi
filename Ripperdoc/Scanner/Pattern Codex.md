@@ -93,6 +93,26 @@ Study sheet for the [[Scanner]] quiz. For each pattern: the clues that give it a
 | Greedy vs backtracking | A local choice that's always safe → greedy. Choices that might need undoing → backtracking |
 | Topological sort vs union-find | **Directed** edges, order or prerequisites → topo sort. **Undirected**, components or cycles → union-find (or DFS) |
 
+---
+
+### Level 4 — Netrunner
+
+| Pattern | Clues | Typical time | Your problems |
+|---|---|---|---|
+| **Spotting DP** | "number of ways", "min/max cost", "can you reach / make", choices whose subproblems overlap, a recursion that recomputes the same inputs | — | — |
+| **1D DP** | answer at `i` built from `i−1`, `i−2`…: stairs, robbing houses, decoding, best subarray ending here | O(n) | [[91. Decode Ways]] · [[53. Maximum Subarray]] · [[152. Maximum Product Subarray]] · [[300. Longest Increasing Subsequence]] |
+| **2D / grid DP** | grid, only move right/down, count paths or min path cost, `dp[r][c]` from the top and left | O(m·n) | [[3882. Minimum XOR Path in a Grid]] |
+| **Knapsack / subset sum** | pick items to hit a target sum, coins, "partition into equal halves", each item used once or unlimited times | O(n · target) | [[322. Coin Change]] · [[416. Partition Equal Subset Sum]] |
+| **String DP** | two strings compared character by character (LCS, edit distance), or substrings of one string (palindromes), `dp[i][j]` | O(n·m) or O(n²) | [[647. Palindromic Substrings]] · [[139. Word Break]] |
+
+#### Confusables
+
+| This vs that | Tell them apart |
+|---|---|
+| Greedy vs DP | The local best choice is provably always safe → greedy. A counterexample where the local choice loses (coins 1, 3, 4 for 6) → DP |
+| DP vs backtracking | **Count** or min/max → DP. **List every** option → backtracking |
+| DP vs sliding window | Contiguous range with a limit and positive values → window. Choices that skip elements, or subsequences → DP |
+
 ## Links
 
 - ⬆ [[Scanner]]

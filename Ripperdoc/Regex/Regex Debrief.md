@@ -10,75 +10,90 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Regex/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-12 Regex Quiz]]
+Built from: [[2026-12-13 Regex Quiz]]
 
 ## Focus
 
-1. `^` and `$` are line edges, not word edges ❌ 🟡
-2. "Exactly" = wrap in `^…$` ❌ ❌
-3. "Anything except x" = `[^x]` ❌ ✅ (one ✅ from clearing)
+1. Syslog day padding ❌ ❌ 🟡
+2. `+` repeats one thing 🟡 ❌ ❌
+3. `^` and `$` are line edges, not word edges ❌ 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
-### `^` and `$` are line edges, not word edges
-❌ 🟡 · last slip: read `^\d$` as "starts and ends with a digit"
+### Syslog day padding
+❌ ❌ 🟡 · last slip: right pattern, but no file named
 
 ```
-^\d$      ✅ "7"            ❌ "123" "7a"   ← one digit, nothing else
-^\d.*\d$  ✅ "123" "7a7"    ← "starts and ends with a digit" (L4)
+grep -E '^Dec 12' auth.log    ✅ "Dec 12 22:10…"   ❌ "Dec  1 08:12…"
+grep -E '^Dec  2' auth.log    ✅ "Dec  2 03:14…"   ❌ "Dec 12 22:10…"
+```
+- Syslog pads one-digit days: `Dec  2` (two spaces), `Dec 12` (one). `^Dec 1` also hits "Dec 12".
+- Anchor the start only, because the line keeps going. Quote the pattern and **name the file**, or grep sits waiting for input.
+
+> [!question]- Self-check: why does `^Dec  2$` find nothing?
+> `$` requires the line to end right after "2", but a timestamp and message follow it.
+
+### `+` repeats one thing
+🟡 ❌ ❌ · last slip: picked "xyy" for `^x+y$` and missed "xxxy" · ⚡ preview
+
+```
+^x+y$    ✅ "xy" "xxxy"    ❌ "xyy" "xyxy" "y"
+^go+d$   ✅ "god" "good"   ❌ "gd" "gogod"
+```
+- `+` applies only to the character **right before** it. Point at that character first, then read the rest literally.
+- `+` needs at least one. Repeating a chunk needs `(go)+` (L5).
+
+> [!question]- Self-check: which match `^ab+$`: "ab", "abbb", "aab", "abab"?
+> "ab" and "abbb". Only the `b` repeats, and the line must start with one `a`.
+
+### `^` and `$` are line edges, not word edges
+❌ 🟡 ✅ · last slip: read `^\d$` as "starts and ends with a digit"
+
+```
+^\d\d$   ✅ "42" "07"   ❌ "421" "4 2" "x42"
 ```
 - `^` = start of the **line**, `$` = end of the **line**. Together, `^…$` means the whole line is exactly what's between them.
 
-> [!question]- Self-check: does `^\d\d$` match "7"? "42"? "421"?
-> Only "42". The line must be exactly two digits.
+> [!question]- Self-check: does `^\d$` match "7a"?
+> No. The line must be one digit and nothing else.
 
 ### "Exactly" = wrap in `^…$`
-❌ ❌ · last slip: wrote `v\d`, which hits "v12" and "xv3"
+❌ ❌ ✅ · last slip: wrote `v\d`, which hits "v12" and "xv3"
 
 ```
-^v[0-9]$   ✅ "v0" "v9"    ❌ "v12" "xv3" "v3 "
-v[0-9]     ✅ "v12" "xv3"  ← too loose
+^port[0-9]$   ✅ "port1"   ❌ "port12" "myport3" "port3 "
+port[0-9]     ✅ "port12" "myport3"  ← too loose
 ```
 - Unanchored patterns match anywhere. If the rule says "exactly" or "nothing else", pin both ends.
 
 > [!question]- Self-check: write a pattern for lines that are exactly "k" plus one digit.
 > `^k[0-9]$`. It matches "k5" but not "k55".
 
-### Syslog day padding
-❌ ❌ · last slip: `^December\s2$`, unquoted, with no file name
+### `\w` has no space or punctuation
+🟡 ✅ 🟡 · last slip: said `\w\w\w` matches "--x--"
 
 ```
-grep -E '^Dec  2' auth.log    ✅ "Dec  2 03:14…"   ❌ "Dec 12 22:10…"
+\w\w\w   ✅ "a_1" "Hey!"   ❌ "--x--" "ab c"
 ```
-- Syslog writes `Dec`, not `December`, and pads one-digit days: `Dec  2` (two spaces), `Dec 12` (one).
-- Anchor the start only, because the line keeps going. Quote the pattern and name the file.
+- `\w` = letters, digits and `_`. No space, `.`, `-` or `!`.
+- `\w\w\w` needs three of them **in a row**.
 
-> [!question]- Self-check: why does `^Dec  2$` find nothing?
-> `$` requires the line to end right after "2", but a timestamp and message follow it.
+> [!question]- Self-check: does `k\wz` match "k.z"? "k_z"?
+> "k_z" only. `.` isn't a word character.
 
-### `+` repeats one thing
-🟡 ❌ · last slip: picked "god", "gd" and "gogod" for `^go+d$` · ⚡ preview
-
-```
-^go+d$   ✅ "god" "good"   ❌ "gd" "gogod"
-```
-- A repeat applies only to the character right before it. `go+d` = g, then 1+ o, then d.
-- `+` needs at least one. Repeating `go` needs `(go)+` (L5).
-
-> [!question]- Self-check: which match `^bo+t$`: "bt", "bot", "boot", "bobot"?
-> "bot" and "boot". "bt" has no o, and "bobot" would need `(bo)+t`.
-
-### "Anything except x" = `[^x]`
-❌ ✅ · last slip: wrote `b[a-z0-9]t`
+### `\S` = anything except whitespace
+❌ · last slip: said `a\Sb` matches "a b"
 
 ```
-b[^i]t      ✅ "bat" "b9t" "b t"   ❌ "bit" "bt"
-b[a-z0-9]t  ✅ "bit"  ← lets i in   ❌ "b t"  ← misses the space
+a\Sb   ✅ "a-b" "a_b"   ❌ "a b" "ab" "a  b"
 ```
-- A positive list leaves out spaces and punctuation, and may still let the banned letter in. Flip the set with `[^…]`.
+- A capital shortcut is the opposite: `\S` = not whitespace, `\W` = not a word char, `\D` = not a digit.
 
-> [!question]- Self-check: "c, any one char except o, then t". It should match "c t" and "cat" but not "cot".
-> `c[^o]t`
+> [!info]- New to this?
+> `\s` matches one space or tab. Capitalizing it flips the meaning, so `\S` matches one character of any kind **except** a space or tab. It still uses up exactly one character, so "ab" (nothing between) fails.
+
+> [!question]- Self-check: does `x\Wy` match "x-y"? "x_y"?
+> "x-y" only. `_` counts as a word char, so `\W` rejects it.
 
 ### `\d` = one digit
 ❌ ✅ · last slip: skipped
@@ -92,23 +107,13 @@ b[a-z0-9]t  ✅ "bit"  ← lets i in   ❌ "b t"  ← misses the space
 > [!question]- Self-check: does `\d\d` match "x9y8"?
 > No. A letter sits between the digits.
 
-### `\w` has no space
-🟡 ✅ · last slip: said `a\wb` matches "a b"
-
-```
-a\wb   ✅ "a_b" "a7b"   ❌ "a b" "a.b"
-```
-- `\w` = letters, digits and `_`. No space, `.` or `-`. For a space, use `\s`.
-
-> [!question]- Self-check: does `k\wz` match "k.z"?
-> No. `.` isn't a word character.
-
 ## Parked
 
 _Empty._
 
 ## Cleared
 
+- "Anything except x" = `[^x]` (`c[^o]t` hits "c t", not "cot") · cleared 2026-12-13
 - Ranges include both ends (`v[0-9]` hits "v0") · cleared 2026-12-10
 - Match anywhere in the line (`a.e` hits "area") · cleared 2026-12-09
 - `-i` ignores case only (`run` ≠ "Ruin") · cleared 2026-12-09
