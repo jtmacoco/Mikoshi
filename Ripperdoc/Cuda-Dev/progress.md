@@ -26,7 +26,7 @@ created: 2026-10-25
 - Where I run: local Arch Linux desktop (Hyprland); GPU also drives the display, so desktop apps (Firefox, etc.) share it. Close heavy GPU apps before benchmarking.
 
 ## Current level
-Level 2: Memory access and 2D work. Level 1 cleared on 2026-11-27: 01-saxpy (91.9% BW) and 02-error-checking pass review, and all Level 1 concepts are at 3. Now on `Gigs/03-matrix-add` (predictions half done as of 2026-12-01; sector-count rows next), then the transpose ladder.
+Level 2: Memory access and 2D work. Level 1 cleared on 2026-11-27: 01-saxpy (91.9% BW) and 02-error-checking pass review, and all Level 1 concepts are at 3. On `Gigs/03-matrix-add`: kernels pass + memcheck clean (12-14); B-vs-prediction gap and block sweep next, then the transpose ladder.
 
 ## Weak spots
 - Roofline / back-of-envelope: bytes/AI now right unaided (12-01), but forgot ideal time = bytes / BW twice. Core interview skill.
@@ -41,12 +41,12 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 
 | Concept | Level | Rating | Last practiced | Last tested | Notes |
 |---|---|---|---|---|---|
-| Grid sizing (ceil-div) & bounds checks | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q3 (bytes vs elements in memcpy): spotted bug, no scope; follow-up first bad index 262144 ✓. 02 case 3: said bytes-sized grid launches n threads (4n), fixed after hint; case 2: computed thread (232, blk 3) → i=1000 unaided. Missed truncating grid (Q1) and OOB `in[i]` in last block (Q3). 01-saxpy: derived ceil-div after level-1 hint, wrote guard unprompted; fuzzy on *why* the -1. 2026-11-24 quiz: Q1 partial (right expr, no count, thought unguarded threads sit idle), Q3 correct (`<=` off-by-one, `n/256+1` extra block at n=1024) [[grid-sizing]] |
+| Grid sizing (ceil-div) & bounds checks | 1 | 3 | 2026-12-14 | 2026-11-27 | 11-27 quiz Q3 (bytes vs elements in memcpy): spotted bug, no scope; follow-up first bad index 262144 ✓. 02 case 3: said bytes-sized grid launches n threads (4n), fixed after hint; case 2: computed thread (232, blk 3) → i=1000 unaided. Missed truncating grid (Q1) and OOB `in[i]` in last block (Q3). 01-saxpy: derived ceil-div after level-1 hint, wrote guard unprompted; fuzzy on *why* the -1. 2026-11-24 quiz: Q1 partial (right expr, no count, thought unguarded threads sit idle), Q3 correct (`<=` off-by-one, `n/256+1` extra block at n=1024) [[grid-sizing]] |
 | Error checking (launch + sync) | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz: Q1 partial (said "a check between launches", only 1 of 2 ways; follow-up ✓ GetLastError can't see execution errors), Q5 partial (all 4 tool matches right, no reasoning). 02: wrote GetLastError + Sync after all 8 launches (after shape shown); used per-launch sync to pin case 3 on kernel B; explained config errors → GetLastError, runtime → sync. Raised on practice, confirm by quiz. Didn't flag missing checks in Q1. 2026-11-24 quiz: Q2 partial (thought bad launch crashes; didn't know GetLastError vs sync), Q4 partial (knew memcpy wasn't the bug; couldn't name compute-sanitizer / sync-after-launch / CUDA_LAUNCH_BLOCKING to locate it) |
 | Async launches & host-device sync | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q4 ✓: sticky (illegal address kills context) vs non-sticky (rejected launch) explained fully. Q1a ✓ async queueing → error at later memcpy. 02: read -12345 = D2H memcpy failed (error from earlier kernel) ✓; still predicted "no device sync" as case 3 bug. Q4/Q5: said "threads not synced" for host-GPU wait; described `__syncthreads` (block) right but not `cudaDeviceSynchronize` (CPU waits for all prior GPU work); picked the right one for Q4 |
 | compute-sanitizer (memcheck / initcheck) | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q3 partial: right tool (initcheck), didn't say what it reports. 02: read memcheck report (kernel, line, thread/block, bytes past alloc) and initcheck. Mistake: matched addresses across runs (must be same run, same tool) |
 | CUDA_CHECK macro (preprocessor) | 1 | 3 | 2026-11-27 | 2026-11-27 | 11-27 quiz Q2 ✓: spotted wrapped void launch, missing do/while (redefinition + if/else), #call; missed missing exit. 02: missing `;`, didn't know `#arg`, called `CUDA_CHECK()` empty, wrapped void kernel launch, put Sync inside macro. do/while(0) + single eval right unprompted |
-| 2D indexing (x → contiguous dim) | 2 | 1 | – | 2026-11-08 | Mapped row from threadIdx.x went unnoticed (Q1) |
+| 2D indexing (x → contiguous dim) | 2 | 2 | 2026-12-14 | 2026-11-08 | 03 (12-14): wrote both mappings (A x→col, B x→row) + row*w+col unaided, all edge sizes PASS. Mapped row from threadIdx.x went unnoticed (Q1) |
 | Memory coalescing | 2 | 1 | 2026-12-01 | 2026-11-08 | Q1. 01-saxpy: 1D idx coalesced correctly (trivial case, not yet 2D). 03 (12-01): understood warps + coalescing in words but couldn't turn README sector questions into steps; needed worked example (A 32×8 = 4 sectors, help level 4). On B: kept A's mapping (thread 1 → (0,1), should be (1,0)) and wrote float index 33 [[memory-coalescing]] [[back-of-envelope-math]] |
 | When shared memory helps (data reuse) | 2 | 1 | – | 2026-11-08 | Proposed smem for elementwise; missed blur (Q1 follow-up) |
 | Warps / SIMT / divergence | 3 | 2 | – | 2026-11-08 | Warp definition right; didn't explain divergence (Q5) |
@@ -61,6 +61,7 @@ Best result per kernel. % of peak is against the bound named in the exercise REA
 
 | Kernel | Exercise | Best time | Throughput | % of peak | vs library | Date |
 |---|---|---|---|---|---|---|
+| Matrix add A (x→col, 16×16) | 03-matrix-add | 4.878 ms | 330.5 GB/s | 91.8% BW | – | 2026-12-14 |
 | SAXPY (naive, 256 tpb) | 01-saxpy | 4.868 ms | 330.9 GB/s | 91.9% BW | – | 2026-11-20 |
 
 ## Mistakes to revisit
@@ -110,6 +111,13 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 
 ## Session log
 <!-- The tutor adds an entry here at the end of each session. Newest first. -->
+### 2026-12-14: Gigs/03-matrix-add (kernels)
+- Status: in-progress. Both kernels + both grids written unaided (B grid flips w/h correctly); all edge sizes PASS; memcheck 0 errors
+- Highest help level: 1 (how to read the stub's `invalid argument` at main.cu:103 → GetLastError → launch config → grid(0,0))
+- Struggled with: asked what the stub error meant (expected output of the unfinished stub; same idea as 11-24 "invalid launch is silent, not a crash")
+- Performance 16×16: A 4.878 ms, 330.5 GB/s (91.8%) vs predicted 4.9 ✓; B 9.745 ms, 165.5 GB/s (46%) vs predicted 19.6 → 2× faster than sector math says. Open: user to explain the gap (don't tell; hint: neighbouring warps reuse the same sectors → L1/L2)
+- Style nits for review: stale `// TODO` comments on grid lines
+- Next: explain B gap, block sweep (32×8, 256×1, 1×256) with `make run BLOCK=...`, fill results table, compare with predictions, then review
 ### 2026-12-06: Gigs/03-matrix-add (predictions, in progress)
 - Status: in-progress. B 256×1 = 32 sectors ✓ (mapping right; left out the stride → sector step, w×4 B apart). A at 16×16 ≈ 4.9 ms ✓ (4.48 / 0.92). B 16×16 warp = 16 rows × 2 cols → 16 sectors, ¼ used ✓ unaided once warp shape shown
 - Highest help level: 1 (split "A/B time" row into sub-questions; showed 16×16 warp shape)

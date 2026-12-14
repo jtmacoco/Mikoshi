@@ -88,8 +88,8 @@ Predict each row before you run it: `16x16`, `32x8`, `256x1`, `1x256`.
 ## Results
 | Version | Block | Time (ms) | GB/s (useful) | % of 360 GB/s | Notes |
 |---|---|---|---|---|---|
-| A `add_x_col` | 16×16 | | | | |
-| B `add_x_row` | 16×16 | | | | |
+| A `add_x_col` | 16×16 | 4.878 | 330.5 | 91.8% | predicted 4.9 ✓ |
+| B `add_x_row` | 16×16 | 9.745 | 165.5 | 46.0% | predicted 19.6; 2× faster than predicted, why? |
 | A | 32×8 | | | | |
 | B | 32×8 | | | | |
 | A | 256×1 | | | | |
