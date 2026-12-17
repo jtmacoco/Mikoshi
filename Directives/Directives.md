@@ -15,6 +15,7 @@ Task hub — active jobs, queued ops, and completed contracts
 - [[Backlog]]  — Queued, not yet started
 - [[Completed]]  — Flatlined and done
 - [[Directive Heatmap]]  — Daily TODO completion heatmap
+- [[Bucket List]]  — Long-term goals
 
 ## Critical & High Priority (auto)
 

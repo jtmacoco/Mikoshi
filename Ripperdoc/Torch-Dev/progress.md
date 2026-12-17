@@ -1,7 +1,7 @@
 ---
 title: Torch Dev Progress
 source: "[[Torch Dev]]"
-tags: [ripperdoc, jacked-in]
+tags: [ripperdoc, backlog]
 created: 2026-11-27
 ---
 

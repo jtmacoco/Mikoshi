@@ -1,7 +1,7 @@
 ---
 title: Game Hacking Progress
 source: "[[Game Hacking]]"
-tags: [ripperdoc, jacked-in]
+tags: [ripperdoc, backlog]
 created: 2026-11-27
 ---
 

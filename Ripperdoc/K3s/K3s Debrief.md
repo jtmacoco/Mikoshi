@@ -1,9 +1,9 @@
 ---
 title: K3s Debrief
 source: "[[Mikoshi/Ripperdoc/K3s/K3s|K3s]]"
-tags: [ripperdoc, k3s, jacked-in]
+tags: [ripperdoc, k3s, backlog]
 created: 2026-12-08
-status: active
+status: backlog
 ---
 
 ## Description

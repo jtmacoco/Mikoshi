@@ -47,11 +47,19 @@ description: "Root of Mikoshi. Top-level MOC"
 │   └──  Quick Hacks         # Anything Googled twice
 ├──  Ripperdoc            # Guided curricula: lessons, quizzes, gigs
 │   ├──  Cuda Dev
+│   │   ├──  Gigs
+│   │   ├──  Notes
+│   │   └──  Quizzes
 │   ├──  Driver Dev
-│   │   ├──  Driver Dev Quizzes
-│   │   └──  Driver Dev Notes
+│   │   ├──  Gigs
+│   │   ├──  Notes
+│   │   └──  Quizzes
 │   ├──  Exploit Dev         # Binary exploitation / pwn (lab & CTF)
+│   │   ├──  Notes
+│   │   └──  Quizzes
 │   ├──  Game Hacking        # Modding via RE (single-player)
+│   │   ├──  Notes
+│   │   └──  Quizzes
 │   ├──  Git
 │   │   └──  Results
 │   ├──  K3s                 # Kubernetes from zero via k3s/k3d: lessons + quiz
@@ -61,12 +69,16 @@ description: "Root of Mikoshi. Top-level MOC"
 │   ├──  Linux
 │   │   └──  Results
 │   ├──  Malware RE          # Reverse engineering & malware analysis
+│   │   ├──  Notes
+│   │   └──  Quizzes
 │   ├──  Regex               # Regex from zero: lessons + quiz
 │   │   ├──  Lessons
 │   │   └──  Results
 │   ├──  Scanner             # Leetcode pattern recognition
 │   │   └──  Results
 │   └──  Torch Dev           # PyTorch & practical ML
+│       ├──  Notes
+│       └──  Quizzes
 └──  Templates            # Note templates
 ```
 

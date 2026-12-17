@@ -1,9 +1,9 @@
 ---
 title: Git Debrief
 source: "[[Mikoshi/Ripperdoc/Git/Git|Git]]"
-tags: [ripperdoc, git, jacked-in]
+tags: [ripperdoc, git, backlog]
 created: 2026-11-21
-status: active
+status: backlog
 ---
 
 ## Description
