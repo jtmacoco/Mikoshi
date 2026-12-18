@@ -216,8 +216,9 @@ created: 2026-08-15
 | `if [ -f "$f" ]; then …; else …; fi` | Branch on a test (`-f` file, `-d` dir, `-z` empty) |
 | `[ -d build ] \|\| mkdir build` | One-line shortcut |
 | `case "$x" in a\|b) …;; *) …;; esac` | Match one value against patterns |
+| `ok() { [ -f "$1" ] && return 0; return 1; }; ok x && echo yes` | Function exit code: `return 0` = success, so `&&` runs |
 
-> `[` is a command, so it needs spaces inside. `if` closes with `fi`, `case` with `esac`, and loops with `done`. `;;` ends a `case` branch.
+> `[` is a command, so it needs spaces inside. `if` closes with `fi`, `case` with `esac`, and loops with `done`. `;;` ends a `case` branch. In bash, 0 is true: `return` sets the code and prints nothing, `exit` ends the whole script.
 
 ---
 

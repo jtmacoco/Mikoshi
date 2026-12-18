@@ -10,20 +10,20 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-13 Linux Quiz]]
+Built from: [[2026-12-17 Linux Quiz]]
 
 ## Focus
 
-1. `$(cmd)` command substitution ❌ 🟡 ✅ 🟡 🟡 ❌ ✅
-2. `$#` guard + `exit 1` 🟡 🟡 🟡 🟡
-3. `while read -r line` ❌ 🟡 🟡 🟡 ✅ (one ✅ from clearing)
+1. `$(cmd)` command substitution ❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡
+2. `$#` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ (one ✅ from clearing)
+3. `a && b || c` ❌ ✅ 🟡 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Main track
 
 #### `$(cmd)`: use a command's output as a value
-❌ 🟡 ✅ 🟡 🟡 ❌ ✅ · last slip: `$(wc -l /etc/hosts)` again, so the file name got in
+❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡 · last slip: `$(wc -l < src/)` to count files (that's a directory, not a list)
 
 ```bash
 today=$(date +%F)              # 2026-12-06
@@ -31,14 +31,14 @@ n=$(wc -l < /etc/passwd)       # bare number, no file name
 echo "users: $n"               # read it back with a $
 ```
 - `$(cmd)` runs `cmd` and drops its output right there. `${var}` is a variable, not a command.
-- `wc -l file` prints `42 file`. `wc -l < file` prints just `42`.
+- Lines in a file: `wc -l < file`. Files in a dir: `ls dir/*.c | wc -l`.
 - Give it input: `$(wc -l)` with no file waits on the keyboard, so the script hangs.
 
 > [!question]- Self-check: print each `.md` file followed by its line count.
 > `for f in *.md; do echo "$f $(wc -l < "$f")"; done`
 
 #### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
-🟡 🟡 🟡 🟡 · last slip: `0]` with no space, and an unclosed `"`
+🟡 🟡 🟡 🟡 ✅ · last slip: `0]` with no space, and an unclosed `"`
 
 ```bash
 if [ $# -eq 0 ]; then
@@ -53,26 +53,8 @@ fi
 > [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
 > `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
-#### `while read -r line`: loop over lines of a file
-❌ 🟡 🟡 🟡 ✅ · last slip: `read` was there, but closed with `end` instead of `done`
-
-```bash
-while read -r line; do
-    echo "checking $line"
-done < hosts.txt
-```
-- `read` **is** the command `while` runs. `while -r x` has no command, so bash tries to run `-r`.
-- `< file` goes after `done`, so it feeds the whole loop.
-- Loops close with `done`. Never `end`.
-
-> [!info]- New to this?
-> `for` loops over words, files and ranges. `while read` loops over the **lines** of a file. `while CMD; do …; done` repeats as long as `CMD` succeeds; `read -r line` puts the next line into `line`, then fails at the end of the file, which ends the loop. One-liner: `while read -r line; do echo "$line"; done < hosts.txt`.
-
-> [!question]- Self-check: ping each host in `hosts.txt` once.
-> `while read -r h; do ping -c 1 "$h"; done < hosts.txt`
-
 #### `a && b || c`: run on success / run on failure
-❌ ✅ 🟡 🟡 · last slip: said `false || true && echo D` prints `0`
+❌ ✅ 🟡 🟡 ✅ · last slip: said `false || true && echo D` prints `0`
 
 ```bash
 false && echo "A" || echo "B"   # B
@@ -83,26 +65,11 @@ make && ./run                   # run only if the build worked
 - A skipped command keeps the last status: `true || x && y` skips `x` and runs `y`.
 - It isn't a true if/else: if `b` fails, `c` runs too.
 
-> [!question]- Self-check: what does `grep -q root /etc/passwd && echo yes || echo no` print?
-> `yes` (root is in there, so grep exits 0)
-
-#### `return 0` = success: function exit codes
-🟡 ❌ ✅ · last slip: skipped
-
-```bash
-check() { (( $1 > 10 )) && return 0 || return 1; }
-check 20 && echo "big"     # big   (returned 0 → && runs)
-check 3; echo "$?"         # 1
-```
-- **0 = success (true)**, anything else = failure. It's the opposite of C.
-- `return` prints nothing. Only `$?` shows the number.
-- `return` leaves the function. `exit` ends the whole script.
-
-> [!question]- Self-check: `is_root() { [ "$(id -u)" -eq 0 ]; }`. What does `is_root || echo "need sudo"` print for a normal user?
-> `need sudo` (the test fails, so the function returns 1 and `||` runs)
+> [!question]- Self-check: what does `true || echo A && echo B` print?
+> `B` (`echo A` is skipped, status stays 0, so `&& echo B` runs)
 
 #### `((counter++))`: math in bash
-🟡 🟡 · last slip: fixed `<=` → `-le`, but left a bare `count++`
+🟡 🟡 🟡 · last slip: fixed `<` with `-le` (should be `-lt`) and left a bare `n++` again
 
 ```bash
 counter=1
@@ -118,7 +85,7 @@ done
 > `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
 
 #### `find … -exec cmd {} \;`: run a command on each file found
-🟡 ❌ · last slip: `find . "*.o" -exec rm`, with no `-name` and no `{} \;` · ⚡ preview
+🟡 ❌ ❌ · last slip: `find build/ *.o exec rm`; no `-name`, no `-` on `-exec`, no `{}` · ⚡ preview
 
 ```bash
 find . -name "*.tmp" -exec rm {} \;   # one rm per file
@@ -126,10 +93,42 @@ find . -name "*.tmp" -exec rm {} +    # one rm for many files, faster
 find . -name "*.tmp" -delete          # built-in for this exact job
 ```
 - The pattern needs `-name` in front. A bare `"*.o"` is read as a folder to search.
-- `{}` = each path found. `\;` ends the command.
+- `{}` = each path found. `\;` ends it (one run per file); `+` batches them into one run.
 
 > [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
 > `find src -name "*.c" -exec chmod 644 {} +`
+
+#### `"$@"` / `$#`: a script's arguments
+❌ ✅ ❌ · last slip: said `$#` = 3 for `"my kernel" fast` (it's 2)
+
+```bash
+for arg in "$@"; do
+    echo "option: $arg"
+done
+# ./build.sh fast debug → option: fast, option: debug
+```
+- Keep the quotes: `"$@"` keeps `"my file"` as one argument. Bare `$@` splits it.
+- `$#` = how many (quoted words count once). `"$*"` joins them all into one string.
+
+> [!info]- New to this?
+> When you run `./build.sh fast debug clean`, the words after the script name are its **arguments**. `"$@"` expands to all of them. It's the same `for x in LIST` loop you use with `*.txt`; only the list changes.
+
+> [!question]- Self-check: print `got N args`, then each argument on its own line.
+> `echo "got $# args"; for a in "$@"; do echo "$a"; done`
+
+#### `$?`: exit code of the last command
+🟡 ✅ 🟡 · last slip: wrote `code: user`; `$?` is never text
+
+```bash
+ls /nope; echo $?              # 2
+is_root || echo user; echo $?  # user, then 0 (echo succeeded)
+make; rc=$?                    # save it right away
+```
+- Always a number, from the **last** command only. 0 = success.
+- Any command after resets it, so save it in a variable first.
+
+> [!question]- Self-check: `false; echo "a"; echo $?` prints what?
+> `a`, then `0` (the `echo` succeeded)
 
 #### `uptime`: how long it's been up, and how busy
 ❌ 🟡 · last slip: `uptime -a` (there's no `-a`)
@@ -158,7 +157,7 @@ uname      # Linux  which kernel
 > `hostname`
 
 #### `seq` / `{1..3}`: number ranges
-❌ · last slip: skipped
+❌ ✅ · last slip: skipped
 
 ```bash
 for i in {1..3}; do echo "n$i"; done   # n1 n2 n3
@@ -168,8 +167,6 @@ for i in $(seq 1 "$n"); do …; done     # variables: use seq
 - `seq FIRST STEP LAST`: the step goes in the **middle**.
 - `{a..b}` can't hold variables: `{1..$n}` stays literal. `{0..15..5}` takes a step.
 
-> [!info]- New to this?
-> `{1..3}` is brace expansion: bash rewrites it to `1 2 3` before the command runs, so `for i in {1..3}` is the same as `for i in 1 2 3`. `seq` is a separate program that prints numbers, one per line. With one argument it counts from 1 (`seq 3`), with two it's `FIRST LAST`, with three it's `FIRST STEP LAST`.
 
 > [!question]- Self-check: what does `seq 10 -2 4` print?
 > `10 8 6 4` (one per line; the step can be negative)
@@ -208,24 +205,6 @@ sed -i.bak 's/a/b/g' f         # keep f.bak first
 > [!question]- Self-check: change every `debug=false` to `debug=true` in `app.conf`, keeping a backup.
 > `sed -i.bak 's/debug=false/debug=true/g' app.conf`
 
-#### `for arg in "$@"`: loop over a script's arguments
-❌ ✅ · last slip: skipped
-
-```bash
-for arg in "$@"; do
-    echo "option: $arg"
-done
-# ./build.sh fast debug → option: fast, option: debug
-```
-- Keep the quotes: `"$@"` keeps `"my file"` as one argument. Bare `$@` splits it.
-- `$#` = how many, `$1` = just the first, `"$@"` = all of them.
-
-> [!info]- New to this?
-> When you run `./build.sh fast debug clean`, the words after the script name are its **arguments**. `"$@"` expands to all of them. It's the same `for x in LIST` loop you use with `*.txt`; only the list changes.
-
-> [!question]- Self-check: print `got N args`, then each argument on its own line.
-> `echo "got $# args"; for a in "$@"; do echo "$a"; done`
-
 #### `for ((i=0; i<5; i++))`: C-style counting loop
 ❌ ✅ · last slip: wrote `for i in range(0..4)`
 
@@ -253,6 +232,18 @@ msg=$(greet jt)                 # capture the output
 > [!question]- Self-check: write `die`, which prints its first argument and exits with 1.
 > `die() { echo "$1"; exit 1; }`
 
+#### `"$i"`: read a loop variable
+🟡 · last slip: wrote `"Pass {$1}"` (braces outside the `$`, and the wrong variable)
+
+```bash
+for i in {1..5}; do echo "Pass $i"; done
+echo "${i}th"    # braces go after the $, when text follows
+```
+- `$1` is the script's first argument, not the loop variable.
+
+> [!question]- Self-check: print `file_1.log` … `file_3.log` in a loop.
+> `for i in {1..3}; do echo "file_${i}.log"; done`
+
 ### Kernel track
 
 No sessions yet.
@@ -260,13 +251,11 @@ No sessions yet.
 ## Parked
 
 - `awk '{print $2}'`: program in single quotes so the shell leaves `$2` alone · parked 2026-12-13
-- `"$i"` / `"${i}"`: braces go after the `$`; `$1` is the script's first argument · parked 2026-12-13
 - `tar -czf out.tar.gz dir/`: archive name right after `f`; no `-r`, tar recurses on its own · parked 2026-12-08
 - `'$var'` stays literal, `"$var"` expands; single quotes never expand · parked 2026-12-08
 - `bg`: resume a suspended job in the background; `&` only at launch · parked 2026-12-07
 - `free -h`: RAM (`df -h` is disk) · parked 2026-12-07
 - `chown user:group file`: the file name goes last · parked 2026-12-07
-- `$?`: exit code of the last command; 0 = success · parked 2026-12-07
 - `uname -a` / `uname -r`: kernel version and architecture · parked 2026-12-07
 - `id`: your user ID and groups · parked 2026-12-06
 - `grep -v '^$'`: `^$` = an empty line · parked 2026-12-05
@@ -286,6 +275,8 @@ No sessions yet.
 
 ## Cleared
 
+- `return 0` = success: 0 is true, `return` prints nothing, `exit` ends the script · cleared 2026-12-17
+- `while read -r line; do …; done < file`: loop over lines · cleared 2026-12-17
 - `case … esac`: `;;` ends a branch, `*)` catch-all, `esac` closes · cleared 2026-12-12
 - `if [ -f file ]; then …; else …; fi`: spaces inside `[ ]`, `fi` closes · cleared 2026-12-12
 - `for f in *.txt; do …; done`: loop over files · cleared 2026-12-10
@@ -294,8 +285,6 @@ No sessions yet.
 - `tar -xzf … -C dir` · cleared 2026-12-06
 - `pgrep` · cleared 2026-12-02
 - `Ctrl+Z` → `jobs` → `fg` · cleared 2026-12-01
-- `chmod 750`: rwx → numbers · cleared 2026-12-01
-- `grep -l` · cleared 2026-12-01
 
 ## Links
 
