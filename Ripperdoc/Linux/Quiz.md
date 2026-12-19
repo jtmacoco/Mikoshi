@@ -21,12 +21,12 @@ Two tracks, leveled independently.
 | Field | Main Track | Kernel Track |
 |---|---|---|
 | Current level | 4 — Netrunner | K1 — Ripper |
-| Sessions at this level | 8 | 0 |
+| Sessions at this level | 9 | 0 |
 | Streak (≥80%) | 0 | 0 |
 | Streak (<50%) | 0 | 0 |
 | ⚡ Preview hits at level | 2 | 0 |
-| Total sessions | 28 | 0 |
-| Last session | 2026-12-17 (72%) | — |
+| Total sessions | 29 | 0 |
+| Last session | 2026-12-18 (61%) | — |
 
 | Say | Runs |
 |---|---|
@@ -43,21 +43,21 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Track | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|---|
-| `$(cmd)` command substitution (`count=$(ls \| wc -l)`, then `$count`; bare number: `$(wc -l < "$f")`, not `wc -l "$f"`; count files with `ls dir/*.c \| wc -l`, not `< dir/`) | Main | 4 | 6 | 0 | 2026-12-17 |
-| `[ $# -eq 0 ]` / `[[ -d $1 ]]` guard + `exit 1` (`return` only in functions; close every `"`; `exit 1` in the failure branch) | Main | 4 | 4 | 1 | 2026-12-17 |
-| `a && b \|\| c` (`&&` runs on success, `\|\|` on failure; a skipped command keeps the last status, so `true \|\| x && y` runs `y`; prints the text, never the exit code) | Main | 4 | 3 | 1 | 2026-12-17 |
-| `((counter++))` / `counter=$((counter + 1))` (bare `counter++` is a command; `-lt`/`-le` for numbers in `[ ]`, where `<` is a redirect) | Main | 4 | 3 | 0 | 2026-12-17 |
-| `find . -name '*.tmp' -exec rm {} \;` (`-name` before the pattern, `{}` = each file, `\;` ends it; `+` batches) | Main | 5 | 3 | 0 | 2026-12-17 |
-| `"$@"` / `$#` (every argument, each kept whole; `"my kernel" fast` = 2 args; `"$*"` joins into one string) | Main | 4 | 2 | 0 | 2026-12-17 |
-| `$?` (exit code of the last command, always a number; after `\|\| echo x` it's echo's 0) | Main | 4 | 2 | 0 | 2026-12-17 |
+| `for f in *.c; do …; done` loop over files (cleared 2026-12-10, back in; close every quote: `*.c'` leaves one open) | Main | 4 | 7 | 0 | 2026-12-18 |
+| `$(cmd)` command substitution (`count=$(ls \| wc -l)`, then `$count`; bare number: `$(wc -l < "$f")`, not `wc -l "$f"`; count files with `ls dir/*.c \| wc -l`, not `< dir/`) | Main | 4 | 6 | 1 | 2026-12-18 |
+| `[ $# -eq 0 ]` / `[[ -d $1 ]]` guard + `exit 1` (`return` only in functions; close every `"`; `exit 1` in the failure branch; `! -b` = not a block device) | Main | 4 | 5 | 0 | 2026-12-18 |
+| `a && b \|\| c` (`&&` runs on success, `\|\|` on failure; a skipped command keeps the last status, so `true \|\| x && y` runs `y` and `false \|\| false && x \|\| y` runs `y`; prints the text, never the exit code) | Main | 4 | 4 | 0 | 2026-12-18 |
+| `find . -name '*.tmp' -exec rm {} \;` (`-name` before the pattern, `{}` = each file, `\;` ends it; `+` batches) | Main | 5 | 4 | 0 | 2026-12-18 |
+| `"$@"` / `$#` (every argument, each kept whole; `"my kernel" fast` = 2 args; `"$*"` joins into one string) | Main | 4 | 3 | 0 | 2026-12-18 |
+| `((counter++))` / `counter=$((counter + 1))` (bare `counter++` is a command; `-lt`/`-le` for numbers in `[ ]`, where `<` is a redirect) | Main | 4 | 3 | 1 | 2026-12-18 |
+| `$?` (exit code of the last command, always a number; after `\|\| echo x` it's echo's 0) | Main | 4 | 2 | 1 | 2026-12-18 |
 | `uptime` (time up + load averages; no `-a`, `-p` = pretty; `uname` = kernel info) | Main | 3 | 2 | 0 | 2026-12-06 |
 | `hostname` (machine name; `whoami` = user name; plain `uname` = `Linux`) | Main | 3 | 2 | 0 | 2026-12-03 |
+| `"$var"` vs bare `$var` (bare splits on spaces: `dir="my kernel"; ls $dir` = 2 args) | Main | 4 | 1 | 0 | 2026-12-18 |
 | `seq 0 5 15` / `{1..3}` ranges (`seq FIRST STEP LAST`, step in the middle; `{0..15..5}`; braces can't take variables) | Main | 4 | 1 | 1 | 2026-12-17 |
 | `cp file{,.bak}` (brace expansion: `{,.bak}` → `file file.bak`; `mv file{.bak,}` restores) | Main | 5 | 1 | 0 | 2026-12-13 |
 | `sed -i 's/old/new/g' file` (script in quotes first, file last; `g` = every match; `-i` = edit in place) | Main | 5 | 1 | 0 | 2026-12-12 |
 | `for ((i=0; i<5; i++)); do …; done` (C-style; no `range()` in bash) | Main | 4 | 1 | 1 | 2026-12-12 |
-| `greet() { echo "Hello, $1"; }` then `greet jt` (empty `()`, body in `{ }`, args are `$1`…) | Main | 4 | 1 | 1 | 2026-12-09 |
-| `"$i"` / `"${i}"` loop variable (not `{$i}`; `$1` = first script arg) | Main | 4 | 1 | 0 | 2026-12-07 |
 
 ### Parked
 
@@ -87,6 +87,8 @@ Out of the queue because it hit the 15-item cap. Not quizzed, not cleared. Most-
 | `tar -czf out.tar.gz dir/` (archive name right after `f`; no `-r`, tar recurses on its own) | Main | 3 | 1 | 1 | 2026-12-05 | 2026-12-08 |
 | `'$var'` literal vs `"$var"` expands (single quotes never expand) | Main | 4 | 1 | 1 | 2026-12-06 | 2026-12-08 |
 | `awk '{print $2}'` (single quotes around the program so the shell leaves `$2` alone) | Main | 5 | 1 | 0 | 2026-12-09 | 2026-12-13 |
+| `greet() { echo "Hello, $1"; }` then `greet jt` (empty `()`, body in `{ }`, args are `$1`…) | Main | 4 | 1 | 1 | 2026-12-09 | 2026-12-18 |
+| `"$i"` / `"${i}"` loop variable (not `{$i}`; `$1` = first script arg) | Main | 4 | 1 | 0 | 2026-12-07 | 2026-12-18 |
 
 ---
 
@@ -231,6 +233,7 @@ Newest first. Full details live in [[Linux Results]].
 
 | Date | Track | Level | Score | Change | Note |
 |---|---|---|---|---|---|
+| 2026-12-18 | Main | 4 — Netrunner | 5.5 / 9 (61%) | none | [[2026-12-18 Linux Quiz]] |
 | 2026-12-17 | Main | 4 — Netrunner | 6.5 / 9 (72%) | none | [[2026-12-17 Linux Quiz]] |
 | 2026-12-13 | Main | 4 — Netrunner | 7 / 9 (78%) | none | [[2026-12-13 Linux Quiz]] |
 | 2026-12-12 | Main | 4 — Netrunner | 5.5 / 9 (61%) | none | [[2026-12-12 Linux Quiz]] |

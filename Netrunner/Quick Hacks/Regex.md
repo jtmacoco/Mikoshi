@@ -21,6 +21,8 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 | One digit | `id[0-9]` | `id[1-9]` | Ranges include both ends, and digits start at 0 |
 | Any one char except x | `c[^o]t` | `c[a-z0-9]t` | A positive list misses spaces and punctuation, and may still let the banned char in |
 | Ignore case | `grep -Ei 'run'` | `grep -E '[Rr][Uu][Nn]'` | Shorter. Only case is ignored, so "Ruin" still fails |
+| Whole line is exactly X | `^port[0-9]$` | `port[0-9]` | `^`/`$` are line edges. Unanchored hits "port12" and "myport3" |
+| One digit, any tool | `[0-9]` | `\d` in GNU `grep -E` | GNU `grep -E` reads `\d` as a plain "d". `\d` works in `-P`, `rg` and Python |
 
 ## Code / Snippets
 

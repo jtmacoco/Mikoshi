@@ -10,20 +10,35 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-17 Linux Quiz]]
+Built from: [[2026-12-18 Linux Quiz]]
 
 ## Focus
 
-1. `$(cmd)` command substitution ❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡
-2. `$#` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ (one ✅ from clearing)
-3. `a && b || c` ❌ ✅ 🟡 🟡 ✅ (one ✅ from clearing)
+1. `for f in *.c` loop over files ❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡
+2. `$(cmd)` command substitution ❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡 ✅ (one ✅ from clearing)
+3. `((counter++))` 🟡 🟡 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Main track
 
+#### `for f in *.c; do …; done`: loop over files
+❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 · last slip: stray `'` in `*.c'`, so the quote never closed
+
+```bash
+for f in *.c; do
+    echo "compiling: $f"
+done
+```
+- The glob stays bare: `*.c`, not `'*.c'` or `*.c'`. Quoting it makes it literal text.
+- Close every quote. An open `'` or `"` makes bash wait at `>`.
+- Quote the variable when you use it: `"$f"`.
+
+> [!question]- Self-check: make every `.sh` file in this folder executable and print its name.
+> `for f in *.sh; do chmod +x "$f"; echo "$f"; done`
+
 #### `$(cmd)`: use a command's output as a value
-❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡 · last slip: `$(wc -l < src/)` to count files (that's a directory, not a list)
+❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡 ✅ · last slip: `$(wc -l < src/)` to count files (that's a directory, not a list)
 
 ```bash
 today=$(date +%F)              # 2026-12-06
@@ -38,38 +53,73 @@ echo "users: $n"               # read it back with a $
 > `for f in *.md; do echo "$f $(wc -l < "$f")"; done`
 
 #### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
-🟡 🟡 🟡 🟡 ✅ · last slip: `0]` with no space, and an unclosed `"`
+🟡 🟡 🟡 🟡 ✅ ❌ · last slip: skipped (`-ne 1` count check + `! -b` device check)
 
 ```bash
-if [ $# -eq 0 ]; then
-    echo "usage: ./deploy.sh <target>"; exit 1
+if [ $# -ne 1 ]; then
+    echo "usage: ./flash.sh <device>"; exit 1
 fi
-[[ -d $1 ]] || { echo "not a directory: $1"; exit 1; }
+[[ -b $1 ]] || { echo "not a block device: $1"; exit 1; }
 ```
 - `exit 1` ends the script. `return` only works inside a function.
 - `[` is a command: spaces inside both brackets, `[ "$#" -eq 0 ]`.
-- Close every `"`. An open quote swallows the rest of the line, and bash waits at `>`.
+- `!` flips a test: `[[ ! -d $1 ]]` = "not a directory".
+
+> [!info]- New to this?
+> A guard is an `if` at the top of a script that checks its input and quits early if the input is bad. The check is a test in `[ ]` or `[[ ]]`. `$#` is the argument count, `-eq`/`-ne` compare numbers, and `-f`/`-d`/`-b` ask "is this a file / directory / block device?". In the failure branch, print what went wrong, then `exit 1` so the caller knows the script failed. Shape: `if <bad>; then echo "…"; exit 1; fi`.
 
 > [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
 > `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 #### `a && b || c`: run on success / run on failure
-❌ ✅ 🟡 🟡 ✅ · last slip: said `false || true && echo D` prints `0`
+❌ ✅ 🟡 🟡 ✅ 🟡 · last slip: said `false || false && echo E || echo F` prints `E`
 
 ```bash
-false && echo "A" || echo "B"   # B
-true  && echo "C" || echo "D"   # C
-make && ./run                   # run only if the build worked
+false && echo "A" || echo "B"            # B
+false || false && echo "E" || echo "F"   # F
+make && ./run                            # run only if the build worked
 ```
-- `&&` runs the next command on success, `||` on failure. What prints is the text, never the exit code.
+- Each `&&` / `||` checks the status of whatever ran **last**. `&&` on success, `||` on failure.
 - A skipped command keeps the last status: `true || x && y` skips `x` and runs `y`.
-- It isn't a true if/else: if `b` fails, `c` runs too.
+- What prints is the text, never the exit code.
 
 > [!question]- Self-check: what does `true || echo A && echo B` print?
 > `B` (`echo A` is skipped, status stays 0, so `&& echo B` runs)
 
+#### `find … -exec cmd {} \;`: run a command on each file found
+🟡 ❌ ❌ ❌ · last slip: `find build/ *.o -exec rm;`; no `-name`, no `{} \;`; said `rm -r` to batch · ⚡ preview
+
+```bash
+find . -name "*.tmp" -exec rm {} \;   # one rm per file
+find . -name "*.tmp" -exec rm {} +    # one rm for many files, faster
+find . -name "*.tmp" -delete          # built-in for this exact job
+```
+- The pattern needs `-name` in front. A bare `*.o` gets expanded by the shell first.
+- `{}` = each path found. `\;` ends it (one run per file); `+` batches them into one run.
+
+> [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
+> `find src -name "*.c" -exec chmod 644 {} +`
+
+#### `"$@"` / `$#`: a script's arguments
+❌ ✅ ❌ 🟡 · last slip: said a `"$@"` loop over `"release v2" kernel "x86 64"` prints 4 lines (it's 3)
+
+```bash
+for arg in "$@"; do
+    echo "option: $arg"
+done
+# ./tag.sh "release v2" kernel → option: release v2, option: kernel
+```
+- Keep the quotes: `"$@"` keeps `"my file"` as one argument. Bare `$@` splits it.
+- `$#` = how many (a quoted phrase counts once). `"$*"` joins them all into one string.
+
+> [!info]- New to this?
+> When you run `./build.sh fast debug clean`, the words after the script name are its **arguments**. `"$@"` expands to all of them. It's the same `for x in LIST` loop you use with `*.txt`; only the list changes.
+
+> [!question]- Self-check: `./a.sh "one two" three`: what's `$#` and what's `$1`?
+> `2`, and `one two`
+
 #### `((counter++))`: math in bash
-🟡 🟡 🟡 · last slip: fixed `<` with `-le` (should be `-lt`) and left a bare `n++` again
+🟡 🟡 🟡 ✅ · last slip: fixed `<` with `-le` (should be `-lt`) and left a bare `n++` again
 
 ```bash
 counter=1
@@ -84,40 +134,8 @@ done
 > [!question]- Self-check: add 1 to `n` and print it, in one line.
 > `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
 
-#### `find … -exec cmd {} \;`: run a command on each file found
-🟡 ❌ ❌ · last slip: `find build/ *.o exec rm`; no `-name`, no `-` on `-exec`, no `{}` · ⚡ preview
-
-```bash
-find . -name "*.tmp" -exec rm {} \;   # one rm per file
-find . -name "*.tmp" -exec rm {} +    # one rm for many files, faster
-find . -name "*.tmp" -delete          # built-in for this exact job
-```
-- The pattern needs `-name` in front. A bare `"*.o"` is read as a folder to search.
-- `{}` = each path found. `\;` ends it (one run per file); `+` batches them into one run.
-
-> [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
-> `find src -name "*.c" -exec chmod 644 {} +`
-
-#### `"$@"` / `$#`: a script's arguments
-❌ ✅ ❌ · last slip: said `$#` = 3 for `"my kernel" fast` (it's 2)
-
-```bash
-for arg in "$@"; do
-    echo "option: $arg"
-done
-# ./build.sh fast debug → option: fast, option: debug
-```
-- Keep the quotes: `"$@"` keeps `"my file"` as one argument. Bare `$@` splits it.
-- `$#` = how many (quoted words count once). `"$*"` joins them all into one string.
-
-> [!info]- New to this?
-> When you run `./build.sh fast debug clean`, the words after the script name are its **arguments**. `"$@"` expands to all of them. It's the same `for x in LIST` loop you use with `*.txt`; only the list changes.
-
-> [!question]- Self-check: print `got N args`, then each argument on its own line.
-> `echo "got $# args"; for a in "$@"; do echo "$a"; done`
-
 #### `$?`: exit code of the last command
-🟡 ✅ 🟡 · last slip: wrote `code: user`; `$?` is never text
+🟡 ✅ 🟡 ✅ · last slip: wrote `code: user`; `$?` is never text
 
 ```bash
 ls /nope; echo $?              # 2
@@ -156,6 +174,23 @@ uname      # Linux  which kernel
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
 
+#### `"$var"` vs `$var`: keep a value in one piece
+❌ · last slip: said `ls -d $dir` with `dir="my kernel"` lists `my kernel`
+
+```bash
+dir="my kernel"
+ls -d $dir     # ls gets 2 args: my, kernel → both "No such file"
+ls -d "$dir"   # ls gets 1 arg: my kernel → works
+```
+- Unquoted, a variable gets split on spaces into separate arguments. Quoted, it stays whole.
+- Default: quote every variable.
+
+> [!info]- New to this?
+> Before a command runs, bash expands `$dir` to its value, then splits that value on spaces, unless it's inside `"…"`. So `ls $dir` really runs `ls my kernel`, which is two separate names. Quoting it as `"$dir"` passes `my kernel` as one name. It's the same reason `"$@"` keeps `"release v2"` as one argument.
+
+> [!question]- Self-check: `f="old notes.txt"; rm $f`. What does `rm` try to delete?
+> Two files: `old` and `notes.txt`. Use `rm "$f"`.
+
 #### `seq` / `{1..3}`: number ranges
 ❌ ✅ · last slip: skipped
 
@@ -166,7 +201,6 @@ for i in $(seq 1 "$n"); do …; done     # variables: use seq
 ```
 - `seq FIRST STEP LAST`: the step goes in the **middle**.
 - `{a..b}` can't hold variables: `{1..$n}` stays literal. `{0..15..5}` takes a step.
-
 
 > [!question]- Self-check: what does `seq 10 -2 4` print?
 > `10 8 6 4` (one per line; the step can be negative)
@@ -218,38 +252,14 @@ for i in $(seq 0 "$n"); do echo "$i"; done   # works with variables
 > [!question]- Self-check: count from 10 down to 1.
 > `for ((i=10; i>=1; i--)); do echo "$i"; done` (or `for i in {10..1}`)
 
-#### `name() { …; }`: define and call a function
-❌ ✅ · last slip: wrote `greet(arg) echo "Hello $arg"`
-
-```bash
-greet() { echo "Hello, $1"; }   # () always empty; arguments are $1, $2…
-greet jt                        # Hello, jt  (no parentheses when calling)
-msg=$(greet jt)                 # capture the output
-```
-- One-liner: a space after `{` and a `;` before `}`.
-- `return N` only sets an exit code. To return text, `echo` it and capture it with `$( )`.
-
-> [!question]- Self-check: write `die`, which prints its first argument and exits with 1.
-> `die() { echo "$1"; exit 1; }`
-
-#### `"$i"`: read a loop variable
-🟡 · last slip: wrote `"Pass {$1}"` (braces outside the `$`, and the wrong variable)
-
-```bash
-for i in {1..5}; do echo "Pass $i"; done
-echo "${i}th"    # braces go after the $, when text follows
-```
-- `$1` is the script's first argument, not the loop variable.
-
-> [!question]- Self-check: print `file_1.log` … `file_3.log` in a loop.
-> `for i in {1..3}; do echo "file_${i}.log"; done`
-
 ### Kernel track
 
 No sessions yet.
 
 ## Parked
 
+- `greet() { …; }`: `()` stays empty, args are `$1`…; call it with no parentheses · parked 2026-12-18
+- `"$i"` / `"${i}"`: braces go after the `$`; `$1` is the script's first argument · parked 2026-12-18
 - `awk '{print $2}'`: program in single quotes so the shell leaves `$2` alone · parked 2026-12-13
 - `tar -czf out.tar.gz dir/`: archive name right after `f`; no `-r`, tar recurses on its own · parked 2026-12-08
 - `'$var'` stays literal, `"$var"` expands; single quotes never expand · parked 2026-12-08
@@ -279,7 +289,6 @@ No sessions yet.
 - `while read -r line; do …; done < file`: loop over lines · cleared 2026-12-17
 - `case … esac`: `;;` ends a branch, `*)` catch-all, `esac` closes · cleared 2026-12-12
 - `if [ -f file ]; then …; else …; fi`: spaces inside `[ ]`, `fi` closes · cleared 2026-12-12
-- `for f in *.txt; do …; done`: loop over files · cleared 2026-12-10
 - `kill` / `kill -9`: SIGTERM 15 vs SIGKILL 9 · cleared 2026-12-09
 - `du -sh * | sort -h | tail` · cleared 2026-12-09
 - `tar -xzf … -C dir` · cleared 2026-12-06

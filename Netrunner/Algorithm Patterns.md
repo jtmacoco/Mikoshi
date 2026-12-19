@@ -62,6 +62,13 @@ Leetcode patterns that stuck: what each one is, when to reach for it, and the cl
 - **Not it:** DFS with a `depth` parameter can fake level order, but BFS is the natural fit.
 - **Time:** O(n). DFS space O(h), BFS space O(width).
 
+### Fast & slow pointers
+- **What:** two runners on the same chain. Slow takes 1 step, fast takes 2. If there's a cycle they meet. Reset one to the start and step both by 1, and they meet at the cycle's start.
+- **When:** cycle detection or "does it repeat?" with O(1) space, the middle of a linked list, or an array whose values point to indices (`i → nums[i]`).
+- **Clues:** "eventually repeats / loops", `x → f(x)` sequences, "find the duplicate in 1..n" read-only, "can't store the history".
+- **Not it:** a hash set of seen values works, but it's O(n) space. XOR only finds a duplicate that appears exactly twice with nothing missing.
+- **Time:** O(n), O(1) space.
+
 ## Notes
 
 - Read `n` first: up to ~5 000, O(n²) is fine. At 10⁵ and up you need O(n log n) or O(n). At 10⁹, O(log n).
