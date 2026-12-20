@@ -8,7 +8,7 @@ created: 2026-12-19
 # TODO
 - [ ] Practice Coding
 - [x] Mental Math
-- [ ] Leetcode
+- [x] Leetcode
 - [ ] Linux Quiz
 - [x] Hex Drill
 - [x] Regex Drill
