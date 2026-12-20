@@ -23,6 +23,9 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 | Ignore case | `grep -Ei 'run'` | `grep -E '[Rr][Uu][Nn]'` | Shorter. Only case is ignored, so "Ruin" still fails |
 | Whole line is exactly X | `^port[0-9]$` | `port[0-9]` | `^`/`$` are line edges. Unanchored hits "port12" and "myport3" |
 | One digit, any tool | `[0-9]` | `\d` in GNU `grep -E` | GNU `grep -E` reads `\d` as a plain "d". `\d` works in `-P`, `rg` and Python |
+| A letter, digit or `_` | `a\wb` | `a.b` | `\w` skips spaces and punctuation; `.` lets "a-b" and "a b" through |
+| Any non-space char | `x\Sy` | `x.y` | `\S` rejects whitespace; `.` also hits "x y" |
+| One or more of a char | `^ha+$` | `ha+` to mean "haha" | `+` repeats only the char before it: "haaa". Use `(ha)+` for "haha" |
 
 ## Code / Snippets
 

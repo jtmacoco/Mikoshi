@@ -16,14 +16,14 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 
 | Field | Value |
 |---|---|
-| Current level | 3 — Gonk Slayer |
-| Current lesson | [[L3 Shortcuts and Anchors]] |
-| Sessions at this level | 4 |
-| Streak (≥80%) | 1 |
+| Current level | 4 — Merc |
+| Current lesson | [[L4 Repeats]] |
+| Sessions at this level | 0 |
+| Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 1 |
-| Total sessions | 9 |
-| Last session | [[2026-12-18 Regex Quiz]] (83%) |
+| ⚡ Preview hits at level | 0 |
+| Total sessions | 10 |
+| Last session | [[2026-12-19 Regex Quiz]] (83%) |
 
 | Say | Runs |
 |---|---|
@@ -39,12 +39,11 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Syslog pads days: `^Dec  2` (two spaces, no `$`, quoted, file named) | 3 | 4 | 0 | 2026-12-18 |
-| `+` repeats the one thing before it (`x+y` ≠ "xyy", ≠ "xyxy") | 4 | 3 | 1 | 2026-12-18 |
-| `\w` = letters, digits, `_` only. No space or `-` (`\w\w\w` misses "--x--") | 3 | 2 | 1 | 2026-12-18 |
-| `$` = very end of line; a trailing space blocks it (`ok$` misses "ok ") | 3 | 1 | 0 | 2026-12-18 |
-| A set is one char: `[0-59]` = 0–5 or 9, not "0 to 59" | 2 | 1 | 0 | 2026-12-18 |
-| `\S` = anything except whitespace (`a\Sb` hits "a-b", not "a b") | 3 | 1 | 1 | 2026-12-18 |
+| Syslog pads days: `^Dec  2` (two spaces, no `$`, quoted, file named) | 3 | 5 | 0 | 2026-12-19 |
+| `\d` doesn't work in GNU `grep -E` (reads as "d"); use `[0-9]` | 3 | 1 | 0 | 2026-12-19 |
+| "Ends with" keeps `$`; `^…$` = whole line, not "starts and ends with" | 3 | 1 | 0 | 2026-12-19 |
+| `$` = very end of line; a trailing space blocks it (`ok$` misses "ok ") | 3 | 1 | 1 | 2026-12-19 |
+| A set is one char: `[0-59]` = 0–5 or 9, not "0 to 59" | 2 | 1 | 1 | 2026-12-19 |
 
 ### Parked
 
@@ -125,6 +124,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-19 Regex Quiz\|2026-12-19]] | 3 | 7.5 / 9 (83%) | ⬆️ to 4 | Cleared `+`, `\w`, `\S`; syslog single space a 5th time |
 | [[2026-12-18 Regex Quiz\|2026-12-18]] | 3 | 7.5 / 9 (83%) | none | Cleared 3 anchor/shortcut items; syslog single space again |
 | [[2026-12-13 Regex Quiz\|2026-12-13]] | 3 | 7 / 9 (78%) | none | Anchors clicked; `\S` read backwards, `+` still on the wrong char |
 | [[2026-12-12 Regex Quiz\|2026-12-12]] | 3 | 6.5 / 9 (72%) | none | Shortcuts 3/3; still dropping or misplacing `$` |
