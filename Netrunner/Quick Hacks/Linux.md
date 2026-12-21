@@ -18,6 +18,7 @@ created: 2026-08-15
 | `find . -type d -name build` | Directories only (`-type f` = files only) |
 | `find /var/log -type f -mtime -2` | Files modified in the last 2 days |
 | `find ~ -type f -size +100M` | Files over 100 MB anywhere in home |
+| `find . -name '*.o' -exec rm {} +` | Run a command on what it finds (`{}` = the paths, `+` batches, `\;` = one run per file) |
 
 > `find` always recurses, so there's no `-r`. Quote the `-name` pattern. `.` = current dir, `~` = home. Add `-type f` when you only want files.
 
@@ -215,6 +216,7 @@ created: 2026-08-15
 |---|---|
 | `if [ -f "$f" ]; then …; else …; fi` | Branch on a test (`-f` file, `-d` dir, `-z` empty) |
 | `[ -d build ] \|\| mkdir build` | One-line shortcut |
+| `ls /nope \|\| echo E && echo F` | Prints `E` then `F`: each `&&`/`\|\|` checks the status of whatever ran last |
 | `case "$x" in a\|b) …;; *) …;; esac` | Match one value against patterns |
 | `ok() { [ -f "$1" ] && return 0; return 1; }; ok x && echo yes` | Function exit code: `return 0` = success, so `&&` runs |
 
@@ -228,6 +230,7 @@ created: 2026-08-15
 | `x=$(cmd)` | Store a command's output in a variable; read it back with `"$x"` |
 | `echo "Kernel: $(uname -r)"` | Drop output straight into a string |
 | `n=$(wc -l < "$f")` | Line count as a bare number (no file name) |
+| `n=$(ls src/*.c \| wc -l)` | Count files (`wc -l < dir/` fails: a directory isn't a list) |
 
 > `$( )` runs a command, `${ }` reads a variable. Give the inner command its input: a bare `$(wc -l)` waits on stdin and hangs.
 

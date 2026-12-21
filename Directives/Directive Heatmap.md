@@ -21,7 +21,6 @@ const TASKS = [
   { name: "Mental Math",     color: "#ff2a6d" },
   { name: "Leetcode",        color: "#f9f871" },
   { name: "Linux Quiz",      color: "#39ff14" },
-  { name: "Git Quiz",        color: "#bd00ff" },
   { name: "Hex Drill",       color: "#ff8c00" },
   { name: "Regex Drill",     color: "#2d6bff" },
   { name: "Pattern Scan",    color: "#ff3cf2" },

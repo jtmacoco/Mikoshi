@@ -110,3 +110,4 @@ Track my quiz progress
 | 2026-12-13 | Chapter 1 - Addition & Subtraction (Audio) | 21/25 | 500.9 | 84% |
 | 2026-12-18 | Chapter 1 - Addition & Subtraction (Audio) | 17/25 | 439.5 | 68% |
 | 2026-12-19 | Chapter 1 - Addition & Subtraction (Audio) | 19/25 | 448.6 | 76% |
+| 2026-12-20 | Chapter 1 - Addition & Subtraction (Audio) | 18/25 | 477.8 | 72% |

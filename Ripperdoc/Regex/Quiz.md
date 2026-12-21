@@ -18,12 +18,12 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 |---|---|
 | Current level | 4 — Merc |
 | Current lesson | [[L4 Repeats]] |
-| Sessions at this level | 0 |
+| Sessions at this level | 1 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 0 |
-| Total sessions | 10 |
-| Last session | [[2026-12-19 Regex Quiz]] (83%) |
+| ⚡ Preview hits at level | 1 |
+| Total sessions | 11 |
+| Last session | [[2026-12-20 Regex Quiz]] (72%) |
 
 | Say | Runs |
 |---|---|
@@ -39,11 +39,13 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Syslog pads days: `^Dec  2` (two spaces, no `$`, quoted, file named) | 3 | 5 | 0 | 2026-12-19 |
-| `\d` doesn't work in GNU `grep -E` (reads as "d"); use `[0-9]` | 3 | 1 | 0 | 2026-12-19 |
-| "Ends with" keeps `$`; `^…$` = whole line, not "starts and ends with" | 3 | 1 | 0 | 2026-12-19 |
+| Syslog pads days: `^Dec  2` (two spaces, starts with `^`, not a leading space) | 3 | 6 | 0 | 2026-12-20 |
+| `*` = zero or more of the one char before it (`^go*l$` hits "gl", not "goal") | 4 | 1 | 0 | 2026-12-20 |
+| `grep -o` prints only the matched part ("42", not "b42") | 4 | 1 | 0 | 2026-12-20 |
+| `{n,m}` stops at m (`[0-9]{2,3}` on "2077" → "207") | 4 | 1 | 0 | 2026-12-20 |
+| `\d` doesn't work in GNU `grep -E` (reads as "d"); use `[0-9]` | 3 | 1 | 1 | 2026-12-20 |
+| "Ends with" keeps `$`; `^…$` = whole line, not "starts and ends with" | 3 | 1 | 1 | 2026-12-20 |
 | `$` = very end of line; a trailing space blocks it (`ok$` misses "ok ") | 3 | 1 | 1 | 2026-12-19 |
-| A set is one char: `[0-59]` = 0–5 or 9, not "0 to 59" | 2 | 1 | 1 | 2026-12-19 |
 
 ### Parked
 
@@ -124,6 +126,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-20 Regex Quiz\|2026-12-20]] | 4 | 6.5 / 9 (72%) | none | First L4 run; `?` `+` clean, `*` and `-o` missed; syslog padding nearly there |
 | [[2026-12-19 Regex Quiz\|2026-12-19]] | 3 | 7.5 / 9 (83%) | ⬆️ to 4 | Cleared `+`, `\w`, `\S`; syslog single space a 5th time |
 | [[2026-12-18 Regex Quiz\|2026-12-18]] | 3 | 7.5 / 9 (83%) | none | Cleared 3 anchor/shortcut items; syslog single space again |
 | [[2026-12-13 Regex Quiz\|2026-12-13]] | 3 | 7 / 9 (78%) | none | Anchors clicked; `\S` read backwards, `+` still on the wrong char |

@@ -10,31 +10,67 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Regex/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-19 Regex Quiz]]
+Built from: [[2026-12-20 Regex Quiz]]
 
 ## Focus
 
-1. Syslog day padding ❌ ❌ 🟡 ❌ ❌
-2. `\d` in GNU `grep -E` ❌
-3. `$` = very end of the line 🟡 ✅ (one ✅ from clearing)
+1. Syslog day padding ❌ ❌ 🟡 ❌ ❌ 🟡
+2. `*`: zero or more ❌
+3. `\d` in GNU `grep -E` ❌ ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Syslog day padding
-❌ ❌ 🟡 ❌ ❌ · last slip: one space in `Dec 1` again, plus `-10:59` as a time range
+❌ ❌ 🟡 ❌ ❌ 🟡 · last slip: `" Dec +1 …"`, a leading space before `Dec`, so 0 lines
 
 ```
-grep -E '^Dec  1 10' auth.log   ✅ "Dec  1 10:02…"   ❌ "Dec  1 09:01…"
-grep -E '^Dec 12' auth.log      ✅ "Dec 12 22:10…"   ❌ "Dec  1 08:12…"
+grep -Ec '^Dec  1 .*Failed password' auth.log   # → 5
+grep -Ec '^Dec +1 .*Failed password' auth.log   # → 5, ` +` eats the padding
+grep -Ec ' Dec +1 .*Failed password' auth.log   # → 0, nothing comes before "Dec"
 ```
-- Syslog pads one-digit days: `Dec  1` (two spaces), `Dec 12` (one). Count the spaces before you type.
-- No ranges in regex: "the 10 o'clock hour" is just `10` in the hour spot.
+- Syslog pads one-digit days: `Dec  1` (two spaces), `Dec 12` (one).
+- Lines *start* with "Dec". Anchor with `^`, don't put a space in front.
 
 > [!question]- Self-check: why does `grep -E '^Dec 2' auth.log` print nothing?
 > The real lines read "Dec␣␣2". After "Dec␣" the next character is a second space, not "2".
 
+### `*`: zero or more
+❌ · last slip: picked "gool!" and "goal" for `^go*l$`, the exact non-matches
+
+```
+^go*l$   ✅ "gl" "gol" "goool"   ❌ "goal" "gool!"
+```
+- `*` repeats only the one char before it, and zero counts.
+- `*` isn't a glob. It never means "anything" on its own. That's `.*`.
+
+> [!question]- Self-check: does `^ab*$` match "a"?
+> Yes. `b*` allows zero b's. It also matches "ab" but not "abc".
+
+### `grep -o` prints only the match
+❌ · last slip: said "b42", "c2077" for a digits-only pattern
+
+```bash
+grep -Eo '[0-9]+' <<< 'b42 c7'    # 42 and 7, one per line
+```
+- `-o` prints just the characters the pattern matched, one match per line.
+- If the pattern has no letters, the output has no letters.
+
+> [!question]- Self-check: what does `grep -Eo 'id=[0-9]+' <<< 'x id=7 y'` print?
+> `id=7`. Only the matched part, not "x" or "y".
+
+### `{n,m}` stops at m
+❌ · last slip: let `{2,3}` take all four digits of "2077"
+
+```bash
+grep -Eo '[0-9]{2,3}' <<< 'a7 b42 c2077'   # 42, 207 (the lone 7 is too short)
+```
+- `{2,3}` = at least 2, at most 3. Leftovers start a new match only if they're long enough.
+
+> [!question]- Self-check: what does `grep -Eo '[0-9]{2}' <<< '12345'` print?
+> `12` and `34`. The last "5" is alone, so it doesn't match.
+
 ### `\d` in GNU `grep -E`
-❌ · last slip: wrote `10:\d\d` in a `grep -E` command
+❌ ✅ · last slip: wrote `10:\d\d` in a `grep -E` command
 
 ```
 grep -E 'v[0-9]'   ✅ "v7"
@@ -47,7 +83,7 @@ grep -E 'v\d'      ✅ "vd" (!)   ❌ "v7"
 > Zero. It looks for the text "dd:", which never appears.
 
 ### "Ends with" keeps `$`
-🟡 · last slip: fixed `^[0-9][0-9]$` by dropping both anchors
+🟡 ✅ · last slip: fixed `^[0-9][0-9]$` by dropping both anchors
 
 ```
 [0-9][0-9]$    ✅ "port 22" "id 07"   ❌ "22 ports" "port 2"
@@ -70,24 +106,13 @@ ok$   ✅ "ok" "book"   ❌ "ok " "ok!"
 > [!question]- Self-check: does `^id\d$` match "id7 " (trailing space)?
 > No. After "7" comes a space, not the end of the line.
 
-### A set is one character
-❌ ✅ · last slip: wrote `[0-59]` to mean "0 to 59"
-
-```
-^[0-59]$   ✅ "5" "9"   ❌ "7" "59"
-```
-- `[0-59]` = one char: a range 0–5, plus 9. Sets can't do numbers bigger than one digit.
-- For a whole hour, you often don't need a set at all: `08` already covers 08:00–08:59.
-
-> [!question]- Self-check: does `[1-12]` match "7"?
-> No. It's the range 1–1 plus "2", so only "1" or "2".
-
 ## Parked
 
 _Empty._
 
 ## Cleared
 
+- A set is one char (`[0-59]` = 0–5 or 9, not "0 to 59") · cleared 2026-12-20
 - `+` repeats only the char before it (`^ha+$` hits "haaa", not "haha") · cleared 2026-12-19
 - `\w` = letters, digits, `_` only (`a\wb` misses "a-b", "a b") · cleared 2026-12-19
 - `\S` = anything but whitespace (`x\S1` hits "x-1", not "x 1") · cleared 2026-12-19
@@ -97,7 +122,6 @@ _Empty._
 - Ranges include both ends (`v[0-9]` hits "v0") · cleared 2026-12-10
 - Match anywhere in the line (`a.e` hits "area") · cleared 2026-12-09
 - `-i` ignores case only (`run` ≠ "Ruin") · cleared 2026-12-09
-- `.` matches a space too (`a.b` hits "a b") · cleared 2026-12-09
 
 ## Links
 

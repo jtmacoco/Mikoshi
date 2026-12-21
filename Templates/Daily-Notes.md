@@ -8,7 +8,9 @@ created: <% tp.date.now("YYYY-MM-DD") %>
 # TODO
 - [ ] Practice Coding
 - [ ] Mental Math
+<%* if ([0, 6].includes(moment().day())) { -%>
 - [ ] Leetcode
+<%* } -%>
 - [ ] Linux Quiz
 - [ ] Hex Drill
 - [ ] Regex Drill

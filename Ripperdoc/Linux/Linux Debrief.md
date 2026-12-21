@@ -10,12 +10,12 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-18 Linux Quiz]]
+Built from: [[2026-12-20 Linux Quiz]]
 
 ## Focus
 
-1. `for f in *.c` loop over files ❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡
-2. `$(cmd)` command substitution ❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡 ✅ (one ✅ from clearing)
+1. `for f in *.c` loop over files ❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 🟡
+2. `a && b || c` ❌ ✅ 🟡 🟡 ✅ 🟡 🟡
 3. `((counter++))` 🟡 🟡 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
@@ -23,7 +23,7 @@ Built from: [[2026-12-18 Linux Quiz]]
 ### Main track
 
 #### `for f in *.c; do …; done`: loop over files
-❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 · last slip: stray `'` in `*.c'`, so the quote never closed
+❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 🟡 · last slip: `include/$file` doubled the path (the glob already holds it)
 
 ```bash
 for f in *.c; do
@@ -32,25 +32,25 @@ done
 ```
 - The glob stays bare: `*.c`, not `'*.c'` or `*.c'`. Quoting it makes it literal text.
 - Close every quote. An open `'` or `"` makes bash wait at `>`.
-- Quote the variable when you use it: `"$f"`.
+- `$f` already holds the full path: `include/*.h` gives `include/gdt.h`. Quote it: `"$f"`.
 
 > [!question]- Self-check: make every `.sh` file in this folder executable and print its name.
 > `for f in *.sh; do chmod +x "$f"; echo "$f"; done`
 
-#### `$(cmd)`: use a command's output as a value
-❌ 🟡 ✅ 🟡 🟡 ❌ ✅ 🟡 ✅ · last slip: `$(wc -l < src/)` to count files (that's a directory, not a list)
+#### `a && b || c`: run on success / run on failure
+❌ ✅ 🟡 🟡 ✅ 🟡 🟡 · last slip: `ls /nope || echo E && echo F`, missed the `E`
 
 ```bash
-today=$(date +%F)              # 2026-12-06
-n=$(wc -l < /etc/passwd)       # bare number, no file name
-echo "users: $n"               # read it back with a $
+false && echo "A" || echo "B"            # B
+false || false && echo "E" || echo "F"   # F
+ls /nope || echo "E" && echo "F"        # E, then F (echo E succeeded)
 ```
-- `$(cmd)` runs `cmd` and drops its output right there. `${var}` is a variable, not a command.
-- Lines in a file: `wc -l < file`. Files in a dir: `ls dir/*.c | wc -l`.
-- Give it input: `$(wc -l)` with no file waits on the keyboard, so the script hangs.
+- Each `&&` / `||` checks the status of whatever ran **last**. `&&` on success, `||` on failure.
+- A skipped command keeps the last status: `true || x && y` skips `x` and runs `y`.
+- What prints is the text, never the exit code.
 
-> [!question]- Self-check: print each `.md` file followed by its line count.
-> `for f in *.md; do echo "$f $(wc -l < "$f")"; done`
+> [!question]- Self-check: what does `true || echo A && echo B` print?
+> `B` (`echo A` is skipped, status stays 0, so `&& echo B` runs)
 
 #### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
 🟡 🟡 🟡 🟡 ✅ ❌ · last slip: skipped (`-ne 1` count check + `! -b` device check)
@@ -70,21 +70,6 @@ fi
 
 > [!question]- Self-check: exit with `usage: ./run.sh <file>` unless exactly one argument was passed.
 > `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
-
-#### `a && b || c`: run on success / run on failure
-❌ ✅ 🟡 🟡 ✅ 🟡 · last slip: said `false || false && echo E || echo F` prints `E`
-
-```bash
-false && echo "A" || echo "B"            # B
-false || false && echo "E" || echo "F"   # F
-make && ./run                            # run only if the build worked
-```
-- Each `&&` / `||` checks the status of whatever ran **last**. `&&` on success, `||` on failure.
-- A skipped command keeps the last status: `true || x && y` skips `x` and runs `y`.
-- What prints is the text, never the exit code.
-
-> [!question]- Self-check: what does `true || echo A && echo B` print?
-> `B` (`echo A` is skipped, status stays 0, so `&& echo B` runs)
 
 #### `find … -exec cmd {} \;`: run a command on each file found
 🟡 ❌ ❌ ❌ · last slip: `find build/ *.o -exec rm;`; no `-name`, no `{} \;`; said `rm -r` to batch · ⚡ preview
@@ -134,6 +119,24 @@ done
 > [!question]- Self-check: add 1 to `n` and print it, in one line.
 > `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
 
+#### `case … esac`: match one value against patterns
+❌ ✅ ✅ ✅ ❌ · last slip: skipped writing one from scratch
+
+```bash
+case "$1" in
+  build|b) echo "building" ;;
+  *)       echo "usage: build|clean" ;;
+esac
+```
+- `pattern)` then commands then `;;`. `|` = or. `*)` catch-all goes last.
+- Close with `esac`, not `done` or `fi`.
+
+> [!info]- New to this?
+> `case` compares one value against a list of glob patterns, top to bottom, and runs the first branch that matches. It's a tidier `if … elif … elif`. Patterns are globs, so `*.asm)` or `[Mm]akefile)` work. Every branch ends with `;;`, and the whole block ends with `esac` (case backwards), like `if`/`fi`.
+
+> [!question]- Self-check: print `asm` for `.asm` or `.S` files in `$f`, `other` for anything else.
+> `case "$f" in *.asm|*.S) echo asm ;; *) echo other ;; esac`
+
 #### `$?`: exit code of the last command
 🟡 ✅ 🟡 ✅ · last slip: wrote `code: user`; `$?` is never text
 
@@ -175,7 +178,7 @@ uname      # Linux  which kernel
 > `hostname`
 
 #### `"$var"` vs `$var`: keep a value in one piece
-❌ · last slip: said `ls -d $dir` with `dir="my kernel"` lists `my kernel`
+❌ ✅ · last slip: said `ls -d $dir` with `dir="my kernel"` lists `my kernel`
 
 ```bash
 dir="my kernel"
@@ -183,13 +186,64 @@ ls -d $dir     # ls gets 2 args: my, kernel → both "No such file"
 ls -d "$dir"   # ls gets 1 arg: my kernel → works
 ```
 - Unquoted, a variable gets split on spaces into separate arguments. Quoted, it stays whole.
-- Default: quote every variable.
+- Default: quote every variable. An empty bare `$x` vanishes, which breaks `[ $x = y ]`.
 
 > [!info]- New to this?
 > Before a command runs, bash expands `$dir` to its value, then splits that value on spaces, unless it's inside `"…"`. So `ls $dir` really runs `ls my kernel`, which is two separate names. Quoting it as `"$dir"` passes `my kernel` as one name. It's the same reason `"$@"` keeps `"release v2"` as one argument.
 
 > [!question]- Self-check: `f="old notes.txt"; rm $f`. What does `rm` try to delete?
 > Two files: `old` and `notes.txt`. Use `rm "$f"`.
+
+#### `${var}`: mark where a variable's name ends
+🟡 · last slip: said `"$name_v2"` prints literally (it's empty)
+
+```bash
+name=kernel
+echo "$name_v2"     # empty: reads a var called name_v2
+echo "${name}_v2"   # kernel_v2
+```
+- Double quotes still expand. Letters, digits and `_` after `$` all count as the name.
+- Use braces when text sticks to the name: `"${f}.bak"`, `"${dir}_old"`.
+
+> [!question]- Self-check: `v=2; echo "kernel-v$v.0"` vs `echo "build$v_x"`?
+> `kernel-v2.0` (`.` ends the name), then `build` (`v_x` is unset)
+
+#### `while true; do …; break; done`: loop until something happens
+❌ · last slip: `while 1`, `if [ grep … ]`, no `break`, no `fi`
+
+```bash
+while true; do
+  if grep -q PANIC serial.log; then echo "kernel panic!"; break; fi
+  sleep 1
+done
+```
+- `while`/`if` run a command and check its exit code. `true` always succeeds; `1` isn't a command.
+- Test a command directly: `if grep -q …`. `[ ]` is only for tests like `-f`, `-eq`.
+- `break` leaves the loop. Every `if` needs its `fi`.
+
+> [!info]- New to this?
+> `while CMD; do …; done` runs `CMD`, and if it exits 0 it runs the body, then repeats. `while true` never stops on its own, so you leave with `break` when the thing you're waiting for happens. `if` works the same way: it runs a command and branches on its exit code, so `grep -q` (silent, just sets the code) drops straight in. `until CMD` is the flip: loop while `CMD` fails.
+
+> [!question]- Self-check: wait until `build/kernel.bin` exists, then print `ready`.
+> `until [ -f build/kernel.bin ]; do sleep 1; done; echo ready`
+
+#### `cat > file <<EOF`: write several lines into a file
+❌ · last slip: skipped · ⚡ preview
+
+```bash
+cat > grub.cfg <<EOF
+set timeout=0
+menuentry "mikoshi" { multiboot2 /boot/kernel.bin }
+EOF
+```
+- Every line up to `EOF` goes to the command's stdin. The closing `EOF` sits alone, unindented.
+- `<<'EOF'` (quoted) keeps `$vars` literal. `<<<"text"` is the one-line here-string.
+
+> [!info]- New to this?
+> A here-doc is a block of text typed right in the script and fed to a command as if it came from a file. `cat` just copies stdin to stdout, and `> grub.cfg` sends that to the file, so together they write the block out. `EOF` is only a marker word. Any word works as long as the opening and closing match.
+
+> [!question]- Self-check: append two lines to `notes.txt` with a here-doc.
+> `cat >> notes.txt <<EOF` … lines … `EOF`
 
 #### `seq` / `{1..3}`: number ranges
 ❌ ✅ · last slip: skipped
@@ -205,59 +259,15 @@ for i in $(seq 1 "$n"); do …; done     # variables: use seq
 > [!question]- Self-check: what does `seq 10 -2 4` print?
 > `10 8 6 4` (one per line; the step can be negative)
 
-#### `cp file{,.bak}`: back up a file without retyping the name
-❌ · last slip: typed the name twice (and `.yaml` for `.yml`) · ⚡ preview
-
-```bash
-cp config.yml{,.bak}     # → cp config.yml config.yml.bak
-mv config.yml{.bak,}     # → mv config.yml.bak config.yml (restore)
-mkdir -p src/{lib,bin}   # → src/lib src/bin
-```
-- Each item in `{ }` is glued to the text around it. An empty item = the bare name.
-
-> [!info]- New to this?
-> Brace expansion turns `pre{a,b}post` into `preapost prebpost` before the command runs. With `{,.bak}`, the first item is empty, so you get `config.yml` and `config.yml.bak`, which are exactly the two arguments `cp` needs. Check any expansion first with `echo`: `echo cp config.yml{,.bak}`.
-
-> [!question]- Self-check: rename `notes.txt` to `notes.md` with braces.
-> `mv notes.{txt,md}`
-
-#### `sed -i 's/old/new/g' file`: find and replace in a file
-❌ · last slip: wrote `sed config.txt true false` · ⚡ preview
-
-```bash
-sed 's/false/true/' f          # first match per line, prints to screen
-sed 's/false/true/g' f         # every match
-sed -i 's/false/true/g' f      # edit the file itself
-sed -i.bak 's/a/b/g' f         # keep f.bak first
-```
-- Script first, in single quotes: `s/old/new/`. The file goes last.
-- Without `-i`, `sed` only prints. The file is unchanged.
-
-> [!info]- New to this?
-> `sed` is a stream editor: it reads a file line by line, applies a small script, and prints the result. `s/old/new/` means "substitute". The trailing `g` (global) replaces every match on a line instead of just the first. `-i` writes the result back into the file.
-
-> [!question]- Self-check: change every `debug=false` to `debug=true` in `app.conf`, keeping a backup.
-> `sed -i.bak 's/debug=false/debug=true/g' app.conf`
-
-#### `for ((i=0; i<5; i++))`: C-style counting loop
-❌ ✅ · last slip: wrote `for i in range(0..4)`
-
-```bash
-for ((i=0; i<5; i++)); do echo "$i"; done    # C-style
-for i in {0..4}; do echo "$i"; done          # brace range (no variables inside)
-for i in $(seq 0 "$n"); do echo "$i"; done   # works with variables
-```
-- Bash has no `range()`. C-style needs **double** parentheses.
-
-> [!question]- Self-check: count from 10 down to 1.
-> `for ((i=10; i>=1; i--)); do echo "$i"; done` (or `for i in {10..1}`)
-
 ### Kernel track
 
 No sessions yet.
 
 ## Parked
 
+- `cp file{,.bak}`: each brace item glues to the name; empty item = bare name · parked 2026-12-20
+- `sed -i 's/old/new/g' file`: script in quotes first, file last; `-i` edits in place · parked 2026-12-20
+- `for ((i=0; i<5; i++))`: C-style needs double parentheses; no `range()` · parked 2026-12-20
 - `greet() { …; }`: `()` stays empty, args are `$1`…; call it with no parentheses · parked 2026-12-18
 - `"$i"` / `"${i}"`: braces go after the `$`; `$1` is the script's first argument · parked 2026-12-18
 - `awk '{print $2}'`: program in single quotes so the shell leaves `$2` alone · parked 2026-12-13
@@ -285,6 +295,7 @@ No sessions yet.
 
 ## Cleared
 
+- `$(cmd)`: runs a command and drops its output in place; `wc -l < file` for a bare count · cleared 2026-12-20
 - `return 0` = success: 0 is true, `return` prints nothing, `exit` ends the script · cleared 2026-12-17
 - `while read -r line; do …; done < file`: loop over lines · cleared 2026-12-17
 - `case … esac`: `;;` ends a branch, `*)` catch-all, `esac` closes · cleared 2026-12-12

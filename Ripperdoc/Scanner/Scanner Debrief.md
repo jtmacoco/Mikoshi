@@ -10,18 +10,28 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Scanner/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-19 Scanner Quiz]]
+Built from: [[2026-12-20 Scanner Quiz]]
 
 ## Focus
 
-1. Missed: "every / all" + small n → backtracking ❌ ✅ ❌
-2. Missed: "connected groups" on a grid → flood fill ❌ 🟡
-3. Missed: "fewest moves / minutes" → BFS shortest path 🟡 ❌ ✅ (one ✅ from clearing)
+1. Loop in a two-way graph → union-find, not fast & slow ❌ ❌ 🟡
+2. Missed: "every / all" + small n → backtracking ❌ ✅ ❌ ✅ (one ✅ from clearing)
+3. Missed: "connected groups" on a grid → flood fill ❌ 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
+### Loop in a two-way graph → union-find, not fast & slow
+❌ ❌ 🟡 · last slip: fast & slow for the extra cable again; "two pointers" for friend circles
+
+- **Clue:** **two-way** edges, a tree plus one extra edge, "which edge makes the loop?". Union each edge; the first one whose ends already share a root is the extra one.
+- **Confusable:** fast & slow needs exactly **one next** per node (`f(x)`, a linked list). A graph node with several two-way edges has no single path to chase.
+- Before picking fast & slow, ask: does each node point to exactly one next? No → union-find.
+
+> [!question]- Self-check: a club's two-way "buddy" links once formed a tree; one extra link was added. Which link closes the loop?
+> Union-find: two-way links + the first link whose ends already share a root.
+
 ### Missed: "every / all" + small n → backtracking
-❌ ✅ ❌ · last slip: skipped "every valid order of 8 talks"
+❌ ✅ ❌ ✅ · last slip: gave the 2ⁿ budget only after a follow-up
 
 - **Clue:** "list **every** hand / order / subset / arrangement" plus a tiny `n` (≤ 20, often ≤ 10). Choose, recurse, undo. The noun changes (subsets, orders, hands), but "every" + small `n` doesn't.
 - **Confusable:** "distinct" describes the input, so it isn't a hash set clue. Topo sort gives *one* order from directed rules. "Every" order means backtracking.
@@ -30,7 +40,7 @@ Built from: [[2026-12-19 Scanner Quiz]]
 > Backtracking: "every" + `n = 6`. Seat one guest at a time, prune rival neighbors, undo.
 
 ### Missed: "connected groups" on a grid → flood fill
-❌ 🟡 · last slip: said the oil-field count "doesn't use BFS" (flood fill can be BFS)
+❌ 🟡 ✅ · last slip: said the oil-field count "doesn't use BFS" (flood fill can be BFS)
 
 - **Clue:** a grid of cells, and the question is about **connected groups**: count them, size them, or flip the ones that don't touch the border. DFS/BFS from each unvisited cell and mark what you reach.
 - **Confusable:** BFS shortest path asks for the **fewest** steps. Flood fill only asks what's connected, and BFS or DFS both work. For "surrounded" problems, start the fill from the border.
@@ -38,32 +48,14 @@ Built from: [[2026-12-19 Scanner Quiz]]
 > [!question]- Self-check: a satellite map of land and water. Mark every lake that doesn't touch the map's edge.
 > Flood fill: connected water cells. Fill from the edge water first; whatever is left unmarked is an enclosed lake.
 
-### Missed: "fewest moves / minutes" → BFS shortest path
-🟡 ❌ ✅ · last slip: named BFS, but only gave "equal cost" after a follow-up
-
-- **Clue:** "**fewest** moves / minimum minutes" where every move costs the same. The states can be grid cells, lock codes or words. BFS layer `d` = distance `d`. Many starting points at once → put them all in the queue first.
-- **Confusable:** DFS and backtracking explore whole paths and don't promise the shortest one. Different move costs → Dijkstra (Level 5), not BFS.
-
-> [!question]- Self-check: change one letter at a time from "cold" to "warm", with every step a real word. What's the fewest number of steps?
-> BFS shortest path: "fewest" + each change costs the same; words are the nodes.
-
 ### Missed: "A needs B" + return an order → topo sort
-❌ · last slip: said "DFS through the graph", then skipped
+❌ ✅ · last slip: said "DFS through the graph", then skipped
 
 - **Clue:** one-way "A needs B first" pairs (prerequisites, recipes, builds), and the question asks for a **valid order** or "is it possible?". Kahn's: start from in-degree 0, peel them off. Leftover nodes = cycle.
 - **Confusable:** plain DFS only visits. To get an order you need post-order + reverse, which *is* topo sort, so name it. Union-find ignores direction.
 
 > [!question]- Self-check: packages list which other packages they depend on. Print an install order, or report a circular dependency.
 > Topo sort: directed "depends on" + return an order; leftover nodes mean a cycle.
-
-### Loop in a two-way graph → union-find, not fast & slow
-❌ · last slip: picked fast & slow for the extra cable in a server tree
-
-- **Clue:** **two-way** edges, a tree plus one extra edge, "which edge makes the loop?". Union each edge; the first one whose ends already share a root is the extra one.
-- **Confusable:** fast & slow needs exactly **one next** per node (`f(x)`, a linked list). A graph node with several two-way edges has no single path to chase.
-
-> [!question]- Self-check: roads between towns are added one at a time. Report the first road that connects two towns that were already reachable from each other.
-> Union-find: undirected edges arriving + "already connected" check.
 
 ### Missed: "can you reach" + jump range → greedy
 ❌ ✅ · last slip: said "take the step closest to the end" (right pattern, wrong mechanic)
@@ -89,6 +81,7 @@ _Empty._
 
 ## Cleared
 
+- "Fewest moves / minutes", equal-cost moves → BFS shortest path · cleared 2026-12-20
 - "Gets stuck in a loop" + O(1) space → fast & slow (Floyd's) · cleared 2026-12-19
 - Fast & slow in disguise: array values point to indices → hidden linked list, Floyd's · cleared 2026-12-18
 - Heap vs sort: top k with k ≪ n → min-heap of size k, O(n log k) · cleared 2026-12-13
@@ -98,7 +91,6 @@ _Empty._
 - Two pointers vs sliding window · cleared 2026-12-09
 - Hash set vs two pointers: "in order" ≠ sorted · cleared 2026-12-09
 - `n ≤ 5 000` → O(n²) is fine · cleared 2026-12-09
-- Stack: give the clue (most recent / nesting) · cleared 2026-12-08
 
 ## Links
 

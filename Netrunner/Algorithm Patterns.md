@@ -69,6 +69,13 @@ Leetcode patterns that stuck: what each one is, when to reach for it, and the cl
 - **Not it:** a hash set of seen values works, but it's O(n) space. XOR only finds a duplicate that appears exactly twice with nothing missing.
 - **Time:** O(n), O(1) space.
 
+### BFS shortest path
+- **What:** a queue that explores one ring at a time. Ring `d` is everything exactly `d` steps away, so the first time you reach the target is the shortest path.
+- **When:** fewest steps in an **unweighted** grid or graph, where every move costs the same.
+- **Clues:** "fewest moves / steps / minutes", "minimum number of moves", equal-cost moves. The nodes can be cells, lock codes or words. Many starting points at once → put them all in the queue first (multi-source).
+- **Not it:** DFS and backtracking find *a* path, not the shortest. Different move costs → Dijkstra. Only "what's connected" → flood fill (either DFS or BFS).
+- **Time:** O(V + E), grid O(m·n).
+
 ## Notes
 
 - Read `n` first: up to ~5 000, O(n²) is fine. At 10⁵ and up you need O(n log n) or O(n). At 10⁹, O(log n).

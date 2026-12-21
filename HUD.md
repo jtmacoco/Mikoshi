@@ -42,9 +42,17 @@ if (page) {
 const QUIZ_DIR = "Mikoshi/Data Shards/Math Protocol/Daily Quiz";
 const quizPath = `${QUIZ_DIR}/${day}.md`;
 const quiz = dv.page(quizPath);
+// Audio runs (mathdrill) only write a row to the Mental Math Log, marked (Audio).
+const mathLog = app.vault.getAbstractFileByPath("Mikoshi/Data Shards/Math Protocol/Mental Math Log.md");
+const audioRow = mathLog && (await app.vault.cachedRead(mathLog)).split("\n")
+  .filter(l => l.startsWith(`| ${day} |`) && l.includes("(Audio)")).pop();
+const a = audioRow?.split("|").map(x => x.trim());
+const audioStatus = a ? `✓ ${a[3]} in ${a[4]}s` : null;
 if (quiz) {
   const status = quiz.quizCompleted ? `✓ ${quiz.quizScore} in ${quiz.quizTimeSec}s` : "not taken yet";
-  dv.paragraph(`🧮 ${dv.fileLink(quizPath, false, "Mental Math Quiz")} · ${status}`);
+  dv.paragraph(`🧮 ${dv.fileLink(quizPath, false, "Mental Math Quiz")} · ${status}${audioStatus ? ` · 🔊 Audio ${audioStatus}` : ""}`);
+} else if (audioStatus) {
+  dv.paragraph(`🧮 ${dv.fileLink("Mikoshi/Data Shards/Math Protocol/Mathdrill.md", false, "Mathdrill (Audio)")} · ${audioStatus}`);
 } else {
   const btn = dv.container.createEl("button", { text: "🧮 Start today's Mental Math Quiz" });
   btn.onclick = async () => {
