@@ -17,12 +17,12 @@ Study your level in [[Pattern Codex]], review [[Scanner Debrief]], then say **"j
 | Field | Value |
 |---|---|
 | Current level | 3 — Merc |
-| Sessions at this level | 3 |
-| Streak (≥80%) | 1 |
+| Sessions at this level | 4 |
+| Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 3 |
-| Total sessions | 11 |
-| Last session | [[2026-12-20 Scanner Quiz]] (83%) |
+| ⚡ Preview hits at level | 4 |
+| Total sessions | 12 |
+| Last session | [[2026-12-21 Scanner Quiz]] (61%) |
 
 | Say | Runs |
 |---|---|
@@ -38,12 +38,11 @@ Patterns or confusions I missed. An item clears after 2 ✅ in separate sessions
 
 | Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Loop in a two-way graph → union-find, not fast & slow | 3 | 3 | 0 | 2026-12-20 |
-| Missed: "every / all" + small n → backtracking | 3 | 2 | 1 | 2026-12-20 |
-| Missed: "connected groups" on a grid → flood fill | 3 | 2 | 1 | 2026-12-20 |
-| Missed: "A needs B" + return an order → topo sort | 3 | 1 | 1 | 2026-12-20 |
-| Missed: "can you reach" + jump range → greedy | 3 | 1 | 1 | 2026-12-19 |
-| Topo sort vs union-find: undirected + components → union-find | 3 | 1 | 1 | 2026-12-18 |
+| Loop in a two-way graph → union-find, not fast & slow | 3 | 4 | 1 | 2026-12-21 |
+| Missed: "connected groups" on a grid → flood fill | 3 | 3 | 0 | 2026-12-21 |
+| Missed: "every / all" + small n → backtracking | 3 | 3 | 0 | 2026-12-21 |
+| "Fewest / first to arrive" → BFS, not DFS | 3 | 3 | 0 | 2026-12-21 |
+| Missed: `n ≤ 20` → state the O(2ⁿ) budget | 3 | 1 | 0 | 2026-12-21 |
 
 ### Parked
 
@@ -112,6 +111,7 @@ Newest first. Full details live in [[Scanner Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-21 Scanner Quiz]] | 3 | 5.5 / 9 (61%) | none | Topo sort, greedy reach and topo vs union-find cleared; two-way "already connected" called greedy; "first to arrive" called DFS; board words and forests named DFS without the undo or the group clue; ⚡ 4 |
 | [[2026-12-20 Scanner Quiz]] | 3 | 7.5 / 9 (83%) | none | Fewest → BFS cleared; first ✅ on topo sort, flood fill and backtracking; two-way loop called fast & slow again (Q6, Q9); ⚡ 3/3 |
 | [[2026-12-19 Scanner Quiz]] | 3 | 4.5 / 9 (50%) | none | "Loop" → fast & slow cleared; first ✅ on fewest → BFS and reach → greedy; topo sort, flood fill and backtracking skipped; extra two-way edge called fast & slow |
 | [[2026-12-18 Scanner Quiz]] | 3 | 5.5 / 9 (61%) | none | First Merc session; union-find and fast & slow solid, "values → indices" cleared; "fewest" → BFS missed twice; backtracking and greedy missed |

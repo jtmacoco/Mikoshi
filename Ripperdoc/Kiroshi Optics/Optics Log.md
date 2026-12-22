@@ -29,3 +29,4 @@ One row per [[Hex Drill]] session, added automatically. Keep the table at the en
 | 2026-12-18 | 1     | 39/40 | 97%      | 1.91       | ✗    | h2b:3, h2b:4, b2h:5, h2b:7, h2b:D, h2b:E, h2b:C, h2b:9 |
 | 2026-12-19 | 1     | 39/40 | 97%      | 2.02       | ✗    | b2h:C, b2h:D, b2h:B, h2b:B, h2b:C, b2h:5, h2b:D, b2h:9 |
 | 2026-12-20 | 1 | 37/40 | 92% | 1.84 | ✗ | b2h:C, b2h:9, h2b:2, h2b:B, h2b:D, h2b:7, b2h:B, h2b:5 |
+| 2026-12-21 | 1 | 40/40 | 100% | 1.90 | ✗ | h2b:1, h2b:2, h2b:D, b2h:7, h2b:5, b2h:5, b2h:D, h2b:7 |

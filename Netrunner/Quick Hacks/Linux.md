@@ -206,6 +206,7 @@ created: 2026-08-15
 | `for f in *.txt; do echo "$f"; done` | Run a command on each matching file |
 | `for f in *.sh; do chmod +x "$f"; echo "$f"; done` | Several commands per file |
 | `while read -r line; do echo "$line"; done < hosts.txt` | Run a command on each line of a file |
+| `n=1; while [ $n -le 3 ]; do echo "$n"; ((n++)); done` | Counter loop (`((n++))` or `n=$((n + 1))`; bare `n++` is a command) |
 
 > Put `;` before `do` **and** before `done`. Read the variable with `$` and quote it: `"$f"`. Loops close with `done`, never `end`. In `while read`, `read` is the command `while` runs, and `< file` goes after `done`.
 
@@ -218,6 +219,7 @@ created: 2026-08-15
 | `[ -d build ] \|\| mkdir build` | One-line shortcut |
 | `ls /nope \|\| echo E && echo F` | Prints `E` then `F`: each `&&`/`\|\|` checks the status of whatever ran last |
 | `case "$x" in a\|b) …;; *) …;; esac` | Match one value against patterns |
+| `make; rc=$?` | Save the last command's exit code (0 = success); the next command overwrites it |
 | `ok() { [ -f "$1" ] && return 0; return 1; }; ok x && echo yes` | Function exit code: `return 0` = success, so `&&` runs |
 
 > `[` is a command, so it needs spaces inside. `if` closes with `fi`, `case` with `esac`, and loops with `done`. `;;` ends a `case` branch. In bash, 0 is true: `return` sets the code and prints nothing, `exit` ends the whole script.

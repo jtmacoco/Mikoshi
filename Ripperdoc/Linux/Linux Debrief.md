@@ -10,20 +10,20 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-20 Linux Quiz]]
+Built from: [[2026-12-21 Linux Quiz]]
 
 ## Focus
 
-1. `for f in *.c` loop over files ❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 🟡
-2. `a && b || c` ❌ ✅ 🟡 🟡 ✅ 🟡 🟡
-3. `((counter++))` 🟡 🟡 🟡 ✅ (one ✅ from clearing)
+1. `for f in *.c` loop over files ❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 🟡 🟡
+2. `a && b || c` ❌ ✅ 🟡 🟡 ✅ 🟡 🟡 ❌
+3. `"$@"` / `$#` ❌ ✅ ❌ 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Main track
 
 #### `for f in *.c; do …; done`: loop over files
-❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 🟡 · last slip: `include/$file` doubled the path (the glob already holds it)
+❌ 🟡 🟡 🟡 ❌ 🟡 🟡 ✅ 🟡 🟡 🟡 · last slip: `/arch/x86_64/*.asm`; the leading `/` starts at the filesystem root
 
 ```bash
 for f in *.c; do
@@ -32,18 +32,19 @@ done
 ```
 - The glob stays bare: `*.c`, not `'*.c'` or `*.c'`. Quoting it makes it literal text.
 - Close every quote. An open `'` or `"` makes bash wait at `>`.
-- `$f` already holds the full path: `include/*.h` gives `include/gdt.h`. Quote it: `"$f"`.
+- `$f` already holds the full path, so quote it: `"$f"`. No leading `/` on a path inside the project.
 
 > [!question]- Self-check: make every `.sh` file in this folder executable and print its name.
 > `for f in *.sh; do chmod +x "$f"; echo "$f"; done`
 
 #### `a && b || c`: run on success / run on failure
-❌ ✅ 🟡 🟡 ✅ 🟡 🟡 · last slip: `ls /nope || echo E && echo F`, missed the `E`
+❌ ✅ 🟡 🟡 ✅ 🟡 🟡 ❌ · last slip: missed `D` after `false || echo C && echo D`; added a `G` that `||` skips
 
 ```bash
 false && echo "A" || echo "B"            # B
 false || false && echo "E" || echo "F"   # F
 ls /nope || echo "E" && echo "F"        # E, then F (echo E succeeded)
+true || echo "E" && echo "F" || echo "G" # F only (echo F succeeded)
 ```
 - Each `&&` / `||` checks the status of whatever ran **last**. `&&` on success, `||` on failure.
 - A skipped command keeps the last status: `true || x && y` skips `x` and runs `y`.
@@ -53,7 +54,7 @@ ls /nope || echo "E" && echo "F"        # E, then F (echo E succeeded)
 > `B` (`echo A` is skipped, status stays 0, so `&& echo B` runs)
 
 #### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
-🟡 🟡 🟡 🟡 ✅ ❌ · last slip: skipped (`-ne 1` count check + `! -b` device check)
+🟡 🟡 🟡 🟡 ✅ ❌ 🟡 · last slip: `-n "$1"` (true when an argument *is* given) and `"…<image">` closed the quote early
 
 ```bash
 if [ $# -ne 1 ]; then
@@ -63,7 +64,7 @@ fi
 ```
 - `exit 1` ends the script. `return` only works inside a function.
 - `[` is a command: spaces inside both brackets, `[ "$#" -eq 0 ]`.
-- `!` flips a test: `[[ ! -d $1 ]]` = "not a directory".
+- `$# -ne 1` = "not exactly one". `-n "$1"` is true when it's set, so it's backwards.
 
 > [!info]- New to this?
 > A guard is an `if` at the top of a script that checks its input and quits early if the input is bad. The check is a test in `[ ]` or `[[ ]]`. `$#` is the argument count, `-eq`/`-ne` compare numbers, and `-f`/`-d`/`-b` ask "is this a file / directory / block device?". In the failure branch, print what went wrong, then `exit 1` so the caller knows the script failed. Shape: `if <bad>; then echo "…"; exit 1; fi`.
@@ -72,7 +73,7 @@ fi
 > `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 #### `find … -exec cmd {} \;`: run a command on each file found
-🟡 ❌ ❌ ❌ · last slip: `find build/ *.o -exec rm;`; no `-name`, no `{} \;`; said `rm -r` to batch · ⚡ preview
+🟡 ❌ ❌ ❌ ❌ · last slip: `-exec rm` with no `{} \;`; didn't say what `+` does · ⚡ preview
 
 ```bash
 find . -name "*.tmp" -exec rm {} \;   # one rm per file
@@ -85,8 +86,26 @@ find . -name "*.tmp" -delete          # built-in for this exact job
 > [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
 > `find src -name "*.c" -exec chmod 644 {} +`
 
+#### `case … esac`: match one value against patterns
+❌ ✅ ✅ ✅ ❌ 🟡 · last slip: unclosed quote, no `esac`, literal `<arg>` for `$1`
+
+```bash
+case "$1" in
+  build|b) echo "building" ;;
+  *)       echo "usage: build|clean" ;;
+esac
+```
+- `pattern)` then commands then `;;`. `|` = or. `*)` catch-all goes last.
+- Close with `esac`, not `done` or `fi`. Print the value with `$1`.
+
+> [!info]- New to this?
+> `case` compares one value against a list of glob patterns, top to bottom, and runs the first branch that matches. It's a tidier `if … elif … elif`. Patterns are globs, so `*.asm)` or `[Mm]akefile)` work. Every branch ends with `;;`, and the whole block ends with `esac` (case backwards), like `if`/`fi`.
+
+> [!question]- Self-check: print `asm` for `.asm` or `.S` files in `$f`, `other` for anything else.
+> `case "$f" in *.asm|*.S) echo asm ;; *) echo other ;; esac`
+
 #### `"$@"` / `$#`: a script's arguments
-❌ ✅ ❌ 🟡 · last slip: said a `"$@"` loop over `"release v2" kernel "x86 64"` prints 4 lines (it's 3)
+❌ ✅ ❌ 🟡 ✅ · last slip: said a `"$@"` loop over `"release v2" kernel "x86 64"` prints 4 lines (it's 3)
 
 ```bash
 for arg in "$@"; do
@@ -103,53 +122,39 @@ done
 > [!question]- Self-check: `./a.sh "one two" three`: what's `$#` and what's `$1`?
 > `2`, and `one two`
 
-#### `((counter++))`: math in bash
-🟡 🟡 🟡 ✅ · last slip: fixed `<` with `-le` (should be `-lt`) and left a bare `n++` again
+#### `${var}`: mark where a variable's name ends
+🟡 ❌ · last slip: said `"$arch_$ver"` and `"$arch-$ver"` print nothing (`64` and `x86-64`)
 
 ```bash
-counter=1
-while [ "$counter" -le 5 ]; do
-    echo "$counter"; ((counter++))
+arch=x86; ver=64
+echo "$arch_$ver"       # 64: $arch_ is unset, then $ver
+echo "${arch}_${ver}"   # x86_64
+echo "$arch-$ver"       # x86-64: - ends the name
+```
+- A name is letters, digits and `_`. Anything else (`-`, `.`, `/`) ends it.
+- Use braces when text sticks to the name: `"${f}.bak"`, `"${dir}_old"`.
+
+> [!question]- Self-check: `v=2; echo "kernel-v$v.0"` vs `echo "build$v_x"`?
+> `kernel-v2.0` (`.` ends the name), then `build` (`v_x` is unset)
+
+#### `while true; do …; break; done`: loop until something happens
+❌ 🟡 · last slip: `grep "BOOT OK"` with no file name, so grep waited on stdin
+
+```bash
+while true; do
+  if grep -q PANIC serial.log; then echo "kernel panic!"; break; fi
+  sleep 1
 done
 ```
-- Bare `counter++` → `command not found`, and the value never changes. Math only happens in `(( ))`.
-- `$(( ))` does the math and returns it: `total=$((a + b))`.
-- In `[ ]`, compare numbers with `-eq -le -lt …`. There, `<` is a redirect.
-
-> [!question]- Self-check: add 1 to `n` and print it, in one line.
-> `((n++)); echo "$n"` (or `n=$((n + 1)); echo "$n"`)
-
-#### `case … esac`: match one value against patterns
-❌ ✅ ✅ ✅ ❌ · last slip: skipped writing one from scratch
-
-```bash
-case "$1" in
-  build|b) echo "building" ;;
-  *)       echo "usage: build|clean" ;;
-esac
-```
-- `pattern)` then commands then `;;`. `|` = or. `*)` catch-all goes last.
-- Close with `esac`, not `done` or `fi`.
+- `while`/`if` run a command and check its exit code. `true` always succeeds; `1` isn't a command.
+- Test a command directly: `if grep -q PAT file`. The file name goes last, or grep reads stdin.
+- `break` leaves the loop. Every `if` needs its `fi`.
 
 > [!info]- New to this?
-> `case` compares one value against a list of glob patterns, top to bottom, and runs the first branch that matches. It's a tidier `if … elif … elif`. Patterns are globs, so `*.asm)` or `[Mm]akefile)` work. Every branch ends with `;;`, and the whole block ends with `esac` (case backwards), like `if`/`fi`.
+> `while CMD; do …; done` runs `CMD`, and if it exits 0 it runs the body, then repeats. `while true` never stops on its own, so you leave with `break` when the thing you're waiting for happens. `if` works the same way: it runs a command and branches on its exit code, so `grep -q` (silent, just sets the code) drops straight in. `until CMD` is the flip: loop while `CMD` fails.
 
-> [!question]- Self-check: print `asm` for `.asm` or `.S` files in `$f`, `other` for anything else.
-> `case "$f" in *.asm|*.S) echo asm ;; *) echo other ;; esac`
-
-#### `$?`: exit code of the last command
-🟡 ✅ 🟡 ✅ · last slip: wrote `code: user`; `$?` is never text
-
-```bash
-ls /nope; echo $?              # 2
-is_root || echo user; echo $?  # user, then 0 (echo succeeded)
-make; rc=$?                    # save it right away
-```
-- Always a number, from the **last** command only. 0 = success.
-- Any command after resets it, so save it in a variable first.
-
-> [!question]- Self-check: `false; echo "a"; echo $?` prints what?
-> `a`, then `0` (the `echo` succeeded)
+> [!question]- Self-check: wait until `build/kernel.bin` exists, then print `ready`.
+> `until [ -f build/kernel.bin ]; do sleep 1; done; echo ready`
 
 #### `uptime`: how long it's been up, and how busy
 ❌ 🟡 · last slip: `uptime -a` (there's no `-a`)
@@ -194,39 +199,6 @@ ls -d "$dir"   # ls gets 1 arg: my kernel → works
 > [!question]- Self-check: `f="old notes.txt"; rm $f`. What does `rm` try to delete?
 > Two files: `old` and `notes.txt`. Use `rm "$f"`.
 
-#### `${var}`: mark where a variable's name ends
-🟡 · last slip: said `"$name_v2"` prints literally (it's empty)
-
-```bash
-name=kernel
-echo "$name_v2"     # empty: reads a var called name_v2
-echo "${name}_v2"   # kernel_v2
-```
-- Double quotes still expand. Letters, digits and `_` after `$` all count as the name.
-- Use braces when text sticks to the name: `"${f}.bak"`, `"${dir}_old"`.
-
-> [!question]- Self-check: `v=2; echo "kernel-v$v.0"` vs `echo "build$v_x"`?
-> `kernel-v2.0` (`.` ends the name), then `build` (`v_x` is unset)
-
-#### `while true; do …; break; done`: loop until something happens
-❌ · last slip: `while 1`, `if [ grep … ]`, no `break`, no `fi`
-
-```bash
-while true; do
-  if grep -q PANIC serial.log; then echo "kernel panic!"; break; fi
-  sleep 1
-done
-```
-- `while`/`if` run a command and check its exit code. `true` always succeeds; `1` isn't a command.
-- Test a command directly: `if grep -q …`. `[ ]` is only for tests like `-f`, `-eq`.
-- `break` leaves the loop. Every `if` needs its `fi`.
-
-> [!info]- New to this?
-> `while CMD; do …; done` runs `CMD`, and if it exits 0 it runs the body, then repeats. `while true` never stops on its own, so you leave with `break` when the thing you're waiting for happens. `if` works the same way: it runs a command and branches on its exit code, so `grep -q` (silent, just sets the code) drops straight in. `until CMD` is the flip: loop while `CMD` fails.
-
-> [!question]- Self-check: wait until `build/kernel.bin` exists, then print `ready`.
-> `until [ -f build/kernel.bin ]; do sleep 1; done; echo ready`
-
 #### `cat > file <<EOF`: write several lines into a file
 ❌ · last slip: skipped · ⚡ preview
 
@@ -259,15 +231,41 @@ for i in $(seq 1 "$n"); do …; done     # variables: use seq
 > [!question]- Self-check: what does `seq 10 -2 4` print?
 > `10 8 6 4` (one per line; the step can be negative)
 
+#### `cp file{,.bak}`: back up a file in one short command
+❌ · last slip: typed the file name twice (`cp config.yml config.yml{,.bak}`) · ⚡ preview
+
+```bash
+cp config.yml{,.bak}   # → cp config.yml config.yml.bak
+mv config.yml{.bak,}   # → mv config.yml.bak config.yml (restore)
+mkdir -p src/{arch,lib}
+```
+- Braces expand into one word per item, each glued to the text around it.
+- An empty item (`{,.bak}`) gives the bare name. Write the name once.
+
+> [!question]- Self-check: what does `echo boot{,.asm,.o}` print?
+> `boot boot.asm boot.o`
+
+#### `for ((i=0; i<5; i++))`: C-style counting loop
+❌ ✅ · last slip: wrote Python's `range(0..4)`
+
+```bash
+for ((i=0; i<5; i++)); do
+    echo "$i"
+done   # 0 1 2 3 4
+```
+- Double parentheses, `;` between the three parts. Bash has no `range()`.
+- Inside `(( ))`, no `$` is needed and `<` compares numbers.
+
+> [!question]- Self-check: print 10, 8, 6, 4, 2 with a C-style loop.
+> `for ((i=10; i>0; i-=2)); do echo "$i"; done`
+
 ### Kernel track
 
 No sessions yet.
 
 ## Parked
 
-- `cp file{,.bak}`: each brace item glues to the name; empty item = bare name · parked 2026-12-20
 - `sed -i 's/old/new/g' file`: script in quotes first, file last; `-i` edits in place · parked 2026-12-20
-- `for ((i=0; i<5; i++))`: C-style needs double parentheses; no `range()` · parked 2026-12-20
 - `greet() { …; }`: `()` stays empty, args are `$1`…; call it with no parentheses · parked 2026-12-18
 - `"$i"` / `"${i}"`: braces go after the `$`; `$1` is the script's first argument · parked 2026-12-18
 - `awk '{print $2}'`: program in single quotes so the shell leaves `$2` alone · parked 2026-12-13
@@ -295,6 +293,8 @@ No sessions yet.
 
 ## Cleared
 
+- `((counter++))`: math only happens in `(( ))`; `-le`/`-lt` for numbers in `[ ]` · cleared 2026-12-21
+- `$?`: exit code of the last command, always a number; 0 = success · cleared 2026-12-21
 - `$(cmd)`: runs a command and drops its output in place; `wc -l < file` for a bare count · cleared 2026-12-20
 - `return 0` = success: 0 is true, `return` prints nothing, `exit` ends the script · cleared 2026-12-17
 - `while read -r line; do …; done < file`: loop over lines · cleared 2026-12-17
@@ -303,8 +303,6 @@ No sessions yet.
 - `kill` / `kill -9`: SIGTERM 15 vs SIGKILL 9 · cleared 2026-12-09
 - `du -sh * | sort -h | tail` · cleared 2026-12-09
 - `tar -xzf … -C dir` · cleared 2026-12-06
-- `pgrep` · cleared 2026-12-02
-- `Ctrl+Z` → `jobs` → `fg` · cleared 2026-12-01
 
 ## Links
 

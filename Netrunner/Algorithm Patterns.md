@@ -76,6 +76,20 @@ Leetcode patterns that stuck: what each one is, when to reach for it, and the cl
 - **Not it:** DFS and backtracking find *a* path, not the shortest. Different move costs → Dijkstra. Only "what's connected" → flood fill (either DFS or BFS).
 - **Time:** O(V + E), grid O(m·n).
 
+### Topological sort
+- **What:** order the nodes of a **directed** graph so every edge `a → b` has `a` first. Kahn's: queue every node with in-degree 0, pop one, lower its neighbors' in-degrees, and repeat. Nodes left over mean there's a cycle.
+- **When:** dependencies, prerequisites, build or install order, "is it possible to finish them all?".
+- **Clues:** "A needs B first", "must be compiled / taken / installed before", "return a valid order", "is there a circular dependency?".
+- **Not it:** two-way edges or "how many groups" is union-find, which ignores direction. "Every possible order" is backtracking.
+- **Time:** O(V + E).
+
+### Greedy (farthest reach)
+- **What:** one pass that keeps a best-so-far and never undoes a choice. For jump problems: `reach = max(reach, i + jump[i])`, stuck if `i > reach`. For min jumps, count a jump each time `i` passes the end of the current range.
+- **When:** the locally best move is always safe, for example "can you reach the end?" with a range from each spot, or interval scheduling sorted by end.
+- **Clues:** "can you reach", "minimum jumps", a range or fuel from each position, "most non-overlapping", one pass with a running max.
+- **Not it:** the ranges don't add up, so prefix sum doesn't apply. DP works but is O(n²). If a local choice can lose (coins 1, 3, 4 for 6), use DP. Gas station: when the tank goes negative, move the start to `i + 1`.
+- **Time:** O(n), or O(n log n) if you sort first.
+
 ## Notes
 
 - Read `n` first: up to ~5 000, O(n²) is fine. At 10⁵ and up you need O(n log n) or O(n). At 10⁹, O(log n).

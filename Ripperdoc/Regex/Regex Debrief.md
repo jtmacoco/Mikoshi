@@ -10,32 +10,67 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Regex/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-20 Regex Quiz]]
+Built from: [[2026-12-21 Regex Quiz]]
 
 ## Focus
 
-1. Syslog day padding ❌ ❌ 🟡 ❌ ❌ 🟡
-2. `*`: zero or more ❌
-3. `\d` in GNU `grep -E` ❌ ✅ (one ✅ from clearing)
+1. Syslog day padding ❌ ❌ 🟡 ❌ ❌ 🟡 ❌
+2. `\d` in GNU `grep -E` ❌ ✅ 🟡
+3. `*`: zero or more ❌ ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Syslog day padding
-❌ ❌ 🟡 ❌ ❌ 🟡 · last slip: `" Dec +1 …"`, a leading space before `Dec`, so 0 lines
+❌ ❌ 🟡 ❌ ❌ 🟡 ❌ · last slip: skipped the `Dec  2` count
 
 ```
-grep -Ec '^Dec  1 .*Failed password' auth.log   # → 5
-grep -Ec '^Dec +1 .*Failed password' auth.log   # → 5, ` +` eats the padding
-grep -Ec ' Dec +1 .*Failed password' auth.log   # → 0, nothing comes before "Dec"
+grep -Ec '^Dec  2 ' auth.log    # → 4
+grep -Ec '^Dec +2 ' auth.log    # → 4, ` +` eats the padding
+grep -Ec ' Dec +2 ' auth.log    # → 0, nothing comes before "Dec"
 ```
-- Syslog pads one-digit days: `Dec  1` (two spaces), `Dec 12` (one).
+- Syslog pads one-digit days: `Dec  2` (two spaces), `Dec 12` (one).
 - Lines *start* with "Dec". Anchor with `^`, don't put a space in front.
+- A space after the day keeps `Dec  20`–`29` out.
+
+> [!info]- New to this?
+> Syslog keeps the day two characters wide so the columns line up. Days 1–9 get a space in front of them: "Dec" + space + pad space + "2". Day 12 needs no pad: "Dec" + space + "12".
+>
+> | Day | Looks like | Pattern |
+> |---|---|---|
+> | 2 | `Dec··2·03:14` | `^Dec  2 ` or `^Dec +2 ` |
+> | 12 | `Dec·12·22:10` | `^Dec 12 ` |
+>
+> Build it left to right: `^` (line start), `Dec`, the spaces, the day, then one space. Add `-c` to count instead of print.
 
 > [!question]- Self-check: why does `grep -E '^Dec 2' auth.log` print nothing?
 > The real lines read "Dec␣␣2". After "Dec␣" the next character is a second space, not "2".
 
+### `\d` in GNU `grep -E`
+❌ ✅ 🟡 · last slip: said `^id=\d{3}$` errors out; it quietly matches "id=ddd"
+
+```
+grep -E 'v[0-9]'   ✅ "v7"
+grep -E 'v\d'      ✅ "vd" (!)   ❌ "v7"
+```
+- GNU `grep -E` warns "stray \ before d" and then matches a plain "d". It doesn't fail.
+- Use `[0-9]`. `\d` is fine in `grep -P`, `rg` and Python.
+
+> [!question]- Self-check: in GNU `grep -E`, which line does `^x\d{2}$` match, "x42" or "xdd"?
+> "xdd". `\d` is a plain "d" there, so `\d{2}` = "dd".
+
+### `grep -o` keeps going after a match
+🟡 · last slip: said "5, 12" for `[0-9]{1,2}` on 'x5 y123', missed the "3"
+
+```bash
+grep -Eo '[0-9]{1,2}' <<< 'x5 y123'   # 5, 12, 3
+```
+- After a match, grep goes on from where it stopped. A leftover that fits makes its own match.
+
+> [!question]- Self-check: what does `grep -Eo '[a-z]{1,3}' <<< 'hello'` print?
+> `hel` and `lo`. "lo" is 2 letters, which fits `{1,3}`.
+
 ### `*`: zero or more
-❌ · last slip: picked "gool!" and "goal" for `^go*l$`, the exact non-matches
+❌ ✅ · last slip: picked "gool!" and "goal" for `^go*l$`, the exact non-matches
 
 ```
 ^go*l$   ✅ "gl" "gol" "goool"   ❌ "goal" "gool!"
@@ -47,7 +82,7 @@ grep -Ec ' Dec +1 .*Failed password' auth.log   # → 0, nothing comes before "D
 > Yes. `b*` allows zero b's. It also matches "ab" but not "abc".
 
 ### `grep -o` prints only the match
-❌ · last slip: said "b42", "c2077" for a digits-only pattern
+❌ ✅ · last slip: said "b42", "c2077" for a digits-only pattern
 
 ```bash
 grep -Eo '[0-9]+' <<< 'b42 c7'    # 42 and 7, one per line
@@ -59,7 +94,7 @@ grep -Eo '[0-9]+' <<< 'b42 c7'    # 42 and 7, one per line
 > `id=7`. Only the matched part, not "x" or "y".
 
 ### `{n,m}` stops at m
-❌ · last slip: let `{2,3}` take all four digits of "2077"
+❌ ✅ · last slip: let `{2,3}` take all four digits of "2077"
 
 ```bash
 grep -Eo '[0-9]{2,3}' <<< 'a7 b42 c2077'   # 42, 207 (the lone 7 is too short)
@@ -69,49 +104,14 @@ grep -Eo '[0-9]{2,3}' <<< 'a7 b42 c2077'   # 42, 207 (the lone 7 is too short)
 > [!question]- Self-check: what does `grep -Eo '[0-9]{2}' <<< '12345'` print?
 > `12` and `34`. The last "5" is alone, so it doesn't match.
 
-### `\d` in GNU `grep -E`
-❌ ✅ · last slip: wrote `10:\d\d` in a `grep -E` command
-
-```
-grep -E 'v[0-9]'   ✅ "v7"
-grep -E 'v\d'      ✅ "vd" (!)   ❌ "v7"
-```
-- GNU `grep -E` warns "stray \ before d" and matches a plain "d". Use `[0-9]`.
-- `\d` is fine in `grep -P`, `rg` and Python.
-
-> [!question]- Self-check: how many lines does `grep -E '\d\d:' auth.log` print?
-> Zero. It looks for the text "dd:", which never appears.
-
-### "Ends with" keeps `$`
-🟡 ✅ · last slip: fixed `^[0-9][0-9]$` by dropping both anchors
-
-```
-[0-9][0-9]$    ✅ "port 22" "id 07"   ❌ "22 ports" "port 2"
-^[0-9][0-9]$   ✅ "22"                ❌ "port 22"
-```
-- `^…$` = the whole line is exactly that, not "starts and ends with".
-- Starts with → `^` only. Ends with → `$` only. Exactly → both.
-
-> [!question]- Self-check: write "line ends with .log".
-> `\.log$`. No `^`, and the dot is escaped.
-
-### `$` = very end of the line
-🟡 ✅ · last slip: said `ok$` prints "ok " (trailing space)
-
-```
-ok$   ✅ "ok" "book"   ❌ "ok " "ok!"
-```
-- `$` sits after the **last** character. A trailing space is a character, so it blocks the match.
-
-> [!question]- Self-check: does `^id\d$` match "id7 " (trailing space)?
-> No. After "7" comes a space, not the end of the line.
-
 ## Parked
 
 _Empty._
 
 ## Cleared
 
+- "Ends with" = `$` only; `^…$` = whole line (`[0-9][0-9]$` hits "port 22") · cleared 2026-12-21
+- `$` = after the last char; a trailing space blocks it (`ok$` misses "ok ") · cleared 2026-12-21
 - A set is one char (`[0-59]` = 0–5 or 9, not "0 to 59") · cleared 2026-12-20
 - `+` repeats only the char before it (`^ha+$` hits "haaa", not "haha") · cleared 2026-12-19
 - `\w` = letters, digits, `_` only (`a\wb` misses "a-b", "a b") · cleared 2026-12-19
@@ -120,8 +120,6 @@ _Empty._
 - "Exactly" = wrap in `^…$` (`^port[0-9]$` rejects "port12") · cleared 2026-12-18
 - "Anything except x" = `[^x]` (`c[^o]t` hits "c t", not "cot") · cleared 2026-12-13
 - Ranges include both ends (`v[0-9]` hits "v0") · cleared 2026-12-10
-- Match anywhere in the line (`a.e` hits "area") · cleared 2026-12-09
-- `-i` ignores case only (`run` ≠ "Ruin") · cleared 2026-12-09
 
 ## Links
 

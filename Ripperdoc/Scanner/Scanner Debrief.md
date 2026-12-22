@@ -10,70 +10,61 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Scanner/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-20 Scanner Quiz]]
+Built from: [[2026-12-21 Scanner Quiz]]
 
 ## Focus
 
-1. Loop in a two-way graph → union-find, not fast & slow ❌ ❌ 🟡
-2. Missed: "every / all" + small n → backtracking ❌ ✅ ❌ ✅ (one ✅ from clearing)
-3. Missed: "connected groups" on a grid → flood fill ❌ 🟡 ✅ (one ✅ from clearing)
+1. Loop in a two-way graph → union-find, not fast & slow ❌ ❌ 🟡 ❌ ✅ (one ✅ from clearing)
+2. Missed: "connected groups" on a grid → flood fill ❌ 🟡 ✅ 🟡
+3. Missed: "every / all" + small n → backtracking ❌ ✅ ❌ ✅ 🟡
 
 ## Notes
 
 ### Loop in a two-way graph → union-find, not fast & slow
-❌ ❌ 🟡 · last slip: fast & slow for the extra cable again; "two pointers" for friend circles
+❌ ❌ 🟡 ❌ ✅ · last slip: "can the rides already reach each other" read as greedy reach
 
-- **Clue:** **two-way** edges, a tree plus one extra edge, "which edge makes the loop?". Union each edge; the first one whose ends already share a root is the extra one.
-- **Confusable:** fast & slow needs exactly **one next** per node (`f(x)`, a linked list). A graph node with several two-way edges has no single path to chase.
-- Before picking fast & slow, ask: does each node point to exactly one next? No → union-find.
+- **Clue:** **two-way** edges, a tree plus one extra edge, "is this edge wasted / already connected?". Union each edge. If both ends already share a root, that's the extra edge.
+- **Confusable:** fast & slow needs exactly **one next** per node. Greedy "reach" needs a jump range from each spot. "Already connected" is about groups, so neither fits.
+- Before picking: does each node have one next? Is there a range to jump? No to both → union-find.
 
-> [!question]- Self-check: a club's two-way "buddy" links once formed a tree; one extra link was added. Which link closes the loop?
-> Union-find: two-way links + the first link whose ends already share a root.
-
-### Missed: "every / all" + small n → backtracking
-❌ ✅ ❌ ✅ · last slip: gave the 2ⁿ budget only after a follow-up
-
-- **Clue:** "list **every** hand / order / subset / arrangement" plus a tiny `n` (≤ 20, often ≤ 10). Choose, recurse, undo. The noun changes (subsets, orders, hands), but "every" + small `n` doesn't.
-- **Confusable:** "distinct" describes the input, so it isn't a hash set clue. Topo sort gives *one* order from directed rules. "Every" order means backtracking.
-
-> [!question]- Self-check: place 6 guests around a table so no two rivals sit side by side. Return every seating.
-> Backtracking: "every" + `n = 6`. Seat one guest at a time, prune rival neighbors, undo.
+> [!question]- Self-check: two-way roads open one at a time between towns. After each one, say whether it connected two towns that were already linked.
+> Union-find: undirected edges arriving + "already in the same group?".
 
 ### Missed: "connected groups" on a grid → flood fill
-❌ 🟡 ✅ · last slip: said the oil-field count "doesn't use BFS" (flood fill can be BFS)
+❌ 🟡 ✅ 🟡 · last slip: said "check every possible path" for the biggest forest
 
-- **Clue:** a grid of cells, and the question is about **connected groups**: count them, size them, or flip the ones that don't touch the border. DFS/BFS from each unvisited cell and mark what you reach.
-- **Confusable:** BFS shortest path asks for the **fewest** steps. Flood fill only asks what's connected, and BFS or DFS both work. For "surrounded" problems, start the fill from the border.
+- **Clue:** a grid of cells and a question about **connected groups**: count them, size them (biggest one), or flip the ones that don't touch the border. Fill from each unvisited cell and **mark it for good**.
+- **Confusable:** "every path" is backtracking, which is exponential on a big grid. Flood fill visits each cell once. BFS shortest path is for **fewest** steps.
 
-> [!question]- Self-check: a satellite map of land and water. Mark every lake that doesn't touch the map's edge.
-> Flood fill: connected water cells. Fill from the edge water first; whatever is left unmarked is an enclosed lake.
+> [!question]- Self-check: a parking-lot map of taken and free spots. What's the largest block of free spots that share sides?
+> Flood fill: connected free cells. Size each group once, keep the max.
 
-### Missed: "A needs B" + return an order → topo sort
-❌ ✅ · last slip: said "DFS through the graph", then skipped
+### Missed: "every / all" + small n → backtracking
+❌ ✅ ❌ ✅ 🟡 · last slip: board words called flood fill, missing the unmark step
 
-- **Clue:** one-way "A needs B first" pairs (prerequisites, recipes, builds), and the question asks for a **valid order** or "is it possible?". Kahn's: start from in-degree 0, peel them off. Leftover nodes = cycle.
-- **Confusable:** plain DFS only visits. To get an order you need post-order + reverse, which *is* topo sort, so name it. Union-find ignores direction.
+- **Clue:** "list **every** subset / order / word / arrangement" + a tiny `n` (or a tiny board). Choose, recurse, **undo**. On a grid, "no cell reused *in the same word*" means you unmark the cell on the way back.
+- **Confusable:** flood fill marks a cell once and never frees it, which works for groups but not for paths. Topo sort gives *one* order. "Every" order means backtracking.
 
-> [!question]- Self-check: packages list which other packages they depend on. Print an install order, or report a circular dependency.
-> Topo sort: directed "depends on" + return an order; leftover nodes mean a cycle.
+> [!question]- Self-check: on a 5 × 5 maze, list every path from the top-left to the bottom-right that never steps on the same cell twice.
+> Backtracking: "every path" + a tiny grid. Mark, recurse, unmark.
 
-### Missed: "can you reach" + jump range → greedy
-❌ ✅ · last slip: said "take the step closest to the end" (right pattern, wrong mechanic)
+### "Fewest / first to arrive" → BFS, not DFS
+🟡 ❌ ✅ ✅ ❌ · last slip: DFS for "minutes until the first scout reaches each cell"
 
-- **Clue:** each spot gives a range you can jump from it, and the question is "can you reach the end?" (or the fewest jumps). Track the farthest reach in one pass. Don't pick steps.
-- **Confusable:** the ranges don't add up, so prefix sum doesn't apply. DP works but takes O(n²) when greedy takes O(n).
+- **Clue:** "how many minutes / steps until …", "first to reach", "fewest moves", and every move costs the same. Many starting points → all of them go in the queue at the start (multi-source).
+- **Confusable:** DFS answers *can* it be reached, not *how soon*. It may follow a long path first. BFS goes out in rings, so the first time it reaches a cell is the shortest.
 
-> [!question]- Self-check: platforms in a row, and from platform `i` you can leap up to `h[i]` ahead. Can you get from the first to the last?
-> Greedy: keep `reach = max(reach, i + h[i])`. It's stuck if `i > reach`.
+> [!question]- Self-check: several fires start at once on a forest grid and spread one cell a minute. When does each tree catch fire?
+> Multi-source BFS: "when" + equal-cost spread from many starts.
 
-### Topo sort vs union-find: undirected + components → union-find
-❌ ✅ · last slip: picked topo sort for two-way cables and "how many networks"
+### Missed: `n ≤ 20` → state the O(2ⁿ) budget
+🟡 · last slip: named backtracking for `n ≤ 16` but no time budget
 
-- **Clue:** **two-way** edges arriving one at a time, plus "how many groups / are these connected?". Each edge is a `union(a, b)`. The count drops by 1 whenever a union joins two groups.
-- **Confusable:** topo sort needs **directed** edges and answers "in what order?". Prerequisites are one-way, not two-way.
+- **Clue:** `n ≤ 20` → 2ⁿ ≈ 10⁶, fine. `n ≤ 10–12` → n! is fine. Say the budget first, then the pattern.
+- **Confusable:** a constraints question isn't answered by the pattern alone. The budget *is* the answer, and it justifies the pattern.
 
-> [!question]- Self-check: friend requests come in as pairs (a, b). After each one, how many separate friend circles are there?
-> Union-find: undirected pairs arriving one at a time + count components.
+> [!question]- Self-check: `n ≤ 11` and you must try every ordering of the items. What budget?
+> O(n!): 11! ≈ 4 × 10⁷, which is OK → permutations via backtracking.
 
 ## Parked
 
@@ -81,7 +72,9 @@ _Empty._
 
 ## Cleared
 
-- "Fewest moves / minutes", equal-cost moves → BFS shortest path · cleared 2026-12-20
+- "A needs B" + return an order → topo sort · cleared 2026-12-21
+- "Can you reach" + jump range → greedy, track the farthest reach · cleared 2026-12-21
+- Topo sort vs union-find: directed order → topo sort, undirected groups → union-find · cleared 2026-12-21
 - "Gets stuck in a loop" + O(1) space → fast & slow (Floyd's) · cleared 2026-12-19
 - Fast & slow in disguise: array values point to indices → hidden linked list, Floyd's · cleared 2026-12-18
 - Heap vs sort: top k with k ≪ n → min-heap of size k, O(n log k) · cleared 2026-12-13
@@ -89,8 +82,6 @@ _Empty._
 - Tree DFS vs BFS: "per layer" → BFS · cleared 2026-12-13
 - "Longest substring" → contiguous → sliding window · cleared 2026-12-12
 - Two pointers vs sliding window · cleared 2026-12-09
-- Hash set vs two pointers: "in order" ≠ sorted · cleared 2026-12-09
-- `n ≤ 5 000` → O(n²) is fine · cleared 2026-12-09
 
 ## Links
 

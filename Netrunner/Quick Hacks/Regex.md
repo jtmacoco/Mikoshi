@@ -27,6 +27,7 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 | Any non-space char | `x\Sy` | `x.y` | `\S` rejects whitespace; `.` also hits "x y" |
 | One or more of a char | `^ha+$` | `ha+` to mean "haha" | `+` repeats only the char before it: "haaa". Use `(ha)+` for "haha" |
 | One char from a short list | `^[1-37]$` | `[0-59]` to mean "0 to 59" | A set is always one char: here 1–3 or 7. For 00–59 use `[0-5][0-9]` |
+| Line ends with X | `\.log$` | `\.log` | Without `$` it also hits "app.log.bak". Ends with = `$` only. `$` sits after the last char, so a trailing space blocks it: `ok$` misses "ok " |
 | A syslog day | `^Dec +1 ` | `Dec 1` | Syslog pads one-digit days (`Dec  1`). ` +` takes any padding, `^` anchors to the line start, and the trailing space stops "Dec 12" |
 
 ## Code / Snippets
