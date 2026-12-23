@@ -34,7 +34,7 @@ Study your level in [[Pattern Codex]], review [[Scanner Debrief]], then say **"j
 
 ## Review Queue
 
-Patterns or confusions I missed. An item clears after 2 ✅ in separate sessions.
+Patterns or confusions I missed. An item clears after 3 ✅ in separate sessions, with the third at least 7 days after the second.
 
 | Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|

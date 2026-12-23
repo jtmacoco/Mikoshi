@@ -116,7 +116,7 @@ Score = points ÷ graded questions. Leave ⚡ Preview out of the promotion score
 ### Review queue rules
 
 - Every ❌ or 🟡 adds an entry. Log it as the **confusion**, not the problem: "Two pointers vs sliding window", or "Missed: `n ≤ 20` → backtracking".
-- An item leaves the queue after I get it ✅ **twice** in separate sessions.
+- An item leaves the queue after I get it ✅ **three times** in separate sessions, with the third at least 7 days after the second.
 - Cap the queue at 15 items. On overflow, move the least-missed items to **Parked** under the queue. Keep their history and never drop them.
 - When the queue has room again, bring parked items back in, most-missed first.
 

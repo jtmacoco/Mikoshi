@@ -18,12 +18,12 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 |---|---|
 | Current level | 4 — Merc |
 | Current lesson | [[L4 Repeats]] |
-| Sessions at this level | 2 |
+| Sessions at this level | 3 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 2 |
-| Total sessions | 12 |
-| Last session | [[2026-12-21 Regex Quiz]] (78%) |
+| ⚡ Preview hits at level | 3 |
+| Total sessions | 13 |
+| Last session | [[2026-12-22 Regex Quiz]] (72%) |
 
 | Say | Runs |
 |---|---|
@@ -39,12 +39,11 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Syslog pads days: `^Dec  2` (two spaces, starts with `^`, not a leading space) | 3 | 7 | 0 | 2026-12-21 |
-| `\d` in GNU `grep -E` quietly matches "d" (`\d{3}` = "ddd"); use `[0-9]` | 3 | 2 | 0 | 2026-12-21 |
-| `grep -o` keeps going after a match (`[0-9]{1,2}` on "123" → "12", "3") | 4 | 1 | 0 | 2026-12-21 |
-| `*` = zero or more of the one char before it (`^go*l$` hits "gl", not "goal") | 4 | 1 | 1 | 2026-12-21 |
-| `grep -o` prints only the matched part ("42", not "b42") | 4 | 1 | 1 | 2026-12-21 |
-| `{n,m}` stops at m (`[0-9]{2,3}` on "2077" → "207") | 4 | 1 | 1 | 2026-12-21 |
+| Syslog pads days: `^Dec  2` (two spaces, starts with `^`, not a leading space) | 3 | 8 | 0 | 2026-12-22 |
+| `\d` in GNU `grep -E` quietly matches "d" (`\d{3}` = "ddd"); use `[0-9]` | 3 | 3 | 0 | 2026-12-22 |
+| A literal dollar sign is `\$`; a bare `$` is the line end (`^$\d+` matches nothing) | 4 | 1 | 0 | 2026-12-22 |
+| Required parts can't use `?` or `*` (`\.?\d*` lets "12" through; use `\.\d{2}`) | 4 | 1 | 0 | 2026-12-22 |
+| `grep -o` keeps going after a match (`[0-9]{1,2}` on "123" → "12", "3") | 4 | 1 | 1 | 2026-12-22 |
 
 ### Parked
 
@@ -125,6 +124,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-22 Regex Quiz\|2026-12-22]] | 4 | 6.5 / 9 (72%) | none | Cleared `*`, `-o` and `{n,m}`; `\$` unescaped, `\d` = "d" again, syslog command incomplete |
 | [[2026-12-21 Regex Quiz\|2026-12-21]] | 4 | 7 / 9 (78%) | none | `*` fixed; cleared both `$` items; `-o` leftover and `\d` = "d" slipped; skipped syslog |
 | [[2026-12-20 Regex Quiz\|2026-12-20]] | 4 | 6.5 / 9 (72%) | none | First L4 run; `?` `+` clean, `*` and `-o` missed; syslog padding nearly there |
 | [[2026-12-19 Regex Quiz\|2026-12-19]] | 3 | 7.5 / 9 (83%) | ⬆️ to 4 | Cleared `+`, `\w`, `\S`; syslog single space a 5th time |

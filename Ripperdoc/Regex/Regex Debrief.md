@@ -10,27 +10,28 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Regex/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-21 Regex Quiz]]
+Built from: [[2026-12-22 Regex Quiz]]
 
 ## Focus
 
-1. Syslog day padding ❌ ❌ 🟡 ❌ ❌ 🟡 ❌
-2. `\d` in GNU `grep -E` ❌ ✅ 🟡
-3. `*`: zero or more ❌ ✅ (one ✅ from clearing)
+1. Syslog day padding ❌ ❌ 🟡 ❌ ❌ 🟡 ❌ ❌
+2. `\d` in GNU `grep -E` ❌ ✅ 🟡 🟡
+3. `grep -o` keeps going after a match 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Syslog day padding
-❌ ❌ 🟡 ❌ ❌ 🟡 ❌ · last slip: skipped the `Dec  2` count
+❌ ❌ 🟡 ❌ ❌ 🟡 ❌ ❌ · last slip: spacing right, but wrong day, no `.*Accepted`, no file name
 
 ```
 grep -Ec '^Dec  2 ' auth.log    # → 4
 grep -Ec '^Dec +2 ' auth.log    # → 4, ` +` eats the padding
 grep -Ec ' Dec +2 ' auth.log    # → 0, nothing comes before "Dec"
+grep -E '^Dec +1 .*Accepted' auth.log   # prints 2 logins
 ```
 - Syslog pads one-digit days: `Dec  2` (two spaces), `Dec 12` (one).
 - Lines *start* with "Dec". Anchor with `^`, don't put a space in front.
-- A space after the day keeps `Dec  20`–`29` out.
+- Then finish the job: a space after the day (`1 ` keeps "Dec 12" out), `.*word` to filter, the file name.
 
 > [!info]- New to this?
 > Syslog keeps the day two characters wide so the columns line up. Days 1–9 get a space in front of them: "Dec" + space + pad space + "2". Day 12 needs no pad: "Dec" + space + "12".
@@ -46,7 +47,7 @@ grep -Ec ' Dec +2 ' auth.log    # → 0, nothing comes before "Dec"
 > The real lines read "Dec␣␣2". After "Dec␣" the next character is a second space, not "2".
 
 ### `\d` in GNU `grep -E`
-❌ ✅ 🟡 · last slip: said `^id=\d{3}$` errors out; it quietly matches "id=ddd"
+❌ ✅ 🟡 🟡 · last slip: said `^port \d+$` fails; it prints "port d" and "port ddd"
 
 ```
 grep -E 'v[0-9]'   ✅ "v7"
@@ -58,8 +59,33 @@ grep -E 'v\d'      ✅ "vd" (!)   ❌ "v7"
 > [!question]- Self-check: in GNU `grep -E`, which line does `^x\d{2}$` match, "x42" or "xdd"?
 > "xdd". `\d` is a plain "d" there, so `\d{2}` = "dd".
 
+### `\$`: a literal dollar sign
+❌ · last slip: wrote `^$\d+` for a price, which matches nothing
+
+```
+^\$\d+$   ✅ "$5" "$12"   ❌ "5"
+^$\d+$    ❌ everything
+```
+- A bare `$` is always the end of the line, so nothing can come after it.
+
+> [!question]- Self-check: which pattern finds a line that ends in a dollar sign?
+> `\$$`. The first is the character, the second is the anchor.
+
+### Required parts: no `?` or `*`
+❌ · last slip: used `\.?\d*` for cents, which lets "$12" and "$12.5" through
+
+```
+^\d+\.\d{2}$   ✅ "12.50"   ❌ "12" "12.5"
+^\d+\.?\d*$    ✅ "12.50" "12" "12.5"
+```
+- `?` and `*` both allow zero, so that part can be missing.
+- Must be there: no repeat, `+` or `{n}`. Check your pattern against the should-NOT list.
+
+> [!question]- Self-check: does `^v\d+\.?\d*$` match "v2"?
+> Yes. The dot and the last digits are both optional.
+
 ### `grep -o` keeps going after a match
-🟡 · last slip: said "5, 12" for `[0-9]{1,2}` on 'x5 y123', missed the "3"
+🟡 ✅ · last slip: said "5, 12" for `[0-9]{1,2}` on 'x5 y123', missed the "3"
 
 ```bash
 grep -Eo '[0-9]{1,2}' <<< 'x5 y123'   # 5, 12, 3
@@ -69,47 +95,15 @@ grep -Eo '[0-9]{1,2}' <<< 'x5 y123'   # 5, 12, 3
 > [!question]- Self-check: what does `grep -Eo '[a-z]{1,3}' <<< 'hello'` print?
 > `hel` and `lo`. "lo" is 2 letters, which fits `{1,3}`.
 
-### `*`: zero or more
-❌ ✅ · last slip: picked "gool!" and "goal" for `^go*l$`, the exact non-matches
-
-```
-^go*l$   ✅ "gl" "gol" "goool"   ❌ "goal" "gool!"
-```
-- `*` repeats only the one char before it, and zero counts.
-- `*` isn't a glob. It never means "anything" on its own. That's `.*`.
-
-> [!question]- Self-check: does `^ab*$` match "a"?
-> Yes. `b*` allows zero b's. It also matches "ab" but not "abc".
-
-### `grep -o` prints only the match
-❌ ✅ · last slip: said "b42", "c2077" for a digits-only pattern
-
-```bash
-grep -Eo '[0-9]+' <<< 'b42 c7'    # 42 and 7, one per line
-```
-- `-o` prints just the characters the pattern matched, one match per line.
-- If the pattern has no letters, the output has no letters.
-
-> [!question]- Self-check: what does `grep -Eo 'id=[0-9]+' <<< 'x id=7 y'` print?
-> `id=7`. Only the matched part, not "x" or "y".
-
-### `{n,m}` stops at m
-❌ ✅ · last slip: let `{2,3}` take all four digits of "2077"
-
-```bash
-grep -Eo '[0-9]{2,3}' <<< 'a7 b42 c2077'   # 42, 207 (the lone 7 is too short)
-```
-- `{2,3}` = at least 2, at most 3. Leftovers start a new match only if they're long enough.
-
-> [!question]- Self-check: what does `grep -Eo '[0-9]{2}' <<< '12345'` print?
-> `12` and `34`. The last "5" is alone, so it doesn't match.
-
 ## Parked
 
 _Empty._
 
 ## Cleared
 
+- `*` = zero or more of the one char before it (`^go*l$` hits "gl", not "goal") · cleared 2026-12-22
+- `grep -o` prints only the matched part ("42", not "b42") · cleared 2026-12-22
+- `{n,m}` stops at m (`[0-9]{2,3}` on "2077" → "207") · cleared 2026-12-22
 - "Ends with" = `$` only; `^…$` = whole line (`[0-9][0-9]$` hits "port 22") · cleared 2026-12-21
 - `$` = after the last char; a trailing space blocks it (`ok$` misses "ok ") · cleared 2026-12-21
 - A set is one char (`[0-59]` = 0–5 or 9, not "0 to 59") · cleared 2026-12-20
@@ -117,9 +111,6 @@ _Empty._
 - `\w` = letters, digits, `_` only (`a\wb` misses "a-b", "a b") · cleared 2026-12-19
 - `\S` = anything but whitespace (`x\S1` hits "x-1", not "x 1") · cleared 2026-12-19
 - `^`/`$` are line edges, not word edges (`^\d$` = one-digit line) · cleared 2026-12-18
-- "Exactly" = wrap in `^…$` (`^port[0-9]$` rejects "port12") · cleared 2026-12-18
-- "Anything except x" = `[^x]` (`c[^o]t` hits "c t", not "cot") · cleared 2026-12-13
-- Ranges include both ends (`v[0-9]` hits "v0") · cleared 2026-12-10
 
 ## Links
 
