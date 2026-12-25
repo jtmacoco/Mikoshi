@@ -28,6 +28,7 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 | One or more of a char | `^ha+$` | `ha+` to mean "haha" | `+` repeats only the char before it: "haaa". Use `(ha)+` for "haha" |
 | Zero or more of a char | `^go*l$` | `go*l` to mean "g, anything, l" | `*` repeats only the char before it, and zero counts: "gl", "goool", not "goal". Anything = `.*` |
 | Only the matching text | `grep -Eo '[0-9]+'` | `grep -E '[0-9]+'` | `-o` prints just the match, one per line: "42" from "b42". Without it you get the whole line |
+| Every match on a line | `grep -Eo '[0-9]{2}'` | expecting one match per word | `-o` carries on where it stopped: "56789" gives "56", "78". A leftover prints only if it fits the pattern |
 | 2 to 3 of something | `[0-9]{2,3}` | `[0-9]{2,3}` to mean "only 2–3 digits" | It stops at 3, so "2077" still hits as "207". Add `^…$` to limit the whole line |
 | One char from a short list | `^[1-37]$` | `[0-59]` to mean "0 to 59" | A set is always one char: here 1–3 or 7. For 00–59 use `[0-5][0-9]` |
 | Line ends with X | `\.log$` | `\.log` | Without `$` it also hits "app.log.bak". Ends with = `$` only. `$` sits after the last char, so a trailing space blocks it: `ok$` misses "ok " |

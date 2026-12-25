@@ -92,6 +92,8 @@ Study sheet for the [[Scanner]] quiz. For each pattern: the clues that give it a
 | Backtracking vs DP | List **all** the options → backtracking. **Count** them or find min/max → usually DP |
 | Greedy vs backtracking | A local choice that's always safe → greedy. Choices that might need undoing → backtracking |
 | Topological sort vs union-find | **Directed** edges, order or prerequisites → topo sort. **Undirected**, components or cycles → union-find (or DFS) |
+| Fast & slow vs union-find | Exactly **one next** per node (linked list, `f(x)`) → fast & slow. **Two-way** links, "already connected?" → union-find |
+| Flood fill vs BFS shortest path | "**Can** you reach it?", count or size groups → flood fill (DFS or BFS). "**How soon** / fewest" → BFS only |
 
 ---
 

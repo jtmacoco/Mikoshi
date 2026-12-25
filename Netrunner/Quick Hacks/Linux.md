@@ -216,7 +216,10 @@ created: 2026-08-15
 | Command | Action |
 |---|---|
 | `if [ -f "$f" ]; then …; else …; fi` | Branch on a test (`-f` file, `-d` dir, `-z` empty) |
+| `if [ $# -ne 1 ]; then echo "usage: ./x.sh <file>"; exit 1; fi` | Script guard: stop unless there is exactly one argument |
+| `if [ ! -f "$1" ]; then echo "not found: $1"; exit 1; fi` | Script guard: stop if the file is missing (`! -d` for a folder) |
 | `[ -d build ] \|\| mkdir build` | One-line shortcut |
+| `[ -f x ] && echo yes \|\| echo no` | Short if/else (`\|\|` also runs if the `&&` command fails) |
 | `ls /nope \|\| echo E && echo F` | Prints `E` then `F`: each `&&`/`\|\|` checks the status of whatever ran last |
 | `case "$x" in a\|b) …;; *) …;; esac` | Match one value against patterns |
 | `make; rc=$?` | Save the last command's exit code (0 = success); the next command overwrites it |
@@ -233,6 +236,8 @@ created: 2026-08-15
 | `echo "Kernel: $(uname -r)"` | Drop output straight into a string |
 | `n=$(wc -l < "$f")` | Line count as a bare number (no file name) |
 | `n=$(ls src/*.c \| wc -l)` | Count files (`wc -l < dir/` fails: a directory isn't a list) |
+| `"${os}_$ver"` | Braces mark where the name ends (`$os_` is a different variable; `.` and `-` end a name) |
+| `mkdir "$dir"` | Quoted = one argument; bare `$dir` splits on spaces |
 
 > `$( )` runs a command, `${ }` reads a variable. Give the inner command its input: a bare `$(wc -l)` waits on stdin and hangs.
 

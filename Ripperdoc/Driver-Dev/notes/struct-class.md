@@ -6,7 +6,7 @@ tags: [linux-kernel, drivers, level-2, device-model, ripperdoc]
 level: 2
 status: learning
 created: 2026-11-19
-updated: 2026-11-28
+updated: 2026-12-24
 related: []
 sources: [include/linux/device/class.h, include/linux/device.h, Documentation/driver-api/driver-model/]
 ---
@@ -38,8 +38,9 @@ dev = device_create(cls, NULL, devt, NULL, "demo%d", 0);
 ## Pitfalls
 - Checking with `!cls`: it's an ERR_PTR, so the check never fires (02-kbuf-chardev).
 - `class_destroy()` before `device_destroy()`: the device lives inside the class and must go first (02-kbuf-chardev).
-- Passing the same `devt` to every `device_create()`: the second one fails with `-EEXIST`. Give each its own `MKDEV(MAJOR(base), MINOR(base) + i)` (03-kbank-multi).
+- Passing the same `devt` to every `device_create()`: the second one warns "cannot create duplicate filename" and fails with `-EEXIST`, so init unwinds and `insmod` fails. Give each its own `MKDEV(MAJOR(base), MINOR(base) + i)` (03-kbank-multi).
 - If `device_create()` fails at `i`, destroy devices `0..i-1` before `class_destroy()` (03-kbank-multi).
+- No `/dev` node? Look up the major in `/proc/devices`, then `sudo mknod /dev/x c MAJOR MINOR` (missed in the 12-24 quiz).
 - Building the name by hand: `device_create()` already takes a printf format plus args (03-kbank-multi).
 - Leaking the class on an error path is worse than a memory leak. The name stays registered, so the next `class_create()` with that name fails with `-EEXIST` and the module can't be reloaded until reboot.
 - Old tutorials use `class_create(THIS_MODULE, "name")`. That form was removed in 6.4. LDD3 predates this API entirely and uses manual `mknod`.
