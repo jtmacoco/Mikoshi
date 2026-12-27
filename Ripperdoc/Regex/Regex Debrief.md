@@ -10,18 +10,18 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Regex/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-24 Regex Quiz]]
+Built from: [[2026-12-26 Regex Quiz]]
 
 ## Focus
 
-1. Syslog lines ❌ ❌ 🟡 ❌ ❌ 🟡 ❌ ❌ ❌
-2. `\d` in GNU `grep -E` ❌ ✅ 🟡 🟡 ✅ (one ✅ from clearing)
-3. `\$`: a literal dollar sign ❌ ✅ (one ✅ from clearing)
+1. Syslog lines ❌ ❌ 🟡 ❌ ❌ 🟡 ❌ ❌ ❌ ✅ (one ✅ from clearing)
+2. "Exactly n" is `{n}` 🟡 ✅ 🟡
+3. Close every set 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Syslog lines: day, `.*`, file
-❌ ❌ 🟡 ❌ ❌ 🟡 ❌ ❌ ❌ · last slip: `"Dec +1 invalid user"`, no `.*` and no file name
+❌ ❌ 🟡 ❌ ❌ 🟡 ❌ ❌ ❌ ✅ · last slip: `"Dec +1 invalid user"`, no `.*` and no file name
 
 ```
 grep -E 'Dec +1 invalid user' auth.log      # → nothing, time and host are in between
@@ -45,33 +45,22 @@ grep -Ec '^Dec +2 ' auth.log                # → 4, -c counts
 > [!question]- Self-check: why does `grep -E '^Dec 2' auth.log` print nothing?
 > The real lines read "Dec␣␣2". After "Dec␣" the next character is a second space, not "2".
 
-### `\d` in GNU `grep -E`
-❌ ✅ 🟡 🟡 ✅ · last slip: said `^port \d+$` fails; it prints "port d" and "port ddd"
-
-```
-grep -E 'v[0-9]'   ✅ "v7"
-grep -E 'v\d'      ✅ "vd" (!)   ❌ "v7"
-```
-- GNU `grep -E` warns "stray \ before d" and then matches a plain "d". It doesn't fail.
-- Use `[0-9]`. `\d` is fine in `grep -P`, `rg` and Python.
-
-> [!question]- Self-check: in GNU `grep -E`, which line does `^x\d{2}$` match, "x42" or "xdd"?
-> "xdd". `\d` is a plain "d" there, so `\d{2}` = "dd".
-
 ### "Exactly n" is `{n}`
-🟡 · last slip: wrote `:\d{1,2}$` for two-digit minutes, which lets "8:5" in
+🟡 ✅ 🟡 · last slip: wrote `\.\d{2,}$` for two decimals, which lets "$5.000" in
 
 ```
-^\d{1,2}:\d{2}$     ✅ "8:05" "23:59"   ❌ "8:5"
-^\d{1,2}:\d{1,2}$   ✅ "8:05" "8:5"
+^\d+\.\d{2}$     ✅ "5.00"   ❌ "5.0" "5.000"
+^\d+\.\d{2,}$    ✅ "5.00" "5.000"   ❌ "5.0"
+^\d+\.\d{1,2}$   ✅ "5.00" "5.0"   ❌ "5.000"
 ```
-- `{1,2}` = one or two. `{2}` = two, no less.
+- A comma always means a range: `{2,}` = two or more, `{1,2}` = one or two.
+- The word "exactly" means no comma.
 
-> [!question]- Self-check: which one matches "7", `^\d{1,3}$` or `^\d{3}$`?
-> `^\d{1,3}$`. The other needs three digits.
+> [!question]- Self-check: which one rejects "2077", `^\d{3,}$` or `^\d{3}$`?
+> `^\d{3}$`. The other takes three or more digits.
 
 ### Close every set
-🟡 · last slip: wrote `^\$[0-9+$`, which is an error
+🟡 ✅ · last slip: wrote `^\$[0-9+$`, which is an error
 
 ```
 ^[0-9]+$   ✅ "42"
@@ -82,37 +71,15 @@ grep -E 'v\d'      ✅ "vd" (!)   ❌ "v7"
 > [!question]- Self-check: what does `[0-9+]` match?
 > One character: a digit or a "+".
 
-### `\$`: a literal dollar sign
-❌ ✅ · last slip: wrote `^$\d+` for a price, which matches nothing
-
-```
-^\$\d+$   ✅ "$5" "$12"   ❌ "5"
-^$\d+$    ❌ everything
-```
-- A bare `$` is always the end of the line, so nothing can come after it.
-
-> [!question]- Self-check: which pattern finds a line that ends in a dollar sign?
-> `\$$`. The first is the character, the second is the anchor.
-
-### Required parts: no `?` or `*`
-❌ ✅ · last slip: used `\.?\d*` for cents, which lets "$12" and "$12.5" through
-
-```
-^\d+\.\d{2}$   ✅ "12.50"   ❌ "12" "12.5"
-^\d+\.?\d*$    ✅ "12.50" "12" "12.5"
-```
-- `?` and `*` both allow zero, so that part can be missing.
-- Must be there: no repeat, `+` or `{n}`. Check your pattern against the should-NOT list.
-
-> [!question]- Self-check: does `^v\d+\.?\d*$` match "v2"?
-> Yes. The dot and the last digits are both optional.
-
 ## Parked
 
 _Empty._
 
 ## Cleared
 
+- `\d` in GNU `grep -E` matches a plain "d"; use `[0-9]` (`^x\d$` hits "xd", not "x7") · cleared 2026-12-26
+- `\$` = a real dollar sign; a bare `$` is the line end (`^\$\d+$` hits "$5") · cleared 2026-12-26
+- Required parts can't use `?` or `*` (`\.?\d*` lets "12" through; `\.\d{2}` doesn't) · cleared 2026-12-26
 - `grep -o` keeps going after a match (`[0-9]{1,2}` on "123" → "12", "3") · cleared 2026-12-24
 - `*` = zero or more of the one char before it (`^go*l$` hits "gl", not "goal") · cleared 2026-12-22
 - `grep -o` prints only the matched part ("42", not "b42") · cleared 2026-12-22
@@ -120,9 +87,6 @@ _Empty._
 - "Ends with" = `$` only; `^…$` = whole line (`[0-9][0-9]$` hits "port 22") · cleared 2026-12-21
 - `$` = after the last char; a trailing space blocks it (`ok$` misses "ok ") · cleared 2026-12-21
 - A set is one char (`[0-59]` = 0–5 or 9, not "0 to 59") · cleared 2026-12-20
-- `+` repeats only the char before it (`^ha+$` hits "haaa", not "haha") · cleared 2026-12-19
-- `\w` = letters, digits, `_` only (`a\wb` misses "a-b", "a b") · cleared 2026-12-19
-- `\S` = anything but whitespace (`x\S1` hits "x-1", not "x 1") · cleared 2026-12-19
 
 ## Links
 

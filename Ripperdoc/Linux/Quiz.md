@@ -20,13 +20,13 @@ Two tracks, leveled independently.
 
 | Field | Main Track | Kernel Track |
 |---|---|---|
-| Current level | 4 — Netrunner | K1 — Ripper |
-| Sessions at this level | 13 | 0 |
-| Streak (≥80%) | 1 | 0 |
+| Current level | 5 — Fixer | K1 — Ripper |
+| Sessions at this level | 0 | 0 |
+| Streak (≥80%) | 0 | 0 |
 | Streak (<50%) | 0 | 0 |
-| ⚡ Preview hits at level | 3 | 0 |
-| Total sessions | 33 | 0 |
-| Last session | 2026-12-24 (83%) | — |
+| ⚡ Preview hits at level | 0 | 0 |
+| Total sessions | 34 | 0 |
+| Last session | 2026-12-26 (89%) | — |
 
 | Say | Runs |
 |---|---|
@@ -43,21 +43,21 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Track | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|---|
-| `[ $# -ne 1 ]` / `[[ -d $1 ]]` guard + `exit 1` (`$# -ne 1` = not exactly one arg, `-n "$1"` is the opposite; `return` only in functions; close every `"`; quote `"$1"` inside `[ ]`; `! -b` = not a block device) | Main | 4 | 8 | 0 | 2026-12-24 |
+| `[ $# -ne 1 ]` / `[[ -d $1 ]]` guard + `exit 1` (`$# -ne 1` = not exactly one arg, `-n "$1"` is the opposite; `return` only in functions; close every `"`; quote `"$1"` inside `[ ]`; `! -b` = not a block device) | Main | 4 | 8 | 1 | 2026-12-26 |
 | `find . -name '*.tmp' -exec rm {} \;` (`-name` before the pattern, `{}` = each file, `\;` ends it; `+` batches) | Main | 5 | 5 | 1 | 2026-12-24 |
-| `"$@"` / `$#` (every argument, each kept whole; `"my kernel" fast` = 2 args; the shell strips the quotes, so they never print; `"$*"` joins into one string) | Main | 4 | 4 | 1 | 2026-12-24 |
-| `case … esac` (cleared 2026-12-12, back in; `pat\|alt)` … `;;`, `*)` catch-all last, `esac` closes; close every quote; `exit 1` in `*)` for a bad argument; `$1`, not `<arg>`) | Main | 4 | 4 | 0 | 2026-12-24 |
-| `while true; do …; break; done` (`while` needs `do`, `if` needs `; then`; `while 1` runs a command called `1`; `if grep -q PAT file` with no `[ ]`, file name last or grep reads stdin; `break` leaves; `fi` closes `if`) | Main | 4 | 3 | 1 | 2026-12-24 |
-| `greet() { …; return 1; }` functions (unparked 2026-12-22; empty `()`, body in `{ }`, args are `$1`…; status = last command, and `echo` succeeds, so `return 1` to report failure) | Main | 4 | 3 | 0 | 2026-12-24 |
+| `case … esac` (cleared 2026-12-12, back in; `pat\|alt)` … `;;`, `*)` catch-all last, `esac` closes; close every quote; `exit 1` in `*)` for a bad argument; `$1`, not `<arg>`) | Main | 4 | 4 | 1 | 2026-12-26 |
+| `greet() { …; return 1; }` functions (unparked 2026-12-22; empty `()`, body in `{ }`, args are `$1`…; status = last command, and `echo` succeeds, so `return 1` to report failure) | Main | 4 | 3 | 1 | 2026-12-26 |
+| `sed -i 's/old/new/g' file` (script in quotes first, file last; `g` = every match; `-i` = edit in place) | Main | 5 | 2 | 0 | 2026-12-26 |
 | `cp file{,.bak}` (unparked 2026-12-21; brace expansion: `{,.bak}` → `file file.bak`; `mv file{.bak,}` restores) | Main | 5 | 2 | 0 | 2026-12-22 |
 | `uptime` (time up + load averages; no `-a`, `-p` = pretty; `uname` = kernel info) | Main | 3 | 2 | 0 | 2026-12-06 |
 | `hostname` (machine name; `whoami` = user name; plain `uname` = `Linux`) | Main | 3 | 2 | 0 | 2026-12-03 |
+| `cmd > /dev/null` (hides normal output, errors still show; `&>` hides both; `if` only needs the exit status) | Main | 2 | 1 | 0 | 2026-12-26 |
+| `src/` vs `/src` (leading `/` = from the root of the disk; no slash = from the current folder) | Main | 1 | 1 | 0 | 2026-12-26 |
+| `"$i"` / `"${i}"` loop variable (not `{$i}`; `$1` = first script arg) | Main | 4 | 1 | 1 | 2026-12-26 |
 | `cat > file <<EOF … EOF` here-doc (lines up to `EOF` go to stdin; closing `EOF` alone, unindented; `<<'EOF'` = no expansion) | Main | 5 | 1 | 0 | 2026-12-20 |
-| `seq 0 5 15` / `{1..3}` ranges (`seq FIRST STEP LAST`, step in the middle; `{0..15..5}`; braces can't take variables) | Main | 4 | 1 | 1 | 2026-12-17 |
-| `for ((i=0; i<5; i++)); do …; done` (C-style; no `range()` in bash) | Main | 4 | 1 | 1 | 2026-12-12 |
-| `sed -i 's/old/new/g' file` (script in quotes first, file last; `g` = every match; `-i` = edit in place) | Main | 5 | 1 | 0 | 2026-12-12 |
 | `awk '{print $2}'` (single quotes around the program so the shell leaves `$2` alone) | Main | 5 | 1 | 0 | 2026-12-09 |
-| `"$i"` / `"${i}"` loop variable (not `{$i}`; `$1` = first script arg) | Main | 4 | 1 | 0 | 2026-12-07 |
+| `tar -tf file.tar.gz` (`-t` = list contents; `-f` = file name comes next) | Main | 3 | 1 | 0 | 2026-11-28 |
+| `grep -v '^$'` (`^` = line start, `$` = line end, so `^$` = empty line) | Main | 2 | 1 | 0 | 2026-11-26 |
 
 ### Parked
 
@@ -77,8 +77,6 @@ Out of the queue because it hit the 15-item cap. Not quizzed, not cleared. Most-
 | `sort -o f f` (`> f` truncates before the command reads it) | Main | 2 | 1 | 1 | 2026-11-26 | 2026-12-01 |
 | `rm -i` (prompt before each delete) | Main | 1 | 1 | 1 | 2026-11-18 | 2026-12-02 |
 | `cmd --help \| grep` / `man` `/word` to find a flag (`ls -S`) | Main | 1 | 1 | 0 | 2026-11-18 | 2026-12-03 |
-| `grep -v '^$'` (`^` = line start, `$` = line end, so `^$` = empty line) | Main | 2 | 1 | 0 | 2026-11-26 | 2026-12-05 |
-| `tar -tf file.tar.gz` (`-t` = list contents; `-f` = file name comes next) | Main | 3 | 1 | 0 | 2026-11-28 | 2026-12-05 |
 | `id` (user ID and groups) | Main | 3 | 1 | 1 | 2026-12-01 | 2026-12-06 |
 | `uname -a` / `uname -r` (kernel version, architecture) | Main | 3 | 1 | 1 | 2026-12-01 | 2026-12-07 |
 | `bg` (resume a suspended job in the background; `&` only at launch) | Main | 3 | 1 | 1 | 2026-12-01 | 2026-12-07 |
@@ -230,6 +228,7 @@ Newest first. Full details live in [[Linux Results]].
 
 | Date | Track | Level | Score | Change | Note |
 |---|---|---|---|---|---|
+| 2026-12-26 | Main | 4 — Netrunner | 8 / 9 (89%) | ⬆️ up to 5 — Fixer (streak 2/2) | [[2026-12-26 Linux Quiz]] |
 | 2026-12-24 | Main | 4 — Netrunner | 7.5 / 9 (83%) | none (streak 1/2) | [[2026-12-24 Linux Quiz]] |
 | 2026-12-22 | Main | 4 — Netrunner | 7 / 9 (78%) | none | [[2026-12-22 Linux Quiz]] |
 | 2026-12-21 | Main | 4 — Netrunner | 5 / 9 (56%) | none | [[2026-12-21 Linux Quiz]] |

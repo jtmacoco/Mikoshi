@@ -207,6 +207,10 @@ created: 2026-08-15
 | `for f in *.sh; do chmod +x "$f"; echo "$f"; done` | Several commands per file |
 | `while read -r line; do echo "$line"; done < hosts.txt` | Run a command on each line of a file |
 | `n=1; while [ $n -le 3 ]; do echo "$n"; ((n++)); done` | Counter loop (`((n++))` or `n=$((n + 1))`; bare `n++` is a command) |
+| `for ((i=0; i<4; i++)); do echo "cpu$i"; done` | C-style counter: start, condition, step |
+| `for i in {1..3}` / `for i in $(seq 1 "$n")` | Loop over a range (`{1..$n}` doesn't work, so use `seq` with variables) |
+| `for f in "$@"; do du -h "$f"; done` | Loop over a script's arguments (`$#` = how many) |
+| `while true; do if ping -c 1 host > /dev/null; then break; fi; sleep 2; done` | Retry until a command succeeds |
 
 > Put `;` before `do` **and** before `done`. Read the variable with `$` and quote it: `"$f"`. Loops close with `done`, never `end`. In `while read`, `read` is the command `while` runs, and `< file` goes after `done`.
 

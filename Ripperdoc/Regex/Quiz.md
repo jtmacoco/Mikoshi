@@ -18,12 +18,12 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 |---|---|
 | Current level | 4 — Merc |
 | Current lesson | [[L4 Repeats]] |
-| Sessions at this level | 4 |
-| Streak (≥80%) | 0 |
+| Sessions at this level | 5 |
+| Streak (≥80%) | 1 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 4 |
-| Total sessions | 14 |
-| Last session | [[2026-12-24 Regex Quiz]] (78%) |
+| ⚡ Preview hits at level | 5 |
+| Total sessions | 15 |
+| Last session | [[2026-12-26 Regex Quiz]] (94%) |
 
 | Say | Runs |
 |---|---|
@@ -39,12 +39,9 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Syslog lines: `^Dec +2 .*text` + file name (padded day, `^`, then `.*` to reach the text) | 3 | 9 | 0 | 2026-12-24 |
-| `\d` in GNU `grep -E` quietly matches "d" (`\d{3}` = "ddd"); use `[0-9]` | 3 | 3 | 1 | 2026-12-24 |
-| "Exactly n" is `{n}`; `{1,2}` lets one through (`:\d{1,2}$` hits "8:5") | 4 | 1 | 0 | 2026-12-24 |
-| Close every set: `[0-9+$` is an error, `[0-9]+$` works | 2 | 1 | 0 | 2026-12-24 |
-| A literal dollar sign is `\$`; a bare `$` is the line end (`^$\d+` matches nothing) | 4 | 1 | 1 | 2026-12-24 |
-| Required parts can't use `?` or `*` (`\.?\d*` lets "12" through; use `\.\d{2}`) | 4 | 1 | 1 | 2026-12-24 |
+| Syslog lines: `^Dec +2 .*text` + file name (padded day, `^`, then `.*` to reach the text) | 3 | 9 | 1 | 2026-12-26 |
+| "Exactly n" is `{n}`; `{1,2}` lets one through (`:\d{1,2}$` hits "8:5"), `{2,}` lets three through (`\.\d{2,}$` hits "5.000") | 4 | 2 | 0 | 2026-12-26 |
+| Close every set: `[0-9+$` is an error, `[0-9]+$` works | 2 | 1 | 1 | 2026-12-26 |
 
 ### Parked
 
@@ -125,6 +122,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-26 Regex Quiz\|2026-12-26]] | 4 | 8.5 / 9 (94%) | none | Syslog right at last; cleared `\d`, `\$` and required parts; `{2,}` for "exactly 2" |
 | [[2026-12-24 Regex Quiz\|2026-12-24]] | 4 | 7 / 9 (78%) | none | Cleared `-o` leftovers; `\d` and `\$` right; syslog missing `.*` and file, `{1,2}` for "exactly 2" |
 | [[2026-12-22 Regex Quiz\|2026-12-22]] | 4 | 6.5 / 9 (72%) | none | Cleared `*`, `-o` and `{n,m}`; `\$` unescaped, `\d` = "d" again, syslog command incomplete |
 | [[2026-12-21 Regex Quiz\|2026-12-21]] | 4 | 7 / 9 (78%) | none | `*` fixed; cleared both `$` items; `-o` leftover and `\d` = "d" slipped; skipped syslog |

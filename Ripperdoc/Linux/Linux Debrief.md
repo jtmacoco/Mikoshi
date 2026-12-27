@@ -10,20 +10,20 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-24 Linux Quiz]]
+Built from: [[2026-12-26 Linux Quiz]]
 
 ## Focus
 
-1. `$#` / `[[ -d $1 ]]` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡
+1. `$#` / `[[ -d $1 ]]` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅
 2. `find … -exec cmd {} \;` 🟡 ❌ ❌ ❌ ❌ ✅
-3. `"$@"` / `$#` ❌ ✅ ❌ 🟡 ✅ 🟡 ✅ (one ✅ from clearing)
+3. `case … esac` ❌ ✅ ✅ ✅ ❌ 🟡 ✅ 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Main track
 
 #### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
-🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 · last slip: no closing `"` after `<image>`, again; no shebang
+🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ · last slip: left out the shebang; the guard itself was clean
 
 ```bash
 if [ $# -ne 1 ]; then
@@ -42,7 +42,7 @@ fi
 > `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 #### `find … -exec cmd {} \;`: run a command on each file found
-🟡 ❌ ❌ ❌ ❌ ✅ · last slip: `-exec rm` with no `{} \;`; didn't say what `+` does · ⚡ preview
+🟡 ❌ ❌ ❌ ❌ ✅ · last slip: `-exec rm` with no `{} \;`; didn't say what `+` does
 
 ```bash
 find . -name "*.tmp" -exec rm {} \;   # one rm per file
@@ -55,27 +55,8 @@ find . -name "*.tmp" -delete          # built-in for this exact job
 > [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
 > `find src -name "*.c" -exec chmod 644 {} +`
 
-#### `"$@"` / `$#`: a script's arguments
-❌ ✅ ❌ 🟡 ✅ 🟡 ✅ · last slip: printed the quotes: `"512 M"` instead of `512 M`
-
-```bash
-for arg in "$@"; do
-    echo "option: $arg"
-done
-# ./tag.sh "release v2" kernel → option: release v2, option: kernel
-```
-- Keep the quotes: `"$@"` keeps `"my file"` as one argument. Bare `$@` splits it.
-- The shell strips the quotes before the script starts, so they never print.
-- `$#` = how many (a quoted phrase counts once). `"$*"` joins them all into one string.
-
-> [!info]- New to this?
-> When you run `./build.sh fast debug clean`, the words after the script name are its **arguments**. `"$@"` expands to all of them. It's the same `for x in LIST` loop you use with `*.txt`; only the list changes.
-
-> [!question]- Self-check: `./a.sh "one two" three`: what's `$#` and what's `$1`?
-> `2`, and `one two`
-
 #### `case … esac`: match one value against patterns
-❌ ✅ ✅ ✅ ❌ 🟡 ✅ 🟡 · last slip: no `exit 1` in the `*)` branch
+❌ ✅ ✅ ✅ ❌ 🟡 ✅ 🟡 ✅ · last slip: no `exit 1` in the `*)` branch
 
 ```bash
 case "$1" in
@@ -93,27 +74,8 @@ esac
 > [!question]- Self-check: print `asm` for `.asm` or `.S` files in `$f`, `other` for anything else.
 > `case "$f" in *.asm|*.S) echo asm ;; *) echo other ;; esac`
 
-#### `while true; do …; break; done`: loop until something happens
-❌ 🟡 🟡 ✅ · last slip: left out `do` after `while true;` and `; then` after `]`
-
-```bash
-while true; do
-  if grep -q PANIC serial.log; then echo "kernel panic!"; break; fi
-  sleep 1
-done
-```
-- `while`/`if` run a command and check its exit code. `true` always succeeds; `1` isn't a command.
-- Test a command directly: `if grep -q PAT file`. The file name goes last, or grep reads stdin.
-- Say the pairs: `while/do/done`, `if/then/fi`. `break` leaves the loop.
-
-> [!info]- New to this?
-> `while CMD; do …; done` runs `CMD`, and if it exits 0 it runs the body, then repeats. `while true` never stops on its own, so you leave with `break` when the thing you're waiting for happens. `if` works the same way: it runs a command and branches on its exit code, so `grep -q` (silent, just sets the code) drops straight in. `until CMD` is the flip: loop while `CMD` fails.
-
-> [!question]- Self-check: wait until `build/kernel.bin` exists, then print `ready`.
-> `until [ -f build/kernel.bin ]; do sleep 1; done; echo ready`
-
 #### `greet() { …; }`: write a function that reports success or failure
-❌ ✅ 🟡 🟡 · last slip: `cmmand` typo, so the check always failed; printed `ok` without the name
+❌ ✅ 🟡 🟡 ✅ ✅ · last slip: `cmmand` typo, so the check always failed; printed `ok` without the name
 
 ```bash
 has_file() {
@@ -129,8 +91,24 @@ has_file kernel.elf || echo "build it first"
 > [!question]- Self-check: write `is_dir`, which succeeds only if its argument is a directory. Print nothing.
 > `is_dir() { [ -d "$1" ]; }` (the test is the last command, so its status is the function's)
 
+#### `sed -i 's/old/new/g' file`: find and replace inside a file
+❌ ❌ · last slip: skipped
+
+```bash
+sed 's/false/true/g' config.txt      # print the result, file unchanged
+sed -i 's/false/true/g' config.txt   # change the file itself
+```
+- Script in single quotes first, file last.
+- `s` = substitute, `g` = every match on the line, `-i` = edit in place.
+
+> [!info]- New to this?
+> `sed` reads a file line by line, applies a small script to each line and prints the result. The script `s/old/new/` means "substitute old with new". Without `g`, only the first match on each line changes. Without `-i`, the result goes to the screen and the file stays the same, so run it once without `-i` to check, then add it.
+
+> [!question]- Self-check: change every `x86` to `arm` in `build.conf`, saving the file.
+> `sed -i 's/x86/arm/g' build.conf`
+
 #### `cp file{,.bak}`: back up a file in one short command
-❌ ❌ · last slip: skipped · ⚡ preview
+❌ ❌ · last slip: skipped
 
 ```bash
 cp config.yml{,.bak}   # → cp config.yml config.yml.bak
@@ -172,8 +150,48 @@ uname      # Linux  which kernel
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
 
+#### `cmd > /dev/null`: hide a command's output
+🟡 · last slip: left ping's output on screen inside an `if`
+
+```bash
+if ping -c 1 box > /dev/null; then echo "up"; fi
+ping -c 1 box 2> /dev/null    # hide errors only
+ping -c 1 box &> /dev/null    # hide everything
+```
+- `if` checks the exit status, so it works the same with the output hidden.
+- `>` hides normal output only. Errors still show unless you use `&>`.
+
+> [!question]- Self-check: print `git is here` only if `command -v git` succeeds, with no other output.
+> `if command -v git > /dev/null; then echo "git is here"; fi`
+
+#### `src/` vs `/src`: relative and absolute paths
+🟡 · last slip: `find /src` instead of `find src/`
+
+```bash
+find src/ -name "*.c"     # src/ inside the current folder
+find /src -name "*.c"     # /src at the root of the disk
+```
+- A leading `/` always means "start from the root of the disk".
+- Files in your project: no leading slash.
+
+> [!question]- Self-check: you're in `/home/jt/kernel`. What full path does `build/boot.o` point to?
+> `/home/jt/kernel/build/boot.o`
+
+#### `"$i"` / `"${i}"`: read the loop variable
+🟡 ✅ · last slip: `"Pass {$1}"`: wrong variable, and braces outside the `$`
+
+```bash
+for i in {1..3}; do echo "Pass $i"; done   # Pass 1, Pass 2, Pass 3
+echo "${i}th"                              # braces go after the $
+```
+- Use the name you gave after `for`. `$1` is the script's first argument.
+- Braces go after the `$`: `${i}`, not `{$i}`.
+
+> [!question]- Self-check: with `i=4`, what does `echo "{$i} ${i}x"` print?
+> `{4} 4x`
+
 #### `cat > file <<EOF`: write several lines into a file
-❌ · last slip: skipped · ⚡ preview
+❌ · last slip: skipped
 
 ```bash
 cat > grub.cfg <<EOF
@@ -190,49 +208,8 @@ EOF
 > [!question]- Self-check: append two lines to `notes.txt` with a here-doc.
 > `cat >> notes.txt <<EOF` … lines … `EOF`
 
-#### `seq` / `{1..3}`: number ranges
-❌ ✅ · last slip: skipped
-
-```bash
-for i in {1..3}; do echo "n$i"; done   # n1 n2 n3
-seq 0 5 15                             # 0 5 10 15 (one per line)
-for i in $(seq 1 "$n"); do …; done     # variables: use seq
-```
-- `seq FIRST STEP LAST`: the step goes in the **middle**.
-- `{a..b}` can't hold variables: `{1..$n}` stays literal. `{0..15..5}` takes a step.
-
-> [!question]- Self-check: what does `seq 10 -2 4` print?
-> `10 8 6 4` (one per line; the step can be negative)
-
-#### `for ((i=0; i<5; i++))`: count with a C-style loop
-❌ ✅ · last slip: wrote Python's `range(0..4)`
-
-```bash
-for ((i=0; i<5; i++)); do
-  echo "$i"      # 0 1 2 3 4, one per line
-done
-```
-- Double parentheses, with `;` between start, condition and step.
-- Variables work inside: `i<n`. No `$` needed there.
-
-> [!question]- Self-check: print 10, 8, 6, 4, 2 with a C-style loop.
-> `for ((i=10; i>0; i-=2)); do echo "$i"; done`
-
-#### `sed -i 's/old/new/g' file`: find and replace inside a file
-❌ · last slip: wrote `sed config.txt true false` · ⚡ preview
-
-```bash
-sed 's/false/true/g' config.txt      # print the result, file unchanged
-sed -i 's/false/true/g' config.txt   # change the file itself
-```
-- Script in single quotes first, file last.
-- `s` = substitute, `g` = every match on the line, `-i` = edit in place.
-
-> [!question]- Self-check: change every `x86` to `arm` in `build.conf`, saving the file.
-> `sed -i 's/x86/arm/g' build.conf`
-
 #### `awk '{print $2}'`: print one column
-🟡 · last slip: no single quotes around the program · ⚡ preview
+🟡 · last slip: no single quotes around the program
 
 ```bash
 ps aux | awk '{print $2}'            # column 2: the PIDs
@@ -244,18 +221,33 @@ awk -F: '{print $1}' /etc/passwd     # split on : instead of spaces
 > [!question]- Self-check: print the file sizes (column 5) from `ls -l`.
 > `ls -l | awk '{print $5}'`
 
-#### `"$i"` / `"${i}"`: read the loop variable
-🟡 · last slip: `"Pass {$1}"`: wrong variable, and braces outside the `$`
+#### `tar -tf file.tar.gz`: list what's in an archive
+❌ · last slip: didn't know `-t`; read `-f` as "all the files"
 
 ```bash
-for i in {1..3}; do echo "Pass $i"; done   # Pass 1, Pass 2, Pass 3
-echo "${i}th"                              # braces go after the $
+tar -tf loot.tar.gz     # list, extract nothing
+tar -xzf loot.tar.gz    # extract
 ```
-- Use the name you gave after `for`. `$1` is the script's first argument.
-- Braces go after the `$`: `${i}`, not `{$i}`.
+- `-t` = list the contents. `-f` = the file name comes next.
 
-> [!question]- Self-check: with `i=4`, what does `echo "{$i} ${i}x"` print?
-> `{4} 4x`
+> [!info]- New to this?
+> `tar` packs many files into one. One letter picks the job: `-c` create, `-x` extract, `-t` list. `-f` says which archive to use, so it goes last in the group, right before the name. Listing first shows whether the files will land in their own folder or spill into the current one.
+
+> [!question]- Self-check: check whether `boot.asm` is inside `src.tar.gz` without extracting it.
+> `tar -tf src.tar.gz | grep boot.asm`
+
+#### `grep -v '^$'`: skip empty lines
+🟡 · last slip: read `$` as a literal dollar sign
+
+```bash
+grep -v '^$' config.txt     # print every line that isn't empty
+grep -vc '^$' config.txt    # count them
+```
+- `^` = line start, `$` = line end. Nothing between them = an empty line.
+- `-v` flips the match: print the lines that don't match.
+
+> [!question]- Self-check: print `grub.cfg` without the lines that start with `#`.
+> `grep -v '^#' grub.cfg`
 
 ### Kernel track
 
@@ -270,8 +262,6 @@ No sessions yet.
 - `chown user:group file`: the file name goes last · parked 2026-12-07
 - `uname -a` / `uname -r`: kernel version and architecture · parked 2026-12-07
 - `id`: your user ID and groups · parked 2026-12-06
-- `grep -v '^$'`: `^$` = an empty line · parked 2026-12-05
-- `tar -tf file.tar.gz`: list the contents without extracting · parked 2026-12-05
 - `cmd --help | grep word` / `man`, then `/word`: find a flag · parked 2026-12-03
 - `rm -i`: ask before each delete · parked 2026-12-02
 - `export VAR=val`: child processes only see exported variables · parked 2026-12-01
@@ -287,16 +277,16 @@ No sessions yet.
 
 ## Cleared
 
+- `for ((i=0; i<5; i++))`: start, condition, step; variables need no `$` inside · cleared 2026-12-26
+- `seq 0 5 15` / `{0..15..5}`: step in the middle for `seq`; braces can't take variables · cleared 2026-12-26
+- `while true; do …; break; done`: `if` tests a command directly; `break` leaves the loop · cleared 2026-12-26
+- `"$@"` / `$#`: every argument kept whole, and how many there are · cleared 2026-12-26
 - `for f in *.c; do …; done`: bare glob, `"$f"` is already the full path, close every quote · cleared 2026-12-24
 - `a && b || c`: each operator checks whatever ran last; a skipped command keeps the status · cleared 2026-12-24
 - `${var}`: `_` is part of a name, `.` and `-` end it · cleared 2026-12-24
 - `"$var"`: quoted stays one argument, bare splits on spaces · cleared 2026-12-24
 - `((counter++))`: math only happens in `(( ))`; `-le`/`-lt` for numbers in `[ ]` · cleared 2026-12-21
 - `$?`: exit code of the last command, always a number; 0 = success · cleared 2026-12-21
-- `$(cmd)`: runs a command and drops its output in place; `wc -l < file` for a bare count · cleared 2026-12-20
-- `return 0` = success: 0 is true, `return` prints nothing, `exit` ends the script · cleared 2026-12-17
-- `while read -r line; do …; done < file`: loop over lines · cleared 2026-12-17
-- `case … esac`: `;;` ends a branch, `*)` catch-all, `esac` closes · cleared 2026-12-12
 
 ## Links
 
