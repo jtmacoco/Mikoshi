@@ -14,15 +14,14 @@ created: 2026-10-25
 - Goals: contribute to the Linux kernel, specifically NVIDIA GPU drivers (nouveau/nova); long term, firmware for robots or rockets
 
 ## Current level
-Level 2: Character device (repeat). **03-kbank-multi passed review on 2026-12-05** (124/124 in the VM, checkpatch 0/0, 0 critical / 0 major). The 2026-12-24 gate quiz was not passed (1/5, 3 partial), so not moving to Level 3 yet: `.owner` is rated 1; element vs address, class/device and `loff_t *ppos` are rated 2.
+Level 3: Misc device and ring buffer (not started). Moved up on 2026-12-27 by my choice, with two Level 2 concepts still at 2. **03-kbank-multi passed review on 2026-12-05** (124/124 in the VM, checkpatch 0/0, 0 critical / 0 major). Gate retest on 2026-12-27: 3/5, 2 partial. Element vs address and class/device are now 3; `.owner` and `loff_t *ppos` are at 2. Work both into the Level 3 gig and the next quizzes.
 
 ## Weak spots
 Top 3–5 concepts to focus on right now, each with one line on why.
-- `.owner` / module refcount: skipped on 12-24; never explained in words (02 README Q3 too).
-- Following a bug to its consequence: 12-24 had the right cause but no outcome in Q2, Q4 and Q5 (over-read, failed `insmod`, overflow).
-- Order of derived values: stale `remaining` before the O_APPEND move (12-05 bug); 12-24 got `n` = 500 but missed the 404-byte overflow.
-- Class/device vs cdev: 12-24 missed `/proc/devices` + `mknod` and the -EEXIST init failure.
-- Element vs address: right fix on 12-24 but needed a hint; retest without one.
+- `loff_t *ppos`: 12-27 blamed a missing newline for the endless `cat` instead of `read()` never returning 0.
+- `.owner` / module refcount: consequences right on 12-27, but miscounted references across `fork()` (4,4,4,2 for 2,2,2,1).
+- Finishing the consequence: much better on 12-27, but Q3 and Q5 each left one asked-for result out.
+- `printk` specifiers: rated 1; not tested since 11-18.
 
 ## Concept tracker
 Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 = could teach it.
@@ -42,14 +41,14 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 | Teardown order (reverse of init) | 2 | 3 | 2026-12-05 | – | 02 needed repeated correction; 03 `kbank_exit` order right unaided (destroyed only one device at first) |
 | ERR_PTR / IS_ERR / PTR_ERR | 2 | 3 | 2026-11-28 | 2026-11-15 | Used `!ptr` first in 02; 03: `IS_ERR`/`PTR_ERR` and `ERR_PTR(-ENODEV)` for fail_at 4/5 all right |
 | cdev_init / cdev_add / cdev_del | 2 | 3 | 2026-11-28 | – | Forgot `cdev_add()` in 02; 03: right, including no `cdev_del` when `cdev_add` fails |
-| class_create / device_create and destroy | 2 | 2 | 2026-11-28 | 2026-12-24 | /explain 11-19: partial. 03: one device named `kbuf`, then same devt for every device, name built with snprintf; correct after pointers [[struct-class]] Quiz 12-24 partial: knew no `/dev` node and the duplicate-name warning; missed `/proc/devices` + `mknod`, and that `insmod` fails with -EEXIST |
+| class_create / device_create and destroy | 2 | 3 | 2026-11-28 | 2026-12-27 | /explain 11-19: partial. 03: one device named `kbuf`, then same devt for every device, name built with snprintf; correct after pointers [[struct-class]] Quiz 12-24 partial: knew no `/dev` node and the duplicate-name warning; missed `/proc/devices` + `mknod`, and that `insmod` fails with -EEXIST. Quiz 12-27: correct; `/proc/devices` + `mknod` and `insmod` "File exists" both right |
 | alloc_chrdev_region / MAJOR / MINOR / MKDEV | 2 | 3 | 2026-11-28 | – | Misread the base minor as `10` in 02; 03: alloc args right; `MKDEV(MAJOR, MINOR + i)` right after a level-2 pointer |
 | kzalloc / kcalloc / kfree | 2 | 3 | 2026-12-05 | – | 02/11-23 mistakes with sizes and args; 03: `kcalloc(nbanks, sizeof(*ctx.banks), ...)` and NULL checks right. 12-05 README Q5 correct unaided: overflow check + zeroing makes `kfree(NULL)` unwind safe |
-| Array of structs: element access vs copies | 2 | 2 | 2026-12-05 | 2026-12-24 | 11-23: copied structs into `ctx.banks[i]` (level 4). 11-28: thought `ctx.banks[i]` was the address; given `&ctx.banks[i]` directly. 12-05: wrote `&ctx.banks[minor]` after a concept-only (level 1) explanation. Quiz this Quiz 12-24: right fix and dangling-stack reason, but hinted; missed that a copy loses `data_len` updates |
-| file_operations .owner | 2 | 1 | 2026-12-05 | 2026-12-24 | Refcount / rmmod-refused tests pass in 02 and 03; never explained it in words (02 README Q3) Quiz 12-24: skipped. /explain 12-24, check question pending [[file-operations-owner]] |
+| Array of structs: element access vs copies | 2 | 3 | 2026-12-05 | 2026-12-27 | 11-23: copied structs into `ctx.banks[i]` (level 4). 11-28: thought `ctx.banks[i]` was the address; given `&ctx.banks[i]` directly. 12-05: wrote `&ctx.banks[minor]` after a concept-only (level 1) explanation. Quiz this Quiz 12-24: right fix and dangling-stack reason, but hinted; missed that a copy loses `data_len` updates. Quiz 12-27: correct, no hint; lost `data_len` in a struct copy explained |
+| file_operations .owner | 2 | 2 | 2026-12-05 | 2026-12-27 | Refcount / rmmod-refused tests pass in 02 and 03; never explained it in words (02 README Q3) Quiz 12-24: skipped. /explain check 12-27 partial: `rmmod` refused and why = right; counts 4,4,4,2 instead of 2,2,2,1 [[file-operations-owner]]. Quiz 12-27: correct, no hint; count 0, silent `rmmod`, oops, kernel pins before open |
 | copy_to_user / copy_from_user | 2 | 3 | 2026-12-05 | – | 02: wrong function in write, swapped args. 12-05: both directions and arg order right unaided. README Q4 partial: knew the return = bytes NOT copied, didn't say what write returns |
-| File position `loff_t *ppos` | 2 | 2 | 2026-12-05 | 2026-12-24 | `off` vs `*off` confusion three times; quiz 11-15: fixes right but framed it as local vs global; used bare `off` again in Q2; quiz 11-18: knew the infinite-loop symptom and one f_pos per open, but still said "global `*off`". 12-05: read/write `*off` all right, race comment says f_pos is per `struct file` (shared only via fork/dup/threads); one bare `off = data_len` in O_APPEND Quiz 12-24 partial: one position per open `struct file` (no "global"); wrote `off*` for `*off` |
-| Read/write bounds clamping | 2 | 3 | 2026-12-05 | 2026-12-24 | Quiz 11-15: proposed `off >= room`, mispredicted the overflow; quiz 11-18: all correct (always-false `< 0`, overflow + returns count, `*off >= SIZE` then clamp). 12-05: backwards ternary (`remaining ? count > remaining : count`), read EOF vs `size`, read returned `count + copied`, write `remaining` before O_APPEND move; all fixed after hints. data_len growth rule right unaided Quiz 12-24 partial: `size` vs `data_len` EOF fix unaided; didn't say the wrapped `remaining` over-reads, or that stale `remaining` overflows by 404 |
+| File position `loff_t *ppos` | 2 | 2 | 2026-12-05 | 2026-12-27 | `off` vs `*off` confusion three times; quiz 11-15: fixes right but framed it as local vs global; used bare `off` again in Q2; quiz 11-18: knew the infinite-loop symptom and one f_pos per open, but still said "global `*off`". 12-05: read/write `*off` all right, race comment says f_pos is per `struct file` (shared only via fork/dup/threads); one bare `off = data_len` in O_APPEND Quiz 12-24 partial: one position per open `struct file` (no "global"); wrote `off*` for `*off`. Quiz 12-27 partial: `dup` shares / `open` separates right; said `cat` loops because of no newline (it never gets 0) [[file-position-ppos]] |
+| Read/write bounds clamping | 2 | 3 | 2026-12-05 | 2026-12-27 | Quiz 11-15: proposed `off >= room`, mispredicted the overflow; quiz 11-18: all correct (always-false `< 0`, overflow + returns count, `*off >= SIZE` then clamp). 12-05: backwards ternary (`remaining ? count > remaining : count`), read EOF vs `size`, read returned `count + copied`, write `remaining` before O_APPEND move; all fixed after hints. data_len growth rule right unaided Quiz 12-24 partial: `size` vs `data_len` EOF fix unaided; didn't say the wrapped `remaining` over-reads, or that stale `remaining` overflows by 404. Quiz 12-27 partial: stale `remaining` overflow and fix right; skipped the over-read on the next `cat` |
 | open() flags: O_ACCMODE, O_TRUNC, O_APPEND, f_flags/f_mode | 2 | 3 | 2026-12-05 | 2026-11-18 | 02: needed help to get to O_ACCMODE; quiz 11-18: predicted all 4 cases of `& (O_WRONLY\|O_TRUNC)` and wrote the O_ACCMODE fix unaided. 12-05: O_ACCMODE/O_TRUNC in 03 open and `f_flags & O_APPEND` in write right unaided |
 | nonseekable_open / NULL .llseek | 3 | 2 | 2026-11-08 | – | Knew the LDD3 rule; modern kernels: NULL llseek → -ESPIPE |
 | Races on shared driver state | 5 | 2 | 2026-12-05 | – | Missed the `data_len` lost update in 02. 12-05: first comment vague ("different versions"); after guiding questions named shared fields, O_APPEND same-offset race and data_len shrink; demo first overflowed the bank. Knew a mutex fixes it and why reordering doesn't; told the lock must cover the whole read→update sequence and mutex not spinlock (copy_from_user sleeps) |
@@ -103,7 +102,7 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - [ ] 2026-11-19, 03-kbank-multi: missing `;` after a struct definition → struct definitions are declarations; the error appears on the *next* line
 - [ ] 2026-11-19, 03-kbank-multi: param range checks tested only the upper bound, then used `< 0` for 1-based ranges → `nbanks=0`/`size=0` slipped through; check both ends, `<= 0` for ranges starting at 1
 - [ ] 2026-11-19, 03-kbank-multi: put every `if` `{` on its own line after fixing the structs → only function definitions do that (repeat of 11-08)
-- [ ] 2026-11-19, /explain struct-class: didn't say `/sys/class` and `/dev` stay empty without class/device → cdev = works, class/device = visible; MAJOR is found in `/proc/devices` (12-24: knew no `/dev` node appears; still missed `/proc/devices`)
+- [ ] 2026-11-19, /explain struct-class: didn't say `/sys/class` and `/dev` stay empty without class/device → cdev = works, class/device = visible; MAJOR is found in `/proc/devices` (12-24: knew no `/dev` node appears; still missed `/proc/devices`) (quiz correct 1/2: 12-27)
 - [ ] 2026-11-23, 03-kbank-multi: `sizeof(*kbank_bank)` → `kbank_bank` is a struct tag, not a variable; use `sizeof(struct kbank_bank)` or (preferred) `sizeof(*ctx.banks)`
 - [ ] 2026-11-23, 03-kbank-multi: `kzalloc(nbanks * sizeof(...))` for an array → `kcalloc(n, size, flags)` checks the multiplication for overflow (README Q5 still unanswered)
 - [ ] 2026-11-23, 03-kbank-multi: buffer loop wrote `ctx[i] = kzalloc(sizeof(struct kbank_bank, GFP_KERNEL))` → `ctx` is one struct, the array is `ctx.banks`; the buffer is `size` bytes; flags go outside `sizeof`
@@ -114,22 +113,25 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - [ ] 2026-11-23, 03-kbank-multi: loop counter declared in `for (... i ...)` → the unwind label needs `i`, so declare it at the top of `kbank_init`; `size_t i` breaks a `for (--i; i >= 0; i--)` unwind (switched to `int`, scope still open)
 - [ ] 2026-11-18, quiz: described a leaked class only as "leaks memory" → the class name stays registered, so the next `class_create()` fails with -EEXIST and you can't reload
 - [ ] 2026-11-28, 03-kbank-multi: buffer loop had no NULL check, then its failure path jumped to `err_free_banks`, below the buffer-freeing loop → buffers `0..i-1` leak; jump to the label that frees what already succeeded (fixed)
-- [ ] 2026-11-28, 03-kbank-multi: passed `ctx.kbank_dev` to every `device_create()` → same devt for each device, so the second fails with -EEXIST; use `MKDEV(MAJOR(base), MINOR(base) + i)` (fixed) (12-24: knew the duplicate-name warning, not that `insmod` fails)
+- [ ] 2026-11-28, 03-kbank-multi: passed `ctx.kbank_dev` to every `device_create()` → same devt for each device, so the second fails with -EEXIST; use `MKDEV(MAJOR(base), MINOR(base) + i)` (fixed) (12-24: knew the duplicate-name warning, not that `insmod` fails) (quiz correct 1/2: 12-27)
 - [ ] 2026-11-28, 03-kbank-multi: created/destroyed only one device, and the loop's failure path went straight to `class_destroy()` → destroy devices `0..i-1` first (`while (i--)`), and loop in exit too (fixed)
 - [ ] 2026-11-28, 03-kbank-multi: built the device name with `strlen`/`snprintf` and passed it as the format, with `%ld` for `size_t` → `device_create()` takes a printf format plus args; `size_t` is `%zu` (fixed)
 - [ ] 2026-11-28, 03-kbank-multi: success log missing `)` and `\n` → end every printk with `\n`; without it the line stays open (fixed)
 - [ ] 2026-11-28, 03-kbank-multi: declared a second `i` in a `for` that hid the outer one needed by the unwind → one `i` at the top of the function (fixed)
-- [ ] 2026-11-28, 03-kbank-multi: thought `ctx.banks[i]` is the element's address → it's the struct itself; the address is `&ctx.banks[i]`, and a local copy would dangle after `open` returns (12-24: correct but hinted, not counted)
+- [ ] 2026-11-28, 03-kbank-multi: thought `ctx.banks[i]` is the element's address → it's the struct itself; the address is `&ctx.banks[i]`, and a local copy would dangle after `open` returns (12-24: correct but hinted, not counted) (quiz correct 1/2: 12-27)
 
 - [ ] 2026-12-05, 03-kbank-multi: read's min was `remaining ? count > remaining : count` → that yields 0/1 (or `count` when nothing is left); smaller of two is `count > remaining ? remaining : count` or `min_t(size_t, count, remaining)`
 - [ ] 2026-12-05, 03-kbank-multi: read EOF check `*off >= size` → reads stop at valid data, `*off >= data_len`; with `size`, a truncated bank lets `remaining` wrap and `copy_to_user` read past the buffer (repeat of capacity vs data_len) (quiz correct 1/2: 12-24)
 - [ ] 2026-12-05, 03-kbank-multi: read did `count += bytes_to_copy; return count;` → return only the bytes copied (repeat of 11-08)
 - [ ] 2026-12-05, 03-kbank-multi: O_APPEND wrote `off = data_len` → `*off = data_len`; assigning an int to a pointer is an error in GCC 14+, and would oops on the next `*off` (repeat of 11-08)
-- [ ] 2026-12-05, 03-kbank-multi: write computed `remaining = size - *off` at the top, before the O_APPEND move → stale bound: fresh fd, data_len 4000, 500-byte append overflows by 404 bytes; compute derived values after the position is final and checked (needed two prompts) (12-24: got `n` = 500, missed the overflow)
+- [ ] 2026-12-05, 03-kbank-multi: write computed `remaining = size - *off` at the top, before the O_APPEND move → stale bound: fresh fd, data_len 4000, 500-byte append overflows by 404 bytes; compute derived values after the position is final and checked (needed two prompts) (12-24: got `n` = 500, missed the overflow) (quiz correct 1/2: 12-27)
 - [ ] 2026-12-05, 03-kbank-multi: race comment said writers "get different versions" of the data → there's one shared `data_len`; both read the *same* stale value (repeat of the 02 "differs per process" idea)
 - [ ] 2026-12-05, 03-kbank-multi: race demo appended 18,000 bytes into a 4096-byte bank → ENOSPC alone makes the count low; size a race test so only the race can explain the result
 - [ ] 2026-12-05, 03-kbank-multi: README Q4 said what `copy_from_user()` returning 5 means but not what `write` returns → it returns -EFAULT (nothing reported written even though some bytes landed); answer still owed
-- [ ] 2026-12-24, quiz: skipped what happens on `rmmod` with an open fd and no `.owner` → `rmmod` succeeds, the next `read()` jumps into freed code (oops); `.owner = THIS_MODULE` makes open take a module reference, dropped on the final close
+- [ ] 2026-12-24, quiz: skipped what happens on `rmmod` with an open fd and no `.owner` → `rmmod` succeeds, the next `read()` jumps into freed code (oops); `.owner = THIS_MODULE` makes open take a module reference, dropped on the final close (quiz correct 1/2: 12-27)
+- [ ] 2026-12-27, /explain file-operations-owner: two opens, fork, parent exit, `close(3)` → said counts 4,4,4,2 (then "count is 1") → one reference per `struct file`: 2,2,2,1; fork shares the files, and a file is released only when its last fd closes
+- [ ] 2026-12-27, quiz: said `cat` repeats forever "since data contains no newline" → `*off` never advances, so `read()` never returns 0 (EOF); content is irrelevant
+- [ ] 2026-12-27, quiz: got `data_len` = 4102 in a 4096-byte bank but not the effect → read trusts `data_len`, so the next `cat` copies 6 bytes past the buffer
 
 ## Quiz log
 | Date | Topic | Score | Missed concepts |
@@ -137,6 +139,7 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 | 2026-11-15 | [[2026-11-15-quick-1]] (quick) | 0/3 (3 partial) | loff_t *ppos, bounds/unsigned math, goto unwind (first-step return, set `ret` before goto) |
 | 2026-11-18 | [[2026-11-18-quiz-1]] (quiz) | 3/5 (2 partial) | printk `%u` on signed int, `off`/`*off` still called "global" |
 | 2026-12-24 | [[2026-12-24-quiz-1]] (quiz) | 1/5 (3 partial) | .owner (skipped), class/device consequences, `size` vs `data_len` over-read, stale `remaining` |
+| 2026-12-27 | [[2026-12-27-quiz-1]] (quiz) | 3/5 (2 partial) | `*ppos` (why `cat` never ends), over-read from an oversized `data_len` |
 
 ## Session log
 ### 2026-10-24: 01-greeter-params
@@ -230,3 +233,12 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - Struggled with: `.owner` (skipped); stating what a bug leads to; finding the major by hand
 - Review findings: none (no code reviewed)
 - Next: `/explain` `.owner` and the module refcount, then retest `.owner`, class/device, `*off` and element vs address without hints. Still owed: 03 README Q4 follow-up.
+
+### 2026-12-27: quiz only (Level 3 gate retest)
+- Status: no exercise work. `/explain` `.owner` check question: partial. Took `/quiz`: 3/5, 2 partial ([[2026-12-27-quiz-1]]), up from 1/5. Gate still closed on two concepts.
+- Highest help level: none (Q3 reworded once, no hints)
+- Got comfortable with: struct copy vs pointer, finding the major and `mknod`, duplicate devt → `insmod` fails, `.owner` consequences, stale `remaining`
+- Struggled with: reference counts across `fork()`; why `cat` stops; effect of `data_len` > `size`
+- Review findings: none (no code reviewed)
+- Other: chose to move to Level 3 without the retest. New note [[file-position-ppos]]; analogy added to [[file-operations-owner]] and to the notes template in CLAUDE.md.
+- Next: assign the first Level 3 gig (miscdevice + ring buffer), exercising `*ppos` and `.owner`; retest both in a later quiz. Still owed: 03 README Q4 follow-up.

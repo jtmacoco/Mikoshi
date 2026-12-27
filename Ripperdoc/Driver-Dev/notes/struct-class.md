@@ -4,9 +4,9 @@ aliases: [class_create, class_destroy, class_register, device_create, device_des
 source: "[[Driver Dev Notes]]"
 tags: [linux-kernel, drivers, level-2, device-model, ripperdoc]
 level: 2
-status: learning
+status: review
 created: 2026-11-19
-updated: 2026-12-24
+updated: 2026-12-27
 related: []
 sources: [include/linux/device/class.h, include/linux/device.h, Documentation/driver-api/driver-model/]
 ---

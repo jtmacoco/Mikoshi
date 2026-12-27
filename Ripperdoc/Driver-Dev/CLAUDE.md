@@ -173,6 +173,9 @@ sources: [<kernel docs path or header, e.g. include/linux/uaccess.h>]
 ## Summary
 Two to four sentences: what it is and why a driver needs it.
 
+## Analogy
+One everyday comparison, short. Map its parts to the real thing, including what goes wrong when it's misused.
+
 ## Key APIs
 - `function()` (`header.h`): what it does, what it returns.
 
