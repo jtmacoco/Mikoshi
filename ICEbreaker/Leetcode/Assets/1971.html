@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Union-find: does a path exist?</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --panel: #f4f5f7; --text: #1f2430; --muted: #5d6575;
+    --line: #a3abba; --border: #dde0e6; --accent: #b84a00; --mark: #ffe6d1;
+    --c0: #2f6fd0; --c1: #8a4fc4; --c2: #1d7f5c; --c3: #b03a6b; --c4: #66707f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e2026; --panel: #282b33; --text: #e6e8ee; --muted: #a4abba;
+      --line: #6c7486; --border: #3a3e49; --accent: #ffa05c; --mark: #4d3524;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #uf { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .top { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+    justify-content: space-between; margin-bottom: 10px; }
+  code, pre, .arr { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .top code { font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
+  .panel { background: var(--panel); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+  .label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  svg { display: block; width: 100%; height: 185px; }
+  svg text { font: 600 15px system-ui, sans-serif; text-anchor: middle;
+    dominant-baseline: central; fill: #fff; }
+  svg circle { stroke: transparent; stroke-width: 4; transition: fill .4s, stroke .2s; }
+  svg circle.on { stroke: var(--accent); }
+  svg line { stroke: var(--line); stroke-width: 2; }
+  svg line.on { stroke: var(--accent); stroke-width: 4; }
+  svg line.todo { stroke-dasharray: 4 5; }
+  svg .tag { font-size: 12px; fill: var(--muted); }
+  #cap { min-height: 64px; margin: 10px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border); font-size: 15px; }
+  pre { margin: 4px 0 0; font-size: 12px; line-height: 1.55; overflow-x: auto; }
+  pre span { display: block; padding: 0 5px; border-radius: 4px; white-space: pre; }
+  pre span.on { background: var(--mark); }
+  .arr { border-collapse: collapse; margin: 6px 0 8px; }
+  .arr th, .arr td { border: 1px solid var(--border); width: 38px; height: 28px;
+    text-align: center; font-size: 13px; }
+  .arr th { font-weight: 400; color: var(--muted); }
+  .arr th:first-child { width: 72px; }
+  .arr td { font-weight: 600; }
+  .arr td.on { background: var(--mark); }
+  .note { font-size: 13px; color: var(--muted); margin: 0; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  button, select { font: inherit; color: var(--text); background: var(--panel);
+    border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  #play { min-width: 76px; font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #scrub { flex: 1; min-width: 90px; accent-color: var(--accent); }
+  #count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="uf">
+  <div class="top">
+    <code>n = 5, edges = [[0,1],[2,3],[1,2]]</code>
+    <label>Path from 0 to
+      <select id="dest"><option value="3">3</option><option value="4">4</option></select>
+    </label>
+  </div>
+  <div class="grid">
+    <div class="panel"><div class="label">Input graph</div><svg id="graph" viewBox="0 0 230 185" role="img" aria-label="Input graph"></svg></div>
+    <div class="panel"><div class="label">Parent trees (arrows point up to the parent)</div><svg id="forest" viewBox="0 0 340 185" role="img" aria-label="Parent trees"></svg></div>
+  </div>
+  <div id="cap" aria-live="polite"></div>
+  <div class="grid">
+    <div class="panel">
+      <div class="label">Parent array</div>
+      <table class="arr"><tbody><tr id="idx"><th>node</th></tr><tr id="par"><th>parent</th></tr></tbody></table>
+      <p class="note">Same color = same group. A root is its own parent.</p>
+    </div>
+    <div class="panel"><div class="label">Code</div><pre id="code"></pre></div>
+  </div>
+  <div class="ctl">
+    <button id="prev">Back</button>
+    <button id="play">Play</button>
+    <button id="next">Next</button>
+    <input id="scrub" type="range" min="0" value="0" aria-label="Step">
+    <span id="count"></span>
+    <select id="speed" aria-label="Speed">
+      <option value="4200">Slow</option><option value="2800" selected>Normal</option><option value="1500">Fast</option>
+    </select>
+  </div>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const N = 5, EDGES = [[0, 1], [2, 3], [1, 2]], SOURCE = 0;
+  const CODE = [
+    "def find(x):",
+    "    while parent[x] != x:",
+    "        parent[x] = parent[parent[x]]",
+    "        x = parent[x]",
+    "    return x",
+    "",
+    "for u, v in edges:",
+    "    ra, rb = find(u), find(v)",
+    "    if ra != rb:  # small under large",
+    "        parent[rb] = ra",
+    "return find(source) == find(destination)"
+  ];
+
+  // Run the real algorithm once and record a snapshot at every step.
+  function record(dest) {
+    const parent = [...Array(N).keys()], size = Array(N).fill(1), steps = [];
+    let edge = -1, done = 0;
+    const rootOf = x => { while (parent[x] !== x) x = parent[x]; return x; };
+    const snap = (text, lines, nodes = [], changed = -1) => steps.push({
+      text, lines, nodes, changed, edge, done,
+      parent: parent.slice(), root: parent.map((_, i) => rootOf(i))
+    });
+    function find(x) {
+      const start = x;
+      while (parent[x] !== x) {
+        const p = parent[x], g = parent[p];
+        parent[x] = g;
+        if (g !== p) snap(`find(${start}): ${x}'s parent is ${p}, and ${p}'s parent is ${g}. Point ${x} straight at ${g}, so the next climb is shorter. This is path compression.`, [1, 2], [x, g], x);
+        else snap(`find(${start}): ${x} is not a root, because its parent is ${p}. Climb up to ${p}.`, [1, 2, 3], [x, p]);
+        x = parent[x];
+      }
+      snap(`find(${start}) = ${x}. Node ${x} is its own parent, so it is the root.`, [4], [x]);
+      return x;
+    }
+    snap("Every node starts as its own parent, so there are 5 separate groups.", []);
+    EDGES.forEach(([u, v], i) => {
+      edge = i;
+      snap(`Take edge [${u},${v}]. Find the root of each end.`, [6, 7], [u, v]);
+      let a = find(u), b = find(v);
+      if (a !== b) {
+        if (size[a] < size[b]) [a, b] = [b, a];
+        parent[b] = a; size[a] += size[b]; done = i + 1;
+        snap(`Roots ${a} and ${b} differ, so merge the groups: set parent[${b}] = ${a}.`, [8, 9], [a, b], b);
+      }
+    });
+    edge = -1;
+    snap(`All edges are used. Now ask: do ${SOURCE} and ${dest} have the same root?`, [10], [SOURCE, dest]);
+    const a = find(SOURCE), b = find(dest);
+    snap(a === b
+      ? `Both roots are ${a}, so ${SOURCE} and ${dest} are in the same group. A path exists: return True.`
+      : `The roots are ${a} and ${b}. They differ, so ${SOURCE} and ${dest} are in separate groups. No path: return False.`, [10], [SOURCE, dest]);
+    return steps;
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+  const color = r => `var(--c${r})`;
+
+  // Input graph
+  const GP = [[40, 45], [40, 135], [120, 135], [120, 45], [190, 90]];
+  const gEdges = EDGES.map(([a, b]) => el("line", { x1: GP[a][0], y1: GP[a][1], x2: GP[b][0], y2: GP[b][1] }, $("graph")));
+  const gNodes = GP.map(([x, y], i) => {
+    const c = el("circle", { cx: x, cy: y, r: 17 }, $("graph"));
+    el("text", { x, y }, $("graph"), i);
+    return c;
+  });
+  const srcTag = el("text", { x: GP[0][0], y: 14, class: "tag" }, $("graph"), "source");
+  const dstTag = el("text", { class: "tag" }, $("graph"), "destination");
+
+  // Parent forest
+  const defs = el("defs", {}, $("forest"));
+  const mk = el("marker", { id: "uf-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto" }, defs);
+  el("path", { d: "M0 0L10 5L0 10z", style: "fill:var(--line)" }, mk);
+  const fLines = GP.map(() => el("line", { "marker-end": "url(#uf-arrow)" }, $("forest")));
+  const fNodes = GP.map((_, i) => {
+    const g = el("g", {}, $("forest"));
+    const c = el("circle", { r: 17 }, g);
+    el("text", {}, g, i);
+    return { g, c };
+  });
+
+  function layout(parent) {
+    const pos = []; let slot = 0;
+    (function place(kids, depth) {
+      kids.forEach(k => {
+        const own = parent.map((p, i) => i).filter(i => parent[i] === k && i !== k);
+        if (own.length) { place(own, depth + 1); pos[k] = [(pos[own[0]][0] + pos[own[own.length - 1]][0]) / 2, depth]; }
+        else pos[k] = [slot++, depth];
+      });
+    })(parent.map((p, i) => i).filter(i => parent[i] === i), 0);
+    return pos.map(([s, d]) => [(s + 0.5) * 340 / slot, 28 + d * 62]);
+  }
+
+  // Table and code
+  const cells = GP.map((_, i) => {
+    const h = document.createElement("th"); h.textContent = i; $("idx").appendChild(h);
+    return $("par").appendChild(document.createElement("td"));
+  });
+  const codeLines = CODE.map(t => {
+    const s = document.createElement("span"); s.textContent = t || " ";
+    return $("code").appendChild(s);
+  });
+
+  let steps, i = 0, timer = null, raf = 0, cur = layout([0, 1, 2, 3, 4]);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function drawForest(parent) {
+    fNodes.forEach((n, k) => n.g.setAttribute("transform", `translate(${cur[k][0]} ${cur[k][1]})`));
+    fLines.forEach((l, k) => {
+      const [x1, y1] = cur[k], [x2, y2] = cur[parent[k]];
+      const d = Math.hypot(x2 - x1, y2 - y1);
+      const show = parent[k] !== k && d > 42;
+      l.style.display = show ? "" : "none";
+      if (!show) return;
+      const ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+      l.setAttribute("x1", x1 + ux * 19); l.setAttribute("y1", y1 + uy * 19);
+      l.setAttribute("x2", x2 - ux * 21); l.setAttribute("y2", y2 - uy * 21);
+    });
+  }
+
+  function show(k) {
+    i = Math.max(0, Math.min(steps.length - 1, k));
+    const s = steps[i];
+    $("cap").textContent = s.text;
+    gEdges.forEach((e, j) => e.setAttribute("class", j === s.edge ? "on" : j < s.done ? "" : "todo"));
+    gNodes.forEach((c, j) => { c.style.fill = color(s.root[j]); c.setAttribute("class", s.nodes.includes(j) ? "on" : ""); });
+    fNodes.forEach((n, j) => { n.c.style.fill = color(s.root[j]); n.c.setAttribute("class", s.nodes.includes(j) ? "on" : ""); });
+    cells.forEach((c, j) => { c.textContent = s.parent[j]; c.className = j === s.changed ? "on" : ""; });
+    codeLines.forEach((c, j) => { c.className = s.lines.includes(j) ? "on" : ""; });
+    $("scrub").value = i;
+    $("count").textContent = `${i + 1} / ${steps.length}`;
+    $("prev").disabled = i === 0;
+    $("next").disabled = i === steps.length - 1;
+
+    cancelAnimationFrame(raf);
+    const from = cur.map(p => p.slice()), to = layout(s.parent), t0 = performance.now();
+    const ms = calm.matches ? 0 : 650;
+    (function tick(now) {
+      const t = ms ? Math.max(0, Math.min(1, (now - t0) / ms)) : 1;
+      const e = 1 - Math.pow(1 - t, 3);
+      cur = from.map((p, j) => [p[0] + (to[j][0] - p[0]) * e, p[1] + (to[j][1] - p[1]) * e]);
+      drawForest(s.parent);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function stop() { clearTimeout(timer); timer = null; $("play").textContent = i === steps.length - 1 ? "Replay" : "Play"; }
+  function queue() {
+    timer = setTimeout(() => {
+      show(i + 1);
+      if (i === steps.length - 1) stop(); else queue();
+    }, +$("speed").value);
+  }
+  function go(k) { show(k); stop(); }
+  function load() {
+    const d = +$("dest").value;
+    steps = record(d);
+    $("scrub").max = steps.length - 1;
+    dstTag.setAttribute("x", GP[d][0]); dstTag.setAttribute("y", GP[d][1] - 31);
+    go(0);
+  }
+
+  $("play").onclick = () => {
+    if (timer) return stop();
+    show(i === steps.length - 1 ? 0 : i + 1);
+    $("play").textContent = "Pause";
+    queue();
+  };
+  $("prev").onclick = () => go(i - 1);
+  $("next").onclick = () => go(i + 1);
+  $("scrub").oninput = e => go(+e.target.value);
+  $("dest").onchange = load;
+  load();
+})();
+</script>
+</body>
+</html>

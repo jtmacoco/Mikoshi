@@ -10,7 +10,7 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-26 Linux Quiz]]
+Built from: [[2026-12-27 Linux Quiz]]
 
 ## Focus
 
@@ -74,6 +74,23 @@ esac
 > [!question]- Self-check: print `asm` for `.asm` or `.S` files in `$f`, `other` for anything else.
 > `case "$f" in *.asm|*.S) echo asm ;; *) echo other ;; esac`
 
+#### `sed -i 's/old/new/g' file`: find and replace inside a file
+❌ ❌ ❌ · last slip: no closing `/`, no `g`, no `-i`
+
+```bash
+sed 's/false/true/g' config.txt      # print the result, file unchanged
+sed -i 's/false/true/g' config.txt   # change the file itself
+```
+- Script in single quotes first, file last.
+- `s` always needs three slashes: `s/old/new/`.
+- `g` = every match on the line, `-i` = edit in place.
+
+> [!info]- New to this?
+> `sed` reads a file line by line, applies a small script to each line and prints the result. The script `s/old/new/` means "substitute old with new". Without `g`, only the first match on each line changes. Without `-i`, the result goes to the screen and the file stays the same, so run it once without `-i` to check, then add it.
+
+> [!question]- Self-check: change every `x86` to `arm` in `build.conf`, saving the file.
+> `sed -i 's/x86/arm/g' build.conf`
+
 #### `greet() { …; }`: write a function that reports success or failure
 ❌ ✅ 🟡 🟡 ✅ ✅ · last slip: `cmmand` typo, so the check always failed; printed `ok` without the name
 
@@ -91,24 +108,46 @@ has_file kernel.elf || echo "build it first"
 > [!question]- Self-check: write `is_dir`, which succeeds only if its argument is a directory. Print nothing.
 > `is_dir() { [ -d "$1" ]; }` (the test is the last command, so its status is the function's)
 
-#### `sed -i 's/old/new/g' file`: find and replace inside a file
-❌ ❌ · last slip: skipped
+#### `awk 'cond {action}'`: pick columns and lines, add things up
+🟡 ❌ · last slip: gave one line per command; it runs on every line
 
 ```bash
-sed 's/false/true/g' config.txt      # print the result, file unchanged
-sed -i 's/false/true/g' config.txt   # change the file itself
+ps aux | awk '{print $2}'                 # column 2 of every line
+ps aux | awk '$1 == "jt" {print $2}'      # only lines where column 1 is jt
+ls -l | awk '{sum += $5} END {print sum}' # add up column 5, print once
+awk -F: '{print $1}' /etc/passwd          # split on : instead of spaces
 ```
-- Script in single quotes first, file last.
-- `s` = substitute, `g` = every match on the line, `-i` = edit in place.
+- No condition = the action runs on every line. A condition picks the lines.
+- `END {…}` runs once, after the last line. That's where totals go.
+- Single quotes around the program, so the shell leaves `$2` alone.
 
 > [!info]- New to this?
-> `sed` reads a file line by line, applies a small script to each line and prints the result. The script `s/old/new/` means "substitute old with new". Without `g`, only the first match on each line changes. Without `-i`, the result goes to the screen and the file stays the same, so run it once without `-i` to check, then add it.
+> `awk` reads its input one line at a time and splits each line into columns: `$1`, `$2` and so on, with `$0` as the whole line. For each line it checks the condition and, if it's true, runs the action in `{ }`. Variables like `sum` start at 0 and keep their value between lines, so `sum += $5` builds a running total.
 
-> [!question]- Self-check: change every `x86` to `arm` in `build.conf`, saving the file.
-> `sed -i 's/x86/arm/g' build.conf`
+> [!question]- Self-check: a file has the lines `a 5`, `b 2`, `a 1`. What does `awk '$1 == "a" {n += $2} END {print n}'` print?
+> `6` (5 + 1, printed once)
+
+#### `cat > file <<EOF`: write several lines into a file
+❌ 🟡 · last slip: wrote `set name=…` as text; hardcoded `0.3` instead of `$ver`
+
+```bash
+cat > host.info <<EOF
+arch=x86_64
+built_by=$USER
+EOF
+```
+- Lines are copied as plain text (no `set`), but `$vars` expand.
+- The closing `EOF` sits alone, unindented.
+- `<<'EOF'` (quoted) keeps `$vars` literal. `<<<"text"` is the one-line here-string.
+
+> [!info]- New to this?
+> A here-doc is a block of text typed right in the script and fed to a command as if it came from a file. `cat` just copies stdin to stdout, and `> host.info` sends that to the file, so together they write the block out. `EOF` is only a marker word. Any word works as long as the opening and closing match.
+
+> [!question]- Self-check: append two lines to `notes.txt` with a here-doc.
+> `cat >> notes.txt <<EOF` … lines … `EOF`
 
 #### `cp file{,.bak}`: back up a file in one short command
-❌ ❌ · last slip: skipped
+❌ ❌ ✅ · last slip: skipped
 
 ```bash
 cp config.yml{,.bak}   # → cp config.yml config.yml.bak
@@ -150,6 +189,53 @@ uname      # Linux  which kernel
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
 
+#### `find … -print0 | xargs -0`: pass file names safely
+🟡 · last slip: typed `'*.0'` (zero) instead of `'*.o'`
+
+```bash
+find . -name '*.log' -print0 | xargs -0 echo rm   # preview
+find . -name '*.log' -print0 | xargs -0 rm        # do it
+```
+- Plain `xargs` splits on spaces and newlines, so `my file.log` becomes two names.
+- `-print0` ends each name with a NUL byte, and `-0` splits only on that. Use them as a pair.
+
+> [!question]- Self-check: count the lines of every `.c` file under `src/`, even when names have spaces.
+> `find src/ -name '*.c' -print0 | xargs -0 wc -l`
+
+#### `diff <(cmd1) <(cmd2)`: compare two commands' output
+❌ · last slip: hint, then skipped
+
+```bash
+diff <(sort a.txt) <(sort b.txt)     # same lines, any order?
+diff <(ls src/) <(ls backup/)        # which names differ?
+```
+- `<(cmd)` stands in for a file that holds the command's output.
+- No space between `<` and `(`. One `<( )` per command.
+
+> [!info]- New to this?
+> Some commands, like `diff`, want file names, not piped text, and a pipe can only feed them one input. Process substitution fixes that: bash runs the command inside `<( )` and replaces the whole thing with a path like `/dev/fd/63`, which reads like a file. In the result, `<` marks lines only in the first input and `>` marks lines only in the second.
+
+> [!question]- Self-check: compare the headers (`readelf -h`) of `old.elf` and `new.elf`.
+> `diff <(readelf -h old.elf) <(readelf -h new.elf)`
+
+#### `${f##*/}` / `${f%.*}` / `${var:-default}`: trim or default a variable
+❌ · last slip: didn't know it · ⚡ preview
+
+```bash
+p="iso/boot/kernel.elf"
+echo "${p##*/}"        # kernel.elf        file name only
+echo "${p%.*}"         # iso/boot/kernel   extension gone
+echo "${jobs:-4}"      # 4                 if jobs is unset or empty
+```
+- `#` cuts from the front, `%` cuts from the end.
+- Doubled (`##`, `%%`) cuts as much as it can. Single cuts as little as it can.
+
+> [!info]- New to this?
+> Inside `${ }` you can change a variable's value as you read it, without running another program. After `#` or `%` comes a glob for the part to throw away: `*/` is "anything up to a slash" and `.*` is "a dot and what follows". The variable itself doesn't change.
+
+> [!question]- Self-check: with `f=src/main.c`, what does `echo "${f%.c}.o"` print?
+> `src/main.o`
+
 #### `cmd > /dev/null`: hide a command's output
 🟡 · last slip: left ping's output on screen inside an `if`
 
@@ -177,84 +263,15 @@ find /src -name "*.c"     # /src at the root of the disk
 > [!question]- Self-check: you're in `/home/jt/kernel`. What full path does `build/boot.o` point to?
 > `/home/jt/kernel/build/boot.o`
 
-#### `"$i"` / `"${i}"`: read the loop variable
-🟡 ✅ · last slip: `"Pass {$1}"`: wrong variable, and braces outside the `$`
-
-```bash
-for i in {1..3}; do echo "Pass $i"; done   # Pass 1, Pass 2, Pass 3
-echo "${i}th"                              # braces go after the $
-```
-- Use the name you gave after `for`. `$1` is the script's first argument.
-- Braces go after the `$`: `${i}`, not `{$i}`.
-
-> [!question]- Self-check: with `i=4`, what does `echo "{$i} ${i}x"` print?
-> `{4} 4x`
-
-#### `cat > file <<EOF`: write several lines into a file
-❌ · last slip: skipped
-
-```bash
-cat > grub.cfg <<EOF
-set timeout=0
-menuentry "mikoshi" { multiboot2 /boot/kernel.bin }
-EOF
-```
-- Every line up to `EOF` goes to the command's stdin. The closing `EOF` sits alone, unindented.
-- `<<'EOF'` (quoted) keeps `$vars` literal. `<<<"text"` is the one-line here-string.
-
-> [!info]- New to this?
-> A here-doc is a block of text typed right in the script and fed to a command as if it came from a file. `cat` just copies stdin to stdout, and `> grub.cfg` sends that to the file, so together they write the block out. `EOF` is only a marker word. Any word works as long as the opening and closing match.
-
-> [!question]- Self-check: append two lines to `notes.txt` with a here-doc.
-> `cat >> notes.txt <<EOF` … lines … `EOF`
-
-#### `awk '{print $2}'`: print one column
-🟡 · last slip: no single quotes around the program
-
-```bash
-ps aux | awk '{print $2}'            # column 2: the PIDs
-awk -F: '{print $1}' /etc/passwd     # split on : instead of spaces
-```
-- Single quotes around the program, so the shell leaves `$2` alone.
-- Here `$2` is awk's column 2, not a script argument. `$0` is the whole line.
-
-> [!question]- Self-check: print the file sizes (column 5) from `ls -l`.
-> `ls -l | awk '{print $5}'`
-
-#### `tar -tf file.tar.gz`: list what's in an archive
-❌ · last slip: didn't know `-t`; read `-f` as "all the files"
-
-```bash
-tar -tf loot.tar.gz     # list, extract nothing
-tar -xzf loot.tar.gz    # extract
-```
-- `-t` = list the contents. `-f` = the file name comes next.
-
-> [!info]- New to this?
-> `tar` packs many files into one. One letter picks the job: `-c` create, `-x` extract, `-t` list. `-f` says which archive to use, so it goes last in the group, right before the name. Listing first shows whether the files will land in their own folder or spill into the current one.
-
-> [!question]- Self-check: check whether `boot.asm` is inside `src.tar.gz` without extracting it.
-> `tar -tf src.tar.gz | grep boot.asm`
-
-#### `grep -v '^$'`: skip empty lines
-🟡 · last slip: read `$` as a literal dollar sign
-
-```bash
-grep -v '^$' config.txt     # print every line that isn't empty
-grep -vc '^$' config.txt    # count them
-```
-- `^` = line start, `$` = line end. Nothing between them = an empty line.
-- `-v` flips the match: print the lines that don't match.
-
-> [!question]- Self-check: print `grub.cfg` without the lines that start with `#`.
-> `grep -v '^#' grub.cfg`
-
 ### Kernel track
 
 No sessions yet.
 
 ## Parked
 
+- `"$i"` / `"${i}"`: use the name after `for`; braces go after the `$` · parked 2026-12-27
+- `tar -tf file.tar.gz`: `-t` lists the contents; `-f` = the file name comes next · parked 2026-12-27
+- `grep -v '^$'`: skip empty lines (`^` = line start, `$` = line end) · parked 2026-12-27
 - `tar -czf out.tar.gz dir/`: archive name right after `f`; no `-r`, tar recurses on its own · parked 2026-12-08
 - `'$var'` stays literal, `"$var"` expands; single quotes never expand · parked 2026-12-08
 - `bg`: resume a suspended job in the background; `&` only at launch · parked 2026-12-07

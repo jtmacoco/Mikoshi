@@ -35,6 +35,7 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 | A literal dollar sign | `^\$[0-9]+$` | `^$[0-9]+$` | A bare `$` is the line end, so nothing can come after it. `\$` is the character: "$5" |
 | A part that must be there | `^[0-9]+\.[0-9]{2}$` | `^[0-9]+\.?[0-9]*$` | `?` and `*` allow zero, so "12" and "12.5" get through. Use no repeat, `+` or `{n}` |
 | A syslog day | `^Dec +1 ` | `Dec 1` | Syslog pads one-digit days (`Dec  1`). ` +` takes any padding, `^` anchors to the line start, and the trailing space stops "Dec 12" |
+| Syslog lines from a day with some text | `^Dec +2 .*Accepted` | `^Dec +2 Accepted` | The time, host and process sit between the day and the text. `.*` jumps over them |
 
 ## Code / Snippets
 

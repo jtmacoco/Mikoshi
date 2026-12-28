@@ -16,14 +16,14 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 
 | Field | Value |
 |---|---|
-| Current level | 4 — Merc |
-| Current lesson | [[L4 Repeats]] |
-| Sessions at this level | 5 |
-| Streak (≥80%) | 1 |
+| Current level | 5 — Solo |
+| Current lesson | [[L5 Groups OR and Boundaries]] |
+| Sessions at this level | 0 |
+| Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 5 |
-| Total sessions | 15 |
-| Last session | [[2026-12-26 Regex Quiz]] (94%) |
+| ⚡ Preview hits at level | 0 |
+| Total sessions | 16 |
+| Last session | [[2026-12-27 Regex Quiz]] (83%) |
 
 | Say | Runs |
 |---|---|
@@ -39,9 +39,9 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Syslog lines: `^Dec +2 .*text` + file name (padded day, `^`, then `.*` to reach the text) | 3 | 9 | 1 | 2026-12-26 |
-| "Exactly n" is `{n}`; `{1,2}` lets one through (`:\d{1,2}$` hits "8:5"), `{2,}` lets three through (`\.\d{2,}$` hits "5.000") | 4 | 2 | 0 | 2026-12-26 |
-| Close every set: `[0-9+$` is an error, `[0-9]+$` works | 2 | 1 | 1 | 2026-12-26 |
+| `*` allows zero: `x[0-9]*` also matches a bare "x", so `-o` prints it | 4 | 2 | 0 | 2026-12-27 |
+| "Only the match" needs `grep -o`; without it you get whole lines | 4 | 2 | 0 | 2026-12-27 |
+| "Exactly n" is `{n}`; `{1,2}` lets one through (`:\d{1,2}$` hits "8:5"), `{2,}` lets three through (`\.\d{2,}$` hits "5.000") | 4 | 2 | 1 | 2026-12-27 |
 
 ### Parked
 
@@ -122,6 +122,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-27 Regex Quiz\|2026-12-27]] | 4 | 7.5 / 9 (83%) | ⬆️ to 5 | Cleared syslog and closing sets; bare "x" from `*` and a missing `-o` slipped |
 | [[2026-12-26 Regex Quiz\|2026-12-26]] | 4 | 8.5 / 9 (94%) | none | Syslog right at last; cleared `\d`, `\$` and required parts; `{2,}` for "exactly 2" |
 | [[2026-12-24 Regex Quiz\|2026-12-24]] | 4 | 7 / 9 (78%) | none | Cleared `-o` leftovers; `\d` and `\$` right; syslog missing `.*` and file, `{1,2}` for "exactly 2" |
 | [[2026-12-22 Regex Quiz\|2026-12-22]] | 4 | 6.5 / 9 (72%) | none | Cleared `*`, `-o` and `{n,m}`; `\$` unescaped, `\d` = "d" again, syslog command incomplete |

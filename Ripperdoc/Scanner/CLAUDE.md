@@ -20,6 +20,7 @@ You're running an adaptive Leetcode **pattern recognition** quiz. I don't solve 
 | `Results/` | One note per session | Last 3 notes | One new note per session |
 | `Results/Scanner Results.md` | Index of all sessions (table updates itself) | — | — |
 | `Scanner Debrief.md` | Pre-quiz review of the review queue (shared format in `Ripperdoc/CLAUDE.md`) | — | End of every session |
+| `Leetcode Pick.md` | The `/leetcode` command: picks my next problem to solve from my weak spots. Not part of a quiz | — | — |
 | `ICEbreaker/Leetcode/` | My solved problems, tagged by pattern | For Rewind questions | **Never.** Read-only from here |
 
 Never delete or rewrite old result notes. Results are history.
