@@ -67,6 +67,7 @@ description: "Root of Mikoshi. Top-level MOC"
 │   │   └──  Results
 │   ├──  Kiroshi Optics      # Hex & binary speed drill
 │   ├──  Linux
+│   │   ├──  Lessons
 │   │   └──  Results
 │   ├──  Malware RE          # Reverse engineering & malware analysis
 │   │   ├──  Notes

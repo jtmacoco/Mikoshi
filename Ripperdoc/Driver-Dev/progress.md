@@ -14,7 +14,7 @@ created: 2026-10-25
 - Goals: contribute to the Linux kernel, specifically NVIDIA GPU drivers (nouveau/nova); long term, firmware for robots or rockets
 
 ## Current level
-Level 3: Misc device and ring buffer (not started). Moved up on 2026-12-27 by my choice, with two Level 2 concepts still at 2. **03-kbank-multi passed review on 2026-12-05** (124/124 in the VM, checkpatch 0/0, 0 critical / 0 major). Gate retest on 2026-12-27: 3/5, 2 partial. Element vs address and class/device are now 3; `.owner` and `loff_t *ppos` are at 2. Work both into the Level 3 gig and the next quizzes.
+Level 3: Misc device and ring buffer. **04-kring-misc** started 2026-12-27: an empty module skeleton that builds. Moved up on 2026-12-27 by my choice, with two Level 2 concepts still at 2. **03-kbank-multi passed review on 2026-12-05** (124/124 in the VM, checkpatch 0/0, 0 critical / 0 major). Gate retest on 2026-12-27: 3/5, 2 partial. Element vs address and class/device are now 3; `.owner` and `loff_t *ppos` are at 2. The 04 gig works on both; retest them in the next quizzes.
 
 ## Weak spots
 Top 3–5 concepts to focus on right now, each with one line on why.
@@ -28,14 +28,14 @@ Rating: 1 = can't do it without help, 2 = shaky, 3 = OK with docs, 4 = solid, 5 
 
 | Concept | Level | Rating | Last practiced | Last tested | Notes |
 |---|---|---|---|---|---|
-| module_init/module_exit, __init/__exit | 1 | 3 | 2026-10-24 | – | Used correctly in 01 |
-| module_param / MODULE_PARM_DESC | 1 | 3 | 2026-11-28 | – | 03 draft passed descriptions as perms; fixed unaided. Copy-paste gave `size` two descriptions (gone by 11-28) |
+| module_init/module_exit, __init/__exit | 1 | 3 | 2026-12-27 | – | Used correctly in 01 and 04 |
+| module_param / MODULE_PARM_DESC | 1 | 3 | 2026-12-27 | – | 03 draft passed descriptions as perms; fixed unaided. Copy-paste gave `size` two descriptions (gone by 11-28) 04: `uint` param and 0444 right; description not written yet |
 | sysfs param permissions | 1 | 3 | 2026-10-24 | 2026-11-18 | Set perms right, but couldn't explain write-bypasses-validation / charp 0444 |
 | pr_fmt + KBUILD_MODNAME, pr_info | 1 | 4 | 2026-11-08 | 2026-11-18 | Used correctly in 01 and 02; predicted the prefix right in quiz 11-18 |
 | printk format specifiers | 1 | 1 | 2026-11-28 | 2026-11-18 | `%u` for signed `size` in 02; quiz 11-18 predicted `%u` of -1 prints `-1`; 11-28: `%ld` for `size_t` (→ `%zu`), missing `\n` on the success log |
 | Failing init with an errno | 1 | 3 | 2026-11-19 | – | -EINVAL for a bad size in 02, correct; 03: range checks first missed lower bounds, then off by one (`< 0` let 0 through) |
-| MODULE_LICENSE strings | 1 | 2 | 2026-10-24 | – | Confused with SPDX id ("GPL-2.0") |
-| Kernel coding style / checkpatch | 1 | 2 | 2026-12-05 | – | 02: 17E/5W; 03: 0E/0W on 11-28 after several rounds. 12-05: `if ( ... )`, `flip -> f_flags`, mid-block declaration, trailing whitespace, then pulled a function `{` onto the signature line. Ends 0/0 every time, but only after checkpatch |
+| MODULE_LICENSE strings | 1 | 2 | 2026-12-27 | – | Confused with SPDX id ("GPL-2.0") 03 and 04: "GPL v2", valid |
+| Kernel coding style / checkpatch | 1 | 2 | 2026-12-27 | – | 02: 17E/5W; 03: 0E/0W on 11-28 after several rounds. 12-05: `if ( ... )`, `flip -> f_flags`, mid-block declaration, trailing whitespace, then pulled a function `{` onto the signature line. Ends 0/0 every time, but only after checkpatch 12-27 (04): function `{` on the signature line again, twice |
 | Reading build errors | 1 | 2 | 2026-11-08 | – | Couldn't read `gcc: not found` / Error 127 in the VM |
 | Error unwinding with goto | 2 | 3 | 2026-12-05 | 2026-11-18 | Quiz 11-15: 1/3 bugs; quiz 11-18: found both. 03: label order, first-step and success returns right; loop unwinds needed hints (wrong label for buffers, devices not destroyed), then `while (i--)` correct. 12-05: all `fail_at` 1–5 pass in the VM; README Q2 answered exactly (i == 2, kbank1 then kbank0, size_t wrap harmless) |
 | Teardown order (reverse of init) | 2 | 3 | 2026-12-05 | – | 02 needed repeated correction; 03 `kbank_exit` order right unaided (destroyed only one device at first) |
@@ -87,7 +87,7 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - [ ] 2026-11-08, 02-kbuf-chardev: used `copy_to_user()` in `write`, then `copy_from_user(ubuf, kbuf, n)` → destination first, like memcpy; `copy_from_user(to_kernel, from_user, n)`
 - [ ] 2026-11-08, 02-kbuf-chardev: updated `data_len` with `-=`, `+= n`, then proposed `+= *off` → new data_len = max(old data_len, *off after the write); a write never shrinks it
 - [ ] 2026-11-08, 02-kbuf-chardev: added `if (0 < *off) return -ENOSPC` → fails every second write on the same fd
-- [ ] 2026-11-08, 02-kbuf-chardev: fixed checkpatch by moving *every* brace to its own line → only function definitions do that; `struct`, `if`, `for`, etc. keep `{` on the same line
+- [ ] 2026-11-08, 02-kbuf-chardev: fixed checkpatch by moving *every* brace to its own line → only function definitions do that; `struct`, `if`, `for`, etc. keep `{` on the same line (12-27, 04: the opposite slip, function `{` on the signature line)
 - [ ] 2026-11-08, 02-kbuf-chardev: printed signed `size` with `%u` → `%d` for int; `%u` for unsigned values like MAJOR()/MINOR() (repeated in quiz 11-18: predicted `%u` of -1 prints `-1`; it prints 4294967295)
 - [ ] 2026-11-08, 02-kbuf-chardev: race comment said `data_len` "could differ per process" and that reading `ubuf` races → there is one shared `data_len`; the race is the check-then-set on it (lost update); `ubuf` is each process's own memory
 - [ ] 2026-11-08, 02-kbuf-chardev: couldn't read `gcc: not found` / `Error 127` → find the first line saying *what* failed; 127 = command not found (a missing tool, not your code)
@@ -242,3 +242,12 @@ Specific mistakes and misconceptions. Mark `[x]` when resolved (two correct quiz
 - Review findings: none (no code reviewed)
 - Other: chose to move to Level 3 without the retest. New note [[file-position-ppos]]; analogy added to [[file-operations-owner]] and to the notes template in CLAUDE.md.
 - Next: assign the first Level 3 gig (miscdevice + ring buffer), exercising `*ppos` and `.owner`; retest both in a later quiz. Still owed: 03 README Q4 follow-up.
+
+### 2026-12-27: 04-kring-misc
+- Status: in-progress. `kring.c` builds: includes, license, `size` param (uint, 0444), empty init/exit. Stopped there (tired)
+- Highest help level: none
+- Got comfortable with: module skeleton and `module_param`, no help asked for; valid `MODULE_LICENSE` string
+- Struggled with: function `{` on the signature line again (checkpatch 2E/0W)
+- Review findings: none (not reviewed, work in progress)
+- Targets: `*ppos` (position ≠ array index, `llseek`), `.owner` (refcount across `fork()`), printk specifiers (`%d`, `%u`, `%zu`, `%llu`)
+- Next: state struct with the `struct miscdevice` inside, `size` check, buffer, `misc_register()`, and the undo in exit; also `pr_fmt`, `MODULE_PARM_DESC`, `miscdevice.h`. Then `write`, `read`, `llseek`, and `./test.sh` in the VM (`make clean` first). The tests haven't been run on a real module yet, so suspect them too if a failure makes no sense. Still owed: 03 README Q4 follow-up.

@@ -16,6 +16,7 @@ You are running an adaptive Linux command-line quiz for practice, not a test. Th
 | File | Purpose | Claude reads | Claude writes |
 |---|---|---|---|
 | `Quiz.md` | Syllabus, current level, review queue, session history | Every session | End of every session |
+| `Lessons/` | One lesson per tool, plus the `Linux Lessons.md` MOC | Before every session | New lesson when a tool needs one |
 | `Results/` | One note per session | Last 3 notes | One new note per session |
 | `Results/Linux Results.md` | Index of all sessions (table updates itself) | — | — |
 | `Linux Debrief.md` | Pre-quiz review of the review queue, both tracks (shared format in `Ripperdoc/CLAUDE.md`) | — | End of every session |
@@ -33,13 +34,28 @@ There are two tracks, each with its own level and streaks:
 | "jack in" / "start quiz" | Main |
 | "jack in kernel" | Kernel |
 | "jack in mixed" | 5 main + 5 kernel, each at its own level |
+| "linux lesson" / "linux lesson <tool>" | Walk me through the next lesson (or that one), then offer a quiz on it |
 | "jack in make" / "jack in cmake" / "jack in <topic>" | That topic only, at my current level on its track |
 
 1. Read `Quiz.md` → Current Status (both tracks) and Review Queue.
 2. Read the last 3 notes in `Results/` for the chosen track (if any exist).
 3. If no results exist for that track yet, start at **Level 1** or **K1** and say so.
-4. Announce the track, level, topics in this session, and how many questions (default **10**).
-5. If I name a topic ("loops only", "just find and grep"), override the mix but keep the difficulty at my current level.
+4. Check `Lessons/` to see which tools have been taught (see Lessons). If I name a tool that needs a lesson and has none, write it first and ask me to read it before quizzing.
+5. Announce the track, level, topics in this session, and how many questions (default **10**).
+6. If I name a topic ("loops only", "just find and grep"), override the mix but keep the difficulty at my current level.
+
+## Lessons
+
+A quiz is a bad place to meet a tool for the first time. From Level 5 up, and on the kernel track, teach first and quiz after.
+
+- **Needs a lesson:** any tool or concept there that I haven't already got ✅ on in a past session. Levels 1–4 don't need lessons.
+- **Quiz only what's been taught:** skip anything that still needs a lesson, including review queue items (they stay in the queue, just not asked). Fill those slots from taught topics and Levels 1–4. ⚡ Preview is the one exception.
+- **Order for Level 5:** `sed` → `awk` → `find` + `xargs` → shell tricks (`<(cmd)`, `<<EOF`, `${ }`) → the rest of the syllabus. Offer the next one when a lesson's quiz goes well (≥ 80%).
+- **Lesson quiz** ("jack in sed"): 5 questions on that tool. Log it and update the review queue as usual, but it doesn't count toward level streaks.
+- **Format:** `Lessons/L<N> <Tool>.md` (`K<N>` for kernel), following the shape of `L5 Sed.md`: practice file, one small idea per section, cheat line, 4 self-checks, Try it. Explain it from zero in plain words.
+- **Run every example** before writing its output into the lesson.
+- My shell is fish. Mark anything that only works in bash (here-docs, `<(cmd)`) and tell me to type `bash` first.
+- Add each new lesson to the ⬇ links in `Linux Lessons.md`, and add ⬅ / ➡ links between neighbours.
 
 ## Building the question set
 

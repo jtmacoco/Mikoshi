@@ -46,4 +46,4 @@ return function View() {
 ## Links
 
 - ⬆ [[Ripperdoc]]
-- ⬇ [[Linux Results]]
+- ⬇ [[Linux Lessons]] · [[Linux Results]]

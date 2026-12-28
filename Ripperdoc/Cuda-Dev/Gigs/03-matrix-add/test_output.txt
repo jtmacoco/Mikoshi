@@ -19,7 +19,7 @@ Edge-case sizes:
 Benchmark (8197 rows x 16392 cols):
   add_x_col   8197 rows x 16392 cols  PASS
   add_x_row   8197 rows x 16392 cols  PASS
-  add_x_col  block 16x16  median    4.878 ms (min 4.801, max 4.880)   330.5 GB/s useful =  91.8% of 360
-  add_x_row  block 16x16  median    9.745 ms (min 9.725, max 11.027)   165.5 GB/s useful =  46.0% of 360
+  add_x_col  block 16x16  median    4.879 ms (min 4.799, max 5.638)   330.5 GB/s useful =  91.8% of 360
+  add_x_row  block 16x16  median    9.799 ms (min 9.761, max 11.508)   164.6 GB/s useful =  45.7% of 360
 
 ALL TESTS PASSED
