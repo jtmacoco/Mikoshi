@@ -10,12 +10,12 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-27 Linux Quiz]]
+Built from: [[2026-12-28 Linux Quiz]]
 
 ## Focus
 
-1. `$#` / `[[ -d $1 ]]` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅
-2. `find … -exec cmd {} \;` 🟡 ❌ ❌ ❌ ❌ ✅
+1. `$#` / `[[ -d $1 ]]` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ 🟡
+2. `find … -exec cmd {} \;` 🟡 ❌ ❌ ❌ ❌ ✅ 🟡
 3. `case … esac` ❌ ✅ ✅ ✅ ❌ 🟡 ✅ 🟡 ✅ (one ✅ from clearing)
 
 ## Notes
@@ -23,7 +23,7 @@ Built from: [[2026-12-27 Linux Quiz]]
 ### Main track
 
 #### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
-🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ · last slip: left out the shebang; the guard itself was clean
+🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ 🟡 · last slip: bare `$1` in `[ ! -d $1 ]`; no shebang
 
 ```bash
 if [ $# -ne 1 ]; then
@@ -42,7 +42,7 @@ fi
 > `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 #### `find … -exec cmd {} \;`: run a command on each file found
-🟡 ❌ ❌ ❌ ❌ ✅ · last slip: `-exec rm` with no `{} \;`; didn't say what `+` does
+🟡 ❌ ❌ ❌ ❌ ✅ 🟡 · last slip: `-exec chmod +x` with no `{} \;` at the end
 
 ```bash
 find . -name "*.tmp" -exec rm {} \;   # one rm per file
@@ -75,7 +75,7 @@ esac
 > `case "$f" in *.asm|*.S) echo asm ;; *) echo other ;; esac`
 
 #### `sed -i 's/old/new/g' file`: find and replace inside a file
-❌ ❌ ❌ · last slip: no closing `/`, no `g`, no `-i`
+❌ ❌ ❌ ✅ · last slip: no closing `/`, no `g`, no `-i`
 
 ```bash
 sed 's/false/true/g' config.txt      # print the result, file unchanged
@@ -90,6 +90,24 @@ sed -i 's/false/true/g' config.txt   # change the file itself
 
 > [!question]- Self-check: change every `x86` to `arm` in `build.conf`, saving the file.
 > `sed -i 's/x86/arm/g' build.conf`
+
+#### `cp file{,.bak}`: back up a file in one short command
+❌ ❌ ✅ 🟡 · last slip: `cp kernel.cfg{,.bak}` to restore, which overwrites the backup
+
+```bash
+cp config.yml{,.bak}   # → cp config.yml config.yml.bak
+mv config.yml{.bak,}   # → mv config.yml.bak config.yml (restore)
+mkdir -p src/{arch,lib}
+```
+- Braces expand into one word per item, each glued to the text around it.
+- An empty item (`{,.bak}`) gives the bare name. Write the name once.
+- Order is from, then to: `{,.bak}` backs up, `{.bak,}` restores.
+
+> [!info]- New to this?
+> Before a command runs, bash turns `X{a,b}` into two words, `Xa Xb`. So `cp linker.ld{,.bak}` becomes `cp linker.ld linker.ld.bak`: the first item is empty, so you get the plain name. It works with any command: `mkdir -p iso/{boot,modules,docs}` makes three folders, and `-p` creates `iso` too. No spaces inside the braces.
+
+> [!question]- Self-check: what does `echo boot{,.asm,.o}` print?
+> `boot boot.asm boot.o`
 
 #### `greet() { …; }`: write a function that reports success or failure
 ❌ ✅ 🟡 🟡 ✅ ✅ · last slip: `cmmand` typo, so the check always failed; printed `ok` without the name
@@ -146,23 +164,6 @@ EOF
 > [!question]- Self-check: append two lines to `notes.txt` with a here-doc.
 > `cat >> notes.txt <<EOF` … lines … `EOF`
 
-#### `cp file{,.bak}`: back up a file in one short command
-❌ ❌ ✅ · last slip: skipped
-
-```bash
-cp config.yml{,.bak}   # → cp config.yml config.yml.bak
-mv config.yml{.bak,}   # → mv config.yml.bak config.yml (restore)
-mkdir -p src/{arch,lib}
-```
-- Braces expand into one word per item, each glued to the text around it.
-- An empty item (`{,.bak}`) gives the bare name. Write the name once.
-
-> [!info]- New to this?
-> Before a command runs, bash turns `X{a,b}` into two words, `Xa Xb`. So `cp linker.ld{,.bak}` becomes `cp linker.ld linker.ld.bak`: the first item is empty, so you get the plain name. It works with any command: `mkdir -p iso/{boot,modules,docs}` makes three folders, and `-p` creates `iso` too. No spaces inside the braces.
-
-> [!question]- Self-check: what does `echo boot{,.asm,.o}` print?
-> `boot boot.asm boot.o`
-
 #### `uptime`: how long it's been up, and how busy
 ❌ 🟡 · last slip: `uptime -a` (there's no `-a`)
 
@@ -189,6 +190,71 @@ uname      # Linux  which kernel
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
 
+#### `sed '/^#/d' file`: delete or edit only some lines
+🟡 🟡 · last slip: right script, but no file name after it
+
+```bash
+sed '/^#/d' app.conf               # print it without comment lines
+sed '2,4d' app.conf                # print it without lines 2 to 4
+sed '/^port/s/80/8080/' app.conf   # edit only lines starting with port
+```
+- `d` deletes the whole line. It isn't replacement text.
+- Every line that isn't deleted still prints, changed or not.
+- The file name goes last. Without it, `sed` waits for typed input.
+
+> [!question]- Self-check: a file has the lines `# net`, `port=80`, `host=box`. What does `sed '/^port/s/80/90/' file` print?
+> All three lines: `# net`, `port=90`, `host=box`
+
+#### `set -euo pipefail`: stop a script when something goes wrong
+✅ ❌ · last slip: skipped
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cat missing.txt | wc -l    # pipefail: cat failed, so stop here
+echo "$nmae"               # -u: never set, so stop here
+```
+- `-e` = stop when a command fails.
+- `-u` = stop on a variable that was never set (catches typos).
+- `-o pipefail` = a pipe fails if **any** command in it fails.
+
+> [!info]- New to this?
+> By default, bash carries on after errors. `-e` stops that, but it has two gaps. A pipe only reports its last command, so an earlier failure stays hidden until you add `pipefail`. A misspelled variable just becomes empty text, so `rm -rf "$typo/tmp"` turns into `rm -rf "/tmp"`. `-u` makes that an error instead.
+
+> [!question]- Self-check: the script has only `set -e`. Does `false | sort` stop it?
+> No. `sort` succeeds and is last in the pipe. `pipefail` would stop it.
+
+#### `*/10 * * * *`: run a cron job every N minutes
+✅ 🟡 · last slip: `10 * * * *` for "every 10 minutes"
+
+```
+*/5 * * * *  /home/jt/check.sh    # every 5 minutes
+5 * * * *    /home/jt/check.sh    # once an hour, at minute 5
+30 4 * * *   /home/jt/check.sh    # every day at 4:30
+```
+- Fields: minute, hour, day of month, month, weekday.
+- A plain number = **at**. `*/N` = **every** N.
+
+> [!question]- Self-check: run a job every 2 hours, on the hour.
+> `0 */2 * * *`
+
+#### `timeout 30 cmd`: kill a command that takes too long
+🟡 · last slip: didn't know it (`watch -n 5` was right) · ⚡ preview
+
+```bash
+timeout 10 ping box       # stop it after 10 seconds
+timeout 2m make           # s, m and h work too
+watch -n 5 df -h          # rerun every 5 seconds until Ctrl+C
+```
+- Time limit first, then the command.
+- Exit status `124` means the time ran out.
+
+> [!info]- New to this?
+> `timeout` starts a command and keeps a clock running. If the command finishes in time, you get its own exit status. If not, `timeout` stops it and returns `124`. It's handy in scripts for anything that might hang, like a network check or a VM that never boots.
+
+> [!question]- Self-check: run `make test`, but give up after 5 minutes.
+> `timeout 5m make test`
+
 #### `find … -print0 | xargs -0`: pass file names safely
 🟡 · last slip: typed `'*.0'` (zero) instead of `'*.o'`
 
@@ -202,73 +268,16 @@ find . -name '*.log' -print0 | xargs -0 rm        # do it
 > [!question]- Self-check: count the lines of every `.c` file under `src/`, even when names have spaces.
 > `find src/ -name '*.c' -print0 | xargs -0 wc -l`
 
-#### `diff <(cmd1) <(cmd2)`: compare two commands' output
-❌ · last slip: hint, then skipped
-
-```bash
-diff <(sort a.txt) <(sort b.txt)     # same lines, any order?
-diff <(ls src/) <(ls backup/)        # which names differ?
-```
-- `<(cmd)` stands in for a file that holds the command's output.
-- No space between `<` and `(`. One `<( )` per command.
-
-> [!info]- New to this?
-> Some commands, like `diff`, want file names, not piped text, and a pipe can only feed them one input. Process substitution fixes that: bash runs the command inside `<( )` and replaces the whole thing with a path like `/dev/fd/63`, which reads like a file. In the result, `<` marks lines only in the first input and `>` marks lines only in the second.
-
-> [!question]- Self-check: compare the headers (`readelf -h`) of `old.elf` and `new.elf`.
-> `diff <(readelf -h old.elf) <(readelf -h new.elf)`
-
-#### `${f##*/}` / `${f%.*}` / `${var:-default}`: trim or default a variable
-❌ · last slip: didn't know it · ⚡ preview
-
-```bash
-p="iso/boot/kernel.elf"
-echo "${p##*/}"        # kernel.elf        file name only
-echo "${p%.*}"         # iso/boot/kernel   extension gone
-echo "${jobs:-4}"      # 4                 if jobs is unset or empty
-```
-- `#` cuts from the front, `%` cuts from the end.
-- Doubled (`##`, `%%`) cuts as much as it can. Single cuts as little as it can.
-
-> [!info]- New to this?
-> Inside `${ }` you can change a variable's value as you read it, without running another program. After `#` or `%` comes a glob for the part to throw away: `*/` is "anything up to a slash" and `.*` is "a dot and what follows". The variable itself doesn't change.
-
-> [!question]- Self-check: with `f=src/main.c`, what does `echo "${f%.c}.o"` print?
-> `src/main.o`
-
-#### `cmd > /dev/null`: hide a command's output
-🟡 · last slip: left ping's output on screen inside an `if`
-
-```bash
-if ping -c 1 box > /dev/null; then echo "up"; fi
-ping -c 1 box 2> /dev/null    # hide errors only
-ping -c 1 box &> /dev/null    # hide everything
-```
-- `if` checks the exit status, so it works the same with the output hidden.
-- `>` hides normal output only. Errors still show unless you use `&>`.
-
-> [!question]- Self-check: print `git is here` only if `command -v git` succeeds, with no other output.
-> `if command -v git > /dev/null; then echo "git is here"; fi`
-
-#### `src/` vs `/src`: relative and absolute paths
-🟡 · last slip: `find /src` instead of `find src/`
-
-```bash
-find src/ -name "*.c"     # src/ inside the current folder
-find /src -name "*.c"     # /src at the root of the disk
-```
-- A leading `/` always means "start from the root of the disk".
-- Files in your project: no leading slash.
-
-> [!question]- Self-check: you're in `/home/jt/kernel`. What full path does `build/boot.o` point to?
-> `/home/jt/kernel/build/boot.o`
-
 ### Kernel track
 
 No sessions yet.
 
 ## Parked
 
+- `diff <(cmd1) <(cmd2)`: `<(cmd)` stands in for a file with the command's output · parked 2026-12-28
+- `${f##*/}` / `${f%.*}` / `${var:-default}`: `#` cuts from the front, `%` from the end; `:-` = default if unset or empty · parked 2026-12-28
+- `cmd > /dev/null`: hides normal output, errors still show; `&>` hides both · parked 2026-12-28
+- `src/` vs `/src`: a leading `/` starts from the root of the disk · parked 2026-12-28
 - `"$i"` / `"${i}"`: use the name after `for`; braces go after the `$` · parked 2026-12-27
 - `tar -tf file.tar.gz`: `-t` lists the contents; `-f` = the file name comes next · parked 2026-12-27
 - `grep -v '^$'`: skip empty lines (`^` = line start, `$` = line end) · parked 2026-12-27

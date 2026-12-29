@@ -30,6 +30,7 @@ Regex patterns I actually use, collected from [[Mikoshi/Ripperdoc/Regex/Regex|Re
 | Only the matching text | `grep -Eo '[0-9]+'` | `grep -E '[0-9]+'` | `-o` prints just the match, one per line: "42" from "b42". Without it you get the whole line |
 | Every match on a line | `grep -Eo '[0-9]{2}'` | expecting one match per word | `-o` carries on where it stopped: "56789" gives "56", "78". A leftover prints only if it fits the pattern |
 | 2 to 3 of something | `[0-9]{2,3}` | `[0-9]{2,3}` to mean "only 2–3 digits" | It stops at 3, so "2077" still hits as "207". Add `^…$` to limit the whole line |
+| Exactly n of something | `^[0-9]+\.[0-9]{2}$` | `{2,}` or `{1,2}` | A comma makes it a range: `{2,}` lets "5.000" in, `{1,2}` lets "5.0" in |
 | One char from a short list | `^[1-37]$` | `[0-59]` to mean "0 to 59" | A set is always one char: here 1–3 or 7. For 00–59 use `[0-5][0-9]` |
 | Line ends with X | `\.log$` | `\.log` | Without `$` it also hits "app.log.bak". Ends with = `$` only. `$` sits after the last char, so a trailing space blocks it: `ok$` misses "ok " |
 | A literal dollar sign | `^\$[0-9]+$` | `^$[0-9]+$` | A bare `$` is the line end, so nothing can come after it. `\$` is the character: "$5" |

@@ -39,14 +39,14 @@ timeout=5
 sed 's/arasaka/mikoshi/' boot.cfg
 ```
 
-| Piece | Means |
-|---|---|
-| `sed` | the tool |
-| `'…'` | the script: what to do. Single quotes keep the shell out of it |
-| `s` | substitute (replace) |
-| `/arasaka/` | what to find |
-| `mikoshi/` | what to put there. The **third slash is required** |
-| `boot.cfg` | the file, always last |
+| Piece       | Means                                                          |
+| ----------- | -------------------------------------------------------------- |
+| `sed`       | the tool                                                       |
+| `'…'`       | the script: what to do. Single quotes keep the shell out of it |
+| `s`         | substitute (replace)                                           |
+| `/arasaka/` | what to find                                                   |
+| `mikoshi/`  | what to put there. The **third slash is required**             |
+| `boot.cfg`  | the file, always last                                          |
 
 Forget the last slash and you get `unterminated 's' command`.
 
@@ -54,19 +54,19 @@ Forget the last slash and you get `unterminated 's' command`.
 
 Without `g`, `sed` changes only the **first** match on each line. Here's the `backup=` line both ways:
 
-| Script | Result |
-|---|---|
-| `s/arasaka/mikoshi/` | `backup=/boot/mikoshi.bin,/mnt/arasaka.bin` |
+| Script                | Result                                      |
+| --------------------- | ------------------------------------------- |
+| `s/arasaka/mikoshi/`  | `backup=/boot/mikoshi.bin,/mnt/arasaka.bin` |
 | `s/arasaka/mikoshi/g` | `backup=/boot/mikoshi.bin,/mnt/mikoshi.bin` |
 
 ### 3. `-i`: save the change
 
 Plain `sed` only prints. The file stays the same until you add `-i` (in place).
 
-| Command | What happens |
-|---|---|
-| `sed 's/a/b/g' file` | Prints the result, file unchanged |
-| `sed -i 's/a/b/g' file` | Changes the file, prints nothing |
+| Command                     | What happens                                      |
+| --------------------------- | ------------------------------------------------- |
+| `sed 's/a/b/g' file`        | Prints the result, file unchanged                 |
+| `sed -i 's/a/b/g' file`     | Changes the file, prints nothing                  |
 | `sed -i.bak 's/a/b/g' file` | Changes the file, keeps the old one as `file.bak` |
 
 **Habit:** run it without `-i`, check the output, press `↑` and add `-i`.

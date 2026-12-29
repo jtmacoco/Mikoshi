@@ -17,12 +17,12 @@ Study your level in [[Pattern Codex]], review [[Scanner Debrief]], then say **"j
 | Field | Value |
 |---|---|
 | Current level | 3 — Merc |
-| Sessions at this level | 7 |
+| Sessions at this level | 8 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 6 |
-| Total sessions | 15 |
-| Last session | [[2026-12-27 Scanner Quiz]] (67%) |
+| ⚡ Preview hits at level | 7 |
+| Total sessions | 16 |
+| Last session | [[2026-12-28 Scanner Quiz]] (67%) |
 
 | Say | Runs |
 |---|---|
@@ -38,14 +38,14 @@ Patterns or confusions I missed. An item clears after 3 ✅ in separate sessions
 
 | Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| "Fewest / first to arrive" → BFS, not DFS | 3 | 7 | 0 | 2026-12-27 |
-| Loop in a two-way graph → union-find, not fast & slow | 3 | 4 | 2 | 2026-12-26 |
-| Missed: `n ≤ 20` → state the O(2ⁿ) budget | 3 | 3 | 0 | 2026-12-27 |
-| Topo sort vs union-find: one-way "needs" → topo sort | 3 | 3 | 1 | 2026-12-27 |
-| Missed: "every / all" + small n → backtracking | 3 | 3 | 2 | 2026-12-27 |
-| Missed: "connected groups" on a grid → flood fill | 3 | 3 | 2 | 2026-12-26 |
-| "Minimum" alone isn't a greedy clue → name the safe local choice | 3 | 1 | 0 | 2026-12-27 |
-| "Every node you can reach" → DFS/BFS, not backtracking | 3 | 1 | 1 | 2026-12-27 |
+| "Fewest / first to arrive" → BFS, not DFS | 3 | 8 | 0 | 2026-12-28 |
+| Missed: `n ≤ 20` → state the O(2ⁿ) budget | 3 | 4 | 0 | 2026-12-28 |
+| Loop in a two-way graph → union-find, not fast & slow | 3 | 4 | 2 | 2026-12-28 |
+| Topo sort vs union-find: one-way "needs" → topo sort | 3 | 3 | 2 | 2026-12-28 |
+| Missed: "every / all" + small n → backtracking | 3 | 3 | 2 | 2026-12-28 |
+| Missed: "connected groups" on a grid → flood fill | 3 | 3 | 2 | 2026-12-28 |
+| "Every node you can reach" → DFS/BFS, not backtracking | 3 | 2 | 0 | 2026-12-28 |
+| "Minimum" alone isn't a greedy clue → name the safe local choice | 3 | 2 | 0 | 2026-12-28 |
 | "Equal split" + small values → subset sum DP, not greedy | 4 | 1 | 1 | 2026-12-26 |
 
 ### Parked
@@ -115,6 +115,7 @@ Newest first. Full details live in [[Scanner Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-28 Scanner Quiz]] | 3 | 6 / 9 (67%) | none | Topo sort, flood fill, union-find, greedy reach and heap solid; "how many vouchers" called union-find; budget left out again; "min stops" on a line called BFS, not greedy; "never get into" called backtracking; ⚡ grid DP ✅ |
 | [[2026-12-27 Scanner Quiz]] | 3 | 6 / 9 (67%) | none | Topo sort right again; intervals, flood fill and Clone Graph solid; "min presses" called greedy and "how many evenings" called union-find, both BFS; budget left out (n!); greedy without the safe choice; ⚡ 1D DP ✅ |
 | [[2026-12-26 Scanner Quiz]] | 3 | 6.5 / 9 (72%) | none | First ✅ on stating the 2ⁿ budget; flood fill, backtracking, union-find and greedy change solid; "how quickly" called greedy; one-way "locked until" called union-find again; "every reachable station" called backtracking; ⚡ subset sum ✅ |
 | [[2026-12-24 Scanner Quiz]] | 3 | 6.5 / 9 (72%) | none | Second ✅ in a row on two-way → union-find; flood fill and backtracking solid; one-way "needs" called union-find; "how soon" missed in the odd one out; 2ⁿ budget left out again; ⚡ greedy over subset sum |
