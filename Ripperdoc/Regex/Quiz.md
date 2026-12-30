@@ -18,12 +18,12 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 |---|---|
 | Current level | 5 — Solo |
 | Current lesson | [[L5 Groups OR and Boundaries]] |
-| Sessions at this level | 1 |
+| Sessions at this level | 2 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
 | ⚡ Preview hits at level | 0 |
-| Total sessions | 17 |
-| Last session | [[2026-12-28 Regex Quiz]] (72%) |
+| Total sessions | 18 |
+| Last session | [[2026-12-29 Regex Quiz]] (78%) |
 
 | Say | Runs |
 |---|---|
@@ -39,12 +39,13 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| Greedy `.*` runs to the **last** stop character; `[^;]*` stops at the first (`user=[^;]*;`) | 5 | 2 | 0 | 2026-12-28 |
-| `*` allows zero: `x[0-9]*` also matches a bare "x", so `-o` prints it | 4 | 2 | 1 | 2026-12-28 |
-| "Only the match" needs `grep -o`; without it you get whole lines | 4 | 2 | 1 | 2026-12-28 |
-| `^a\|b$` splits the anchors too: starts with a OR ends with b | 5 | 1 | 0 | 2026-12-28 |
-| Lazy `.*?` (`-P`) shortens each match; `-o` still prints every match on the line | 5 | 1 | 0 | 2026-12-28 |
-| ⚡ `\1` = the same text as group 1, right there: `([a-z])\1` is a doubled letter | 6 | 1 | 0 | 2026-12-28 |
+| `*` allows zero, on a group too: `^v[0-9]+(\.[0-9]+)*$` matches a bare "v2" | 4 | 3 | 0 | 2026-12-29 |
+| ⚡ `\1` = the same text as group 1, right there: `([a-z])\1` is a doubled letter | 6 | 2 | 0 | 2026-12-29 |
+| Greedy `.*` runs to the **last** stop character; `[^;]*` stops at the first (`user=[^;]*;`) | 5 | 2 | 1 | 2026-12-29 |
+| Whole word = `\b` on both sides: `\blog\b`; `(log)` only groups | 5 | 1 | 0 | 2026-12-29 |
+| Close every group: `(root\|jackie)`, or grep stops with "Unmatched (" | 5 | 1 | 0 | 2026-12-29 |
+| `^a\|b$` splits the anchors too: starts with a OR ends with b | 5 | 1 | 1 | 2026-12-29 |
+| Lazy `.*?` (`-P`) shortens each match; `-o` still prints every match on the line | 5 | 1 | 1 | 2026-12-29 |
 
 ### Parked
 
@@ -125,6 +126,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-29 Regex Quiz\|2026-12-29]] | 5 | 7 / 9 (78%) | none | Greedy, lazy and `^a\|b$` all fixed; cleared `-o`; `(log)` for a whole word, an unclosed `(`, zero copies from `*` |
 | [[2026-12-28 Regex Quiz\|2026-12-28]] | 5 | 6.5 / 9 (72%) | none | First L5 run; groups, OR and `\b` clean, cleared "exactly n"; greedy `.*` skipped, lazy half right |
 | [[2026-12-27 Regex Quiz\|2026-12-27]] | 4 | 7.5 / 9 (83%) | ⬆️ to 5 | Cleared syslog and closing sets; bare "x" from `*` and a missing `-o` slipped |
 | [[2026-12-26 Regex Quiz\|2026-12-26]] | 4 | 8.5 / 9 (94%) | none | Syslog right at last; cleared `\d`, `\$` and required parts; `{2,}` for "exactly 2" |

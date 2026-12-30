@@ -10,18 +10,48 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Regex/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-28 Regex Quiz]]
+Built from: [[2026-12-29 Regex Quiz]]
 
 ## Focus
 
-1. Greedy `.*` 🟡 ❌
-2. `*` allows zero ❌ ✅ ✅ ❌ ✅
-3. `grep -o` ❌ ✅ ✅ 🟡 ✅ (one ✅ from clearing)
+1. `*` allows zero ❌ ✅ ✅ ❌ ✅ 🟡
+2. `\1` ❌ ❌
+3. Greedy `.*` 🟡 ❌ ✅ (one ✅ from clearing)
 
 ## Notes
 
+### `*`: zero or more
+❌ ✅ ✅ ❌ ✅ 🟡 · last slip: left out "v2" for `^v[0-9]+(\.[0-9]+)*$`
+
+```
+^v[0-9]+(\.[0-9]+)*$   ✅ "v2" "v2.0" "v2.0.1"   ❌ "v2."
+x[0-9]*                ✅ "x12" and a bare "x"
+```
+- Zero counts. A group with `*` can be missing completely.
+- Check the shortest string first: drop the `*` part and see what's left.
+- Need at least one? Use `+`.
+
+> [!question]- Self-check: does `^id(-[0-9]+)*$` match "id"? And "id-"?
+> "id" yes, with zero copies of the group. "id-" no, because each copy needs a digit after the dash.
+
+### `\1`: the same text again
+
+❌ ❌ · last slip: picked "abab" again and missed "pass" · ⚡ preview
+
+```
+([a-z])\1       ✅ "book" "hello" "noon"   ❌ "abab" "radar"
+([a-z]{2})\1    ✅ "abab"                  ❌ "book"
+```
+- `\1` = exactly what group 1 just matched, right after it.
+
+> [!info]- New to this?
+> In "book", the group grabs "o", then `\1` needs another "o" next. In "abab", the group grabs "a", but the next letter is "b", so it fails there and at every other letter.
+
+> [!question]- Self-check: does `([0-9])\1` match "8080"? And "7700"?
+> "8080" no, no digit is doubled. "7700" yes, because of "77".
+
 ### Greedy `.*`: stop at the first one
-🟡 ❌ · last slip: skipped fixing `user=.*;`, which ran to the last `;`
+🟡 ❌ ✅ · last slip: skipped fixing `user=.*;`, which ran to the last `;`
 
 ```bash
 grep -Eo 'user=.*;'    <<< 'user=v; ram=8;'   # → user=v; ram=8;
@@ -36,34 +66,33 @@ grep -Eo 'user=[^;]*;' <<< 'user=v; ram=8;'   # → user=v;
 > [!question]- Self-check: how do you get only `id=42,` from "id=42, ok, done,"?
 > `grep -Eo 'id=[^,]*,'`. With `id=.*,` you get the whole line.
 
-### `*`: zero or more
-❌ ✅ ✅ ❌ ✅ · last slip: left out the bare "x" matches from `x[0-9]*`
+### `\b`: whole words
+❌ · last slip: wrote `(log)`, which also hits "login" and "catalog"
+
+```
+\blog\b   ✅ "log 4" "my-log-file"   ❌ "login" "catalog" "log_2"
+(log)     ✅ all of them, same as plain log
+```
+- "Whole word" in the question means `\b` on both sides.
+- `( )` only groups. It doesn't limit what's around it.
+
+> [!question]- Self-check: does `\bport\b` match "port_22"? And "airport"?
+> Neither. `_` is a word character, so there's no edge after "port", and "airport" has no edge before it.
+
+### `( )`: close every group
+🟡 · last slip: `(root|jackie from ` with no `)`
 
 ```bash
-grep -Eo 'x[0-9]*' <<< 'x12 9x'    # → x12, x
-grep -Eo 'x[0-9]+' <<< 'x12 9x'    # → x12
+grep -E 'for (root|jackie from ' auth.log    # → Unmatched ( or \(
+grep -E 'for (root|jackie) from ' auth.log   # → 5 lines
 ```
-- Zero counts, so `x[0-9]*` is happy with just "x".
-- Need at least one? Use `+`.
+- Close the group right after the last option, before the text they share.
 
-> [!question]- Self-check: what does `grep -Eo 'a[0-9]*' <<< 'a5 ba'` print?
-> "a5" and "a". The second "a" has zero digits after it, which is fine for `*`.
-
-### `grep -o`: print only the match
-❌ ✅ ✅ 🟡 ✅ · last slip: right pattern, but no `-o`, so it prints whole lines
-
-```bash
-grep -E  '0x[0-9A-F]+' snippet.c   # → #define RAM_SLOTS 0x10 …
-grep -Eo '0x[0-9A-F]+' snippet.c   # → 0x10, 0x2, 0x6, 0xA
-```
-- "Only the …" or "just the …" in the question means `-o`.
-- Everything in the pattern gets printed, so leave out quotes you don't want. End with the file name.
-
-> [!question]- Self-check: how do you print just the `id=42` parts of `access.log`?
-> `grep -Eo 'id=[0-9]+' access.log`
+> [!question]- Self-check: what's wrong with `^(GET|POST /api`?
+> The group never closes. `^(GET|POST) /api` keeps the choice to the method.
 
 ### `^a|b$`: the OR splits the anchors
-🟡 · last slip: read `^sudo|root$` as "anything with sudo or root"
+🟡 ✅ · last slip: read `^sudo|root$` as "anything with sudo or root"
 
 ```
 ^sudo|root$      ✅ "sudoku night" "su root"   ❌ "run sudo now" "root shell"
@@ -76,7 +105,7 @@ grep -Eo '0x[0-9A-F]+' snippet.c   # → 0x10, 0x2, 0x6, 0xA
 > Yes. It starts with "GET", and that side is enough on its own.
 
 ### Lazy `.*?`: shortest match
-🟡 · last slip: stopped after "[ok]" and left out "[fail]"
+🟡 ✅ · last slip: stopped after "[ok]" and left out "[fail]"
 
 ```bash
 grep -Eo '\[.*\]'  <<< '[ok] ping [fail]'   # → [ok] ping [fail]
@@ -86,22 +115,7 @@ grep -Po '\[.*?\]' <<< '[ok] ping [fail]'   # → [ok], [fail]
 - Needs `grep -P`, `rg` or Python, not GNU `grep -E`.
 
 > [!question]- Self-check: what does `grep -Po '<.+?>' <<< '<a> x <b>'` print?
-> "<a>" and "<b>", one per line.
-
-### `\1`: the same text again
-❌ · last slip: picked "abab" for `([a-z])\1` · ⚡ preview
-
-```
-([a-z])\1       ✅ "book" "hello" "noon"   ❌ "abab" "radar"
-([a-z]{2})\1    ✅ "abab"                  ❌ "book"
-```
-- `\1` = exactly what group 1 just matched, right after it.
-
-> [!info]- New to this?
-> In "book", the group grabs "o", then `\1` needs another "o" next. In "abab", the group grabs "a", but the next letter is "b", so it fails there and at every other letter.
-
-> [!question]- Self-check: does `([0-9])\1` match "8080"? And "7700"?
-> "8080" no, no digit is doubled. "7700" yes, because of "77".
+> "\<a\>" and "\<b\>", one per line.
 
 ## Parked
 
@@ -109,6 +123,7 @@ _Empty._
 
 ## Cleared
 
+- "Only the match" needs `grep -o`; without it you get whole lines · cleared 2026-12-29
 - "Exactly n" is `{n}`, no comma (`\.\d{2}$` hits "5.00", not "5.0" or "5.000") · cleared 2026-12-28
 - Syslog lines: `^date .*text`, then the file; ` +` takes the padding (`^Dec +2 .*Accepted`) · cleared 2026-12-27
 - Close every set before its repeat (`[0-9]+`, not `[0-9+`) · cleared 2026-12-27
@@ -118,7 +133,6 @@ _Empty._
 - `grep -o` keeps going after a match (`[0-9]{1,2}` on "123" → "12", "3") · cleared 2026-12-24
 - `{n,m}` stops at m (`[0-9]{2,3}` on "2077" → "207") · cleared 2026-12-22
 - "Ends with" = `$` only; `^…$` = whole line (`[0-9][0-9]$` hits "port 22") · cleared 2026-12-21
-- `$` = after the last char; a trailing space blocks it (`ok$` misses "ok ") · cleared 2026-12-21
 
 ## Links
 

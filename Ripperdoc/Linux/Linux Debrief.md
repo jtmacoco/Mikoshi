@@ -10,20 +10,20 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Linux/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-28 Linux Quiz]]
+Built from: [[2026-12-29 Linux Quiz]]
 
 ## Focus
 
-1. `$#` / `[[ -d $1 ]]` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ 🟡
-2. `find … -exec cmd {} \;` 🟡 ❌ ❌ ❌ ❌ ✅ 🟡
-3. `case … esac` ❌ ✅ ✅ ✅ ❌ 🟡 ✅ 🟡 ✅ (one ✅ from clearing)
+1. `$#` / `[[ -d $1 ]]` guard + `exit 1` 🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ 🟡 🟡
+2. `find … -exec cmd {} \;` 🟡 ❌ ❌ ❌ ❌ ✅ 🟡 🟡
+3. `greet() { …; }` functions ❌ ✅ 🟡 🟡 ✅ ✅ (one ✅ from clearing)
 
 ## Notes
 
 ### Main track
 
 #### `$#` / `[[ -d $1 ]]`: guard the script's input, then `exit 1`
-🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ 🟡 · last slip: bare `$1` in `[ ! -d $1 ]`; no shebang
+🟡 🟡 🟡 🟡 ✅ ❌ 🟡 🟡 🟡 ✅ 🟡 🟡 · last slip: bare `$1` in `[ ! -f $1 ]`; no shebang (again)
 
 ```bash
 if [ $# -ne 1 ]; then
@@ -42,7 +42,7 @@ fi
 > `if [ $# -ne 1 ]; then echo "usage: ./run.sh <file>"; exit 1; fi`
 
 #### `find … -exec cmd {} \;`: run a command on each file found
-🟡 ❌ ❌ ❌ ❌ ✅ 🟡 · last slip: `-exec chmod +x` with no `{} \;` at the end
+🟡 ❌ ❌ ❌ ❌ ✅ 🟡 🟡 · last slip: `-exec size` with no `{} \;` at the end (again)
 
 ```bash
 find . -name "*.tmp" -exec rm {} \;   # one rm per file
@@ -51,39 +51,21 @@ find . -name "*.tmp" -delete          # built-in for this exact job
 ```
 - The pattern needs `-name` in front. A bare `*.o` gets expanded by the shell first.
 - `{}` = each path found. `\;` ends it (one run per file); `+` batches them into one run.
+- Leave the ending off and you get ``missing argument to `-exec'``.
 
 > [!question]- Self-check: `chmod 644` every `.c` file under `src/`.
 > `find src -name "*.c" -exec chmod 644 {} +`
 
-#### `case … esac`: match one value against patterns
-❌ ✅ ✅ ✅ ❌ 🟡 ✅ 🟡 ✅ · last slip: no `exit 1` in the `*)` branch
-
-```bash
-case "$1" in
-  build|b) echo "building" ;;
-  *)       echo "unknown: $1"; exit 1 ;;
-esac
-```
-- `pattern)` then commands then `;;`. `|` = or. `*)` catch-all goes last.
-- Close with `esac`, not `done` or `fi`. Print the value with `$1`.
-- A bad argument is a failure: put `exit 1` in `*)`, before `;;`.
-
-> [!info]- New to this?
-> `case` compares one value against a list of glob patterns, top to bottom, and runs the first branch that matches. It's a tidier `if … elif … elif`. Patterns are globs, so `*.asm)` or `[Mm]akefile)` work. Every branch ends with `;;`, and the whole block ends with `esac` (case backwards), like `if`/`fi`.
-
-> [!question]- Self-check: print `asm` for `.asm` or `.S` files in `$f`, `other` for anything else.
-> `case "$f" in *.asm|*.S) echo asm ;; *) echo other ;; esac`
-
 #### `sed -i 's/old/new/g' file`: find and replace inside a file
-❌ ❌ ❌ ✅ · last slip: no closing `/`, no `g`, no `-i`
+❌ ❌ ❌ ✅ 🟡 · last slip: typed `quite` for `quiet`, so nothing matched
 
 ```bash
 sed 's/false/true/g' config.txt      # print the result, file unchanged
 sed -i 's/false/true/g' config.txt   # change the file itself
 ```
-- Script in single quotes first, file last.
-- `s` always needs three slashes: `s/old/new/`.
+- Script in single quotes first (`s/old/new/`, three slashes), file last.
 - `g` = every match on the line, `-i` = edit in place.
+- A typo in `old` changes nothing and gives no error. Check with `grep new file`.
 
 > [!info]- New to this?
 > `sed` reads a file line by line, applies a small script to each line and prints the result. The script `s/old/new/` means "substitute old with new". Without `g`, only the first match on each line changes. Without `-i`, the result goes to the screen and the file stays the same, so run it once without `-i` to check, then add it.
@@ -92,7 +74,7 @@ sed -i 's/false/true/g' config.txt   # change the file itself
 > `sed -i 's/x86/arm/g' build.conf`
 
 #### `cp file{,.bak}`: back up a file in one short command
-❌ ❌ ✅ 🟡 · last slip: `cp kernel.cfg{,.bak}` to restore, which overwrites the backup
+❌ ❌ ✅ 🟡 🟡 · last slip: predicted only the second name; the line has `cp` and both names
 
 ```bash
 cp config.yml{,.bak}   # → cp config.yml config.yml.bak
@@ -125,6 +107,21 @@ has_file kernel.elf || echo "build it first"
 
 > [!question]- Self-check: write `is_dir`, which succeeds only if its argument is a directory. Print nothing.
 > `is_dir() { [ -d "$1" ]; }` (the test is the last command, so its status is the function's)
+
+#### `sed '/^#/d' file`: delete or edit only some lines
+🟡 🟡 🟡 · last slip: `/;/d` with no `^`, which matches `;` anywhere in the line
+
+```bash
+sed '/^#/d' app.conf               # print it without comment lines
+sed '2,4d' app.conf                # print it without lines 2 to 4
+sed '/^port/s/80/8080/' app.conf   # edit only lines starting with port
+```
+- `d` deletes the whole line. It isn't replacement text.
+- `^` = only at the start of the line. Without it, the pattern matches anywhere.
+- Every other line still prints. The file name goes last.
+
+> [!question]- Self-check: a file has the lines `# net`, `port=80`, `host=box`. What does `sed '/^port/s/80/90/' file` print?
+> All three lines: `# net`, `port=90`, `host=box`
 
 #### `awk 'cond {action}'`: pick columns and lines, add things up
 🟡 ❌ · last slip: gave one line per command; it runs on every line
@@ -190,23 +187,25 @@ uname      # Linux  which kernel
 > [!question]- Self-check: three SSH tabs are all logged in as `jt`. How do you tell them apart?
 > `hostname`
 
-#### `sed '/^#/d' file`: delete or edit only some lines
-🟡 🟡 · last slip: right script, but no file name after it
+#### `bash -x script.sh`: watch a script run line by line
+❌ · last slip: didn't know it · ⚡ preview
 
 ```bash
-sed '/^#/d' app.conf               # print it without comment lines
-sed '2,4d' app.conf                # print it without lines 2 to 4
-sed '/^port/s/80/8080/' app.conf   # edit only lines starting with port
+bash -x flash.sh disk.img   # trace the whole script
+set -x                      # inside a script: start tracing here
+set +x                      # stop tracing
 ```
-- `d` deletes the whole line. It isn't replacement text.
-- Every line that isn't deleted still prints, changed or not.
-- The file name goes last. Without it, `sed` waits for typed input.
+- Each command prints with a `+` in front, just before it runs.
+- Variables are already filled in, so you see the real values.
 
-> [!question]- Self-check: a file has the lines `# net`, `port=80`, `host=box`. What does `sed '/^port/s/80/90/' file` print?
-> All three lines: `# net`, `port=90`, `host=box`
+> [!info]- New to this?
+> When a script does the wrong thing, you usually want to know which commands ran and with what values. `-x` makes bash print every command before running it, so `echo "$name"` shows up as `+ echo jt`, followed by its normal output. The script itself doesn't change, and the trace goes to stderr.
+
+> [!question]- Self-check: only the loop in the middle of a long script is broken. How do you trace just that part?
+> Put `set -x` before the loop and `set +x` after it.
 
 #### `set -euo pipefail`: stop a script when something goes wrong
-✅ ❌ · last slip: skipped
+✅ ❌ ✅ · last slip: skipped
 
 ```bash
 #!/usr/bin/env bash
@@ -225,7 +224,7 @@ echo "$nmae"               # -u: never set, so stop here
 > No. `sort` succeeds and is last in the pipe. `pipefail` would stop it.
 
 #### `*/10 * * * *`: run a cron job every N minutes
-✅ 🟡 · last slip: `10 * * * *` for "every 10 minutes"
+✅ 🟡 ✅ · last slip: `10 * * * *` for "every 10 minutes"
 
 ```
 */5 * * * *  /home/jt/check.sh    # every 5 minutes
@@ -239,7 +238,7 @@ echo "$nmae"               # -u: never set, so stop here
 > `0 */2 * * *`
 
 #### `timeout 30 cmd`: kill a command that takes too long
-🟡 · last slip: didn't know it (`watch -n 5` was right) · ⚡ preview
+🟡 ✅ · last slip: didn't know it (`watch -n 5` was right) · ⚡ preview
 
 ```bash
 timeout 10 ping box       # stop it after 10 seconds
@@ -303,6 +302,7 @@ No sessions yet.
 
 ## Cleared
 
+- `case … esac`: `pattern)` … `;;`, `*)` goes last with `exit 1` for a bad argument, `esac` closes · cleared 2026-12-29
 - `for ((i=0; i<5; i++))`: start, condition, step; variables need no `$` inside · cleared 2026-12-26
 - `seq 0 5 15` / `{0..15..5}`: step in the middle for `seq`; braces can't take variables · cleared 2026-12-26
 - `while true; do …; break; done`: `if` tests a command directly; `break` leaves the loop · cleared 2026-12-26
@@ -312,7 +312,6 @@ No sessions yet.
 - `${var}`: `_` is part of a name, `.` and `-` end it · cleared 2026-12-24
 - `"$var"`: quoted stays one argument, bare splits on spaces · cleared 2026-12-24
 - `((counter++))`: math only happens in `(( ))`; `-le`/`-lt` for numbers in `[ ]` · cleared 2026-12-21
-- `$?`: exit code of the last command, always a number; 0 = success · cleared 2026-12-21
 
 ## Links
 

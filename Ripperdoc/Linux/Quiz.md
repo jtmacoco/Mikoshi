@@ -21,12 +21,12 @@ Two tracks, leveled independently.
 | Field | Main Track | Kernel Track |
 |---|---|---|
 | Current level | 5 — Fixer | K1 — Ripper |
-| Sessions at this level | 2 | 0 |
+| Sessions at this level | 3 | 0 |
 | Streak (≥80%) | 0 | 0 |
 | Streak (<50%) | 0 | 0 |
 | ⚡ Preview hits at level | 0 | 0 |
-| Total sessions | 36 | 0 |
-| Last session | 2026-12-28 (56%) | — |
+| Total sessions | 37 | 0 |
+| Last session | 2026-12-29 (72%) | — |
 
 | Say | Runs |
 |---|---|
@@ -43,20 +43,20 @@ Commands/concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Command / Concept | Track | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|---|
-| `[ $# -ne 1 ]` / `[[ -d $1 ]]` guard + `exit 1` (`$# -ne 1` = not exactly one arg, `-n "$1"` is the opposite; `return` only in functions; close every `"`; quote `"$1"` inside `[ ]`; `! -b` = not a block device) | Main | 4 | 9 | 0 | 2026-12-28 |
-| `find . -name '*.tmp' -exec rm {} \;` (`-name` before the pattern, `{}` = each file, `\;` ends it; `+` batches) | Main | 5 | 6 | 0 | 2026-12-28 |
-| `case … esac` (cleared 2026-12-12, back in; `pat\|alt)` … `;;`, `*)` catch-all last, `esac` closes; close every quote; `exit 1` in `*)` for a bad argument; `$1`, not `<arg>`) | Main | 4 | 4 | 1 | 2026-12-26 |
-| `sed -i 's/old/new/g' file` (script in quotes first, file last; `s` needs all three `/`; `g` = every match; `-i` = edit in place) | Main | 5 | 3 | 1 | 2026-12-28 |
-| `cp file{,.bak}` (unparked 2026-12-21; brace expansion: `{,.bak}` → `file file.bak`; `mv file{.bak,}` restores) | Main | 5 | 3 | 0 | 2026-12-28 |
+| `[ $# -ne 1 ]` / `[[ -d $1 ]]` guard + `exit 1` (`$# -ne 1` = not exactly one arg, `-n "$1"` is the opposite; `return` only in functions; close every `"`; quote `"$1"` inside `[ ]`; `! -b` = not a block device) | Main | 4 | 10 | 0 | 2026-12-29 |
+| `find . -name '*.tmp' -exec rm {} \;` (`-name` before the pattern, `{}` = each file, `\;` ends it; `+` batches) | Main | 5 | 7 | 0 | 2026-12-29 |
+| `sed -i 's/old/new/g' file` (script in quotes first, file last; `s` needs all three `/`; `g` = every match; `-i` = edit in place; a typo in `old` changes nothing and gives no error) | Main | 5 | 4 | 0 | 2026-12-29 |
+| `cp file{,.bak}` (unparked 2026-12-21; brace expansion: `{,.bak}` → `file file.bak`; `mv file{.bak,}` restores) | Main | 5 | 4 | 0 | 2026-12-29 |
 | `greet() { …; return 1; }` functions (unparked 2026-12-22; empty `()`, body in `{ }`, args are `$1`…; status = last command, and `echo` succeeds, so `return 1` to report failure) | Main | 4 | 3 | 1 | 2026-12-26 |
+| `sed '/^#/d' file` / `sed '/^debug/s/a/b/' file` (`/pattern/` picks lines; `^` = only at the start, without it the pattern matches anywhere; `d` deletes the line; every other line still prints; file name last) | Main | 5 | 2 | 0 | 2026-12-29 |
 | `awk 'cond {action}'` (runs on every line; `$2` = column 2; `$1 == "root"` picks lines; `END {…}` runs once, after the last line; single quotes so the shell leaves `$2` alone) | Main | 5 | 2 | 0 | 2026-12-27 |
 | `cat > file <<EOF … EOF` here-doc (lines up to `EOF` are copied as text, no `set`; `$ver` expands; closing `EOF` alone, unindented; `<<'EOF'` = no expansion) | Main | 5 | 2 | 0 | 2026-12-27 |
 | `uptime` (time up + load averages; no `-a`, `-p` = pretty; `uname` = kernel info) | Main | 3 | 2 | 0 | 2026-12-06 |
 | `hostname` (machine name; `whoami` = user name; plain `uname` = `Linux`) | Main | 3 | 2 | 0 | 2026-12-03 |
-| `sed '/^#/d' file` / `sed '/^debug/s/a/b/' file` (`/pattern/` picks lines; `d` deletes the line; every other line still prints; file name last) | Main | 5 | 1 | 0 | 2026-12-28 |
-| `set -euo pipefail` (`-e` = stop on a failure, `-u` = stop on an unset variable, `pipefail` = a pipe fails if any part fails) | Main | 5 | 1 | 0 | 2026-12-28 |
-| `*/10 * * * *` cron steps (`*/10` = every 10 minutes; plain `10` = at minute 10, once an hour) | Main | 5 | 1 | 0 | 2026-12-28 |
-| `timeout 30 cmd` (kill it after 30 seconds; exit status 124; `watch -n 5 cmd` = rerun every 5 seconds) | Main | 6 | 1 | 0 | 2026-12-28 |
+| `bash -x script.sh` (prints each command with a `+` before running it; `set -x` / `set +x` trace only part of a script) | Main | 6 | 1 | 0 | 2026-12-29 |
+| `set -euo pipefail` (`-e` = stop on a failure, `-u` = stop on an unset variable, `pipefail` = a pipe fails if any part fails) | Main | 5 | 1 | 1 | 2026-12-29 |
+| `*/10 * * * *` cron steps (`*/10` = every 10 minutes; plain `10` = at minute 10, once an hour) | Main | 5 | 1 | 1 | 2026-12-29 |
+| `timeout 30 cmd` (kill it after 30 seconds; exit status 124; `watch -n 5 cmd` = rerun every 5 seconds) | Main | 6 | 1 | 1 | 2026-12-29 |
 | `find … -print0 \| xargs -0 cmd` (`xargs` splits on spaces and newlines; `-print0` / `-0` use NUL instead, so names with spaces survive) | Main | 5 | 1 | 0 | 2026-12-27 |
 
 ### Parked
@@ -235,6 +235,7 @@ Newest first. Full details live in [[Linux Results]].
 
 | Date | Track | Level | Score | Change | Note |
 |---|---|---|---|---|---|
+| 2026-12-29 | Main | 5 — Fixer | 6.5 / 9 (72%) | none | [[2026-12-29 Linux Quiz]] |
 | 2026-12-28 | Main | 5 — Fixer | 5 / 9 (56%) | none | [[2026-12-28 Linux Quiz]] |
 | 2026-12-27 | Main | 5 — Fixer | 5 / 9 (56%) | none | [[2026-12-27 Linux Quiz]] |
 | 2026-12-26 | Main | 4 — Netrunner | 8 / 9 (89%) | ⬆️ up to 5 — Fixer (streak 2/2) | [[2026-12-26 Linux Quiz]] |

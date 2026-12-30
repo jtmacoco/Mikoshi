@@ -29,6 +29,8 @@ created: 2026-08-15
 | ------------------ | -------------------------------------------- |
 | `cp -r`            | Copy directory recursively                   |
 | `mv`               | Move or rename                               |
+| `cp file{,.bak}`   | Back up: expands to `cp file file.bak`       |
+| `mv file{.bak,}`   | Restore: expands to `mv file.bak file`       |
 | `rm -rf`           | Force delete recursively                     |
 | `chmod +x`         | Make executable                              |
 | `chown user:group` | Change ownership                             |
@@ -69,6 +71,7 @@ created: 2026-08-15
 | `grep -rl TODO --include='*.c' .`      | Same, into subfolders, `.c` only                                  |
 | `awk '{print $1}'`                     | Print first column                                                |
 | `sed 's/old/new/g'`                    | Find and replace                                                  |
+| `sed -i 's/old/new/g' file`            | Same, but saves to the file (run without `-i` first to check)     |
 | `cut -d: -f1`                          | Keep field 1 (`-d` delimiter, `-f` fields to keep)                |
 | `cut -d: -f1,7`                        | Keep fields 1 and 7 → `root:/bin/bash` (one line, same delimiter) |
 | `cut -d: -f1,7 --output-delimiter=' '` | Same, joined with a space                                         |
