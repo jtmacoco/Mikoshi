@@ -10,34 +10,43 @@ status: active
 
 Read this before you jack in. It mirrors the [[Mikoshi/Ripperdoc/Scanner/Quiz#Review Queue|Review Queue]]: start with Focus, then answer each self-check in your head before you peek.
 
-Built from: [[2026-12-29 Scanner Quiz]]
+Built from: [[2026-12-30 Scanner Quiz]]
 
 ## Focus
 
-1. "Fewest / first to arrive" → BFS, not DFS 🟡 ❌ ✅ ✅ ❌ ✅ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌
-2. Missed: `n ≤ 20` → state the O(2ⁿ) budget 🟡 🟡 ✅ 🟡 🟡 🟡
+1. "Fewest / first to arrive" → BFS, not DFS 🟡 ❌ ✅ ✅ ❌ ✅ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌
+2. Missed: `n ≤ 20` → state the O(2ⁿ) budget 🟡 🟡 ✅ 🟡 🟡 🟡 ✅
 3. Loop in a two-way graph → union-find, not fast & slow ❌ ❌ 🟡 ❌ ✅ ✅ ✅ ✅ (one ✅ from clearing, from 2026-12-31)
 
 ## Notes
 
 ### "Fewest / first to arrive" → BFS, not DFS
-🟡 ❌ ✅ ✅ ❌ ✅ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ · last slip: fewest metro tokens called union-find, because tracks go both ways
+🟡 ❌ ✅ ✅ ❌ ✅ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ · last slip: smallest number of trades called topo sort, because swaps go one way
 
 - **Clue:** "how soon", "how many minutes / steps until …", "first to reach", "fewest moves", and every move costs the same. Many starting points → all of them go in the queue at the start (multi-source).
-- **Confusable:** union-find and DFS say *whether* you get there, not *how soon*. "Goes both ways" only describes the edges. Topo sort gives an *order*, and backtracking lists *every* way.
+- **Confusable:** union-find and DFS say *whether* you get there, not *how soon*. "One way" or "both ways" only describes the edges. Topo sort gives an *order*, and backtracking lists *every* way.
 - Read the **question** before the edges: "how many steps / tokens / presses" → BFS.
 
 > [!question]- Self-check: friends pass a note only to people they know, both ways. How few hand-offs from Ana to Zed?
 > BFS: fewest equal-cost steps. "Both ways" only describes the edges.
 
 ### Missed: `n ≤ 20` → state the O(2ⁿ) budget
-🟡 🟡 ✅ 🟡 🟡 🟡 · last slip: named backtracking for 20 plus/minus dials, left out O(2ⁿ)
+🟡 🟡 ✅ 🟡 🟡 🟡 ✅ · last slip: named backtracking for 20 plus/minus dials, left out O(2ⁿ)
 
 - **Clue:** `n ≤ 20` → 2ⁿ ≈ 10⁶, fine. `n ≤ 10–12` → n! is fine. Options per item, to the power of `n`. Say it first, then the pattern.
 - **Confusable:** a constraints question isn't answered by the pattern alone. The budget *is* the answer, and it justifies the pattern.
 
 > [!question]- Self-check: list every set of songs that fits on a tape, `n ≤ 20`. Budget and pattern?
 > O(2ⁿ), about 1 million sets → backtracking. Each song is in or out.
+
+### "Every node you can reach" → DFS/BFS, not backtracking
+🟡 ✅ ❌ ❌ ❌ · last slip: "everyone who ends up interviewed" called union-find
+
+- **Clue:** "every place you **can (or can never) get to**": visit each node once and mark it for good. O(V + E), fine for big graphs.
+- **Confusable:** backtracking lists every **combination or path**, undoing choices as it goes. Topo sort gives an **order**, and one-way links alone don't ask for one. Union-find ignores direction, so it breaks on one-way links.
+
+> [!question]- Self-check: one leaked password opens an account, which holds passwords to others. Which of 10⁵ accounts stay safe?
+> Graph DFS/BFS: mark every reachable account, and the rest are safe.
 
 ### Loop in a two-way graph → union-find, not fast & slow
 ❌ ❌ 🟡 ❌ ✅ ✅ ✅ ✅ · last slip: "can the rides already reach each other" read as greedy reach
@@ -49,17 +58,17 @@ Built from: [[2026-12-29 Scanner Quiz]]
 > [!question]- Self-check: two-way roads open one at a time between towns. After each one, say whether it connected two towns that were already linked.
 > Union-find: undirected edges arriving + "already in the same group?".
 
-### "Every node you can reach" → DFS/BFS, not backtracking
-🟡 ✅ ❌ ❌ · last slip: "files never loaded from `main`" called topo sort
+### "Minimum" alone isn't a greedy clue → name the safe local choice
+🟡 🟡 ✅ ❌ · last slip: "fewest cameras" to cover a corridor called BFS
 
-- **Clue:** "every place you **can (or can never) get to**": visit each node once and mark it for good. O(V + E), fine for big graphs.
-- **Confusable:** backtracking lists every **combination or path**, undoing choices as it goes. Topo sort gives an **order**, and one-way links alone don't ask for one.
+- **Clue:** a pick that never needs undoing. Charging stops on one road: ride to the furthest station in range. If the input is unsorted, **sort first**.
+- **Confusable:** ask "minimum *what*?" Moves from here to there, none obviously safe → BFS. Things to cover or group, with a safe pick → greedy. If the pick can backfire → DP.
 
-> [!question]- Self-check: one leaked password opens an account, which holds passwords to others. Which of 10⁵ accounts stay safe?
-> Graph DFS/BFS: mark every reachable account, and the rest are safe.
+> [!question]- Self-check: talks with start and end times, one room. What's the most talks you can fit?
+> Greedy: sort by end time and always take the talk that ends first. It leaves the most room for the rest.
 
 ### Topo sort vs union-find: one-way "needs" → topo sort
-❌ ✅ ✅ ❌ ❌ ✅ ✅ ✅ · last slip: "skill b is locked until a" called union-find
+❌ ✅ ✅ ❌ ❌ ✅ ✅ ✅ ✅ · last slip: "skill b is locked until a" called union-find
 
 - **Clue:** "x **needs** y", "before", "locked until", "depends on": the link goes **one way**. Asked for an order, or whether everything can be finished → topo sort.
 - **Confusable:** union-find ignores direction, so it sees a loop where there's only a shared dependency. Use it for **two-way** links and groups.
@@ -68,7 +77,7 @@ Built from: [[2026-12-29 Scanner Quiz]]
 > Topo sort: "uses" is a one-way dependency, and a cycle means no.
 
 ### Missed: "every / all" + small n → backtracking
-❌ ✅ ❌ ✅ 🟡 ✅ ✅ ✅ ✅ ✅ · last slip: board words called flood fill, missing the unmark step
+❌ ✅ ❌ ✅ 🟡 ✅ ✅ ✅ ✅ ✅ ✅ · last slip: board words called flood fill, missing the unmark step
 
 - **Clue:** "list **every** subset / order / word / arrangement" + a tiny `n` (or a tiny board). Choose, recurse, **undo**. On a grid, "no cell reused *in the same word*" means you unmark the cell on the way back.
 - **Confusable:** flood fill marks a cell once and never frees it, which works for groups but not for paths. Topo sort gives *one* order. "Every" order means backtracking.
@@ -77,7 +86,7 @@ Built from: [[2026-12-29 Scanner Quiz]]
 > Backtracking: "every path" + a tiny grid. Mark, recurse, unmark.
 
 ### Missed: "connected groups" on a grid → flood fill
-❌ 🟡 ✅ 🟡 ✅ ✅ ✅ · last slip: said "check every possible path" for the biggest forest
+❌ 🟡 ✅ 🟡 ✅ ✅ ✅ ✅ · last slip: said "check every possible path" for the biggest forest
 
 - **Clue:** a grid of cells and a question about **connected groups**: count them, size them (biggest one), or flip the ones that don't touch the border. Fill from each unvisited cell and **mark it for good**.
 - **Confusable:** "every path" is backtracking, which is exponential on a big grid. Flood fill visits each cell once. BFS shortest path is for **fewest** steps.
@@ -85,17 +94,17 @@ Built from: [[2026-12-29 Scanner Quiz]]
 > [!question]- Self-check: a parking-lot map of taken and free spots. What's the largest block of free spots that share sides?
 > Flood fill: connected free cells. Size each group once, keep the max.
 
-### "Minimum" alone isn't a greedy clue → name the safe local choice
-🟡 🟡 ✅ · last slip: "min number of stops" along one road called BFS
+### "Loop" in the story isn't a union-find clue → look at the question
+❌ · last slip: Gas Station called union-find, because the road is a loop
 
-- **Clue:** a pick that never needs undoing. Charging stops on one road: ride to the furthest station in range. If the input is unsorted, **sort first**.
-- **Confusable:** ask "minimum *what*?" Moves with no obviously safe one → BFS. A safe pick every time → greedy. If the pick can backfire → DP.
+- **Clue:** one pass with a running total, and a safe restart: if the tank goes negative at `i`, no start up to `i` works, so try `i + 1` → greedy, O(n).
+- **Confusable:** union-find needs a list of links and asks "already connected?". A circular road is only the setting: nothing gets joined.
 
-> [!question]- Self-check: talks with start and end times, one room. What's the most talks you can fit?
-> Greedy: sort by end time and always take the talk that ends first. It leaves the most room for the rest.
+> [!question]- Self-check: a circular track has boosts and drains. From which spot can you do a full lap without your battery dropping below 0?
+> Greedy: keep a running total, and restart after the spot where it goes negative.
 
 ### "Equal split" + small values → subset sum DP, not greedy
-❌ ✅ · last slip: picked greedy, always giving to the sibling with less · ⚡ preview
+❌ ✅ ✅ · last slip: picked greedy, always giving to the sibling with less · ⚡ preview
 
 - **Clue:** pick items to hit an **exact total** (half the sum), and the **values are small**. O(n · target).
 - **Confusable:** greedy breaks on `3, 3, 2, 2, 2`: it ends at 7 and 5, but 6 and 6 is possible. Backtracking is 2ⁿ, too slow for `n = 200`.

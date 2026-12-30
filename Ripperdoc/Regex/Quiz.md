@@ -18,12 +18,12 @@ Read the lesson for your level in [[Regex Lessons]], review [[Regex Debrief]], t
 |---|---|
 | Current level | 5 — Solo |
 | Current lesson | [[L5 Groups OR and Boundaries]] |
-| Sessions at this level | 2 |
+| Sessions at this level | 3 |
 | Streak (≥80%) | 0 |
 | Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 0 |
-| Total sessions | 18 |
-| Last session | [[2026-12-29 Regex Quiz]] (78%) |
+| ⚡ Preview hits at level | 1 |
+| Total sessions | 19 |
+| Last session | [[2026-12-30 Regex Quiz]] (56%) |
 
 | Say | Runs |
 |---|---|
@@ -39,13 +39,14 @@ Patterns and concepts I missed. An item clears after 2 ✅ in separate sessions.
 
 | Pattern / Concept | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| `*` allows zero, on a group too: `^v[0-9]+(\.[0-9]+)*$` matches a bare "v2" | 4 | 3 | 0 | 2026-12-29 |
-| ⚡ `\1` = the same text as group 1, right there: `([a-z])\1` is a doubled letter | 6 | 2 | 0 | 2026-12-29 |
-| Greedy `.*` runs to the **last** stop character; `[^;]*` stops at the first (`user=[^;]*;`) | 5 | 2 | 1 | 2026-12-29 |
-| Whole word = `\b` on both sides: `\blog\b`; `(log)` only groups | 5 | 1 | 0 | 2026-12-29 |
-| Close every group: `(root\|jackie)`, or grep stops with "Unmatched (" | 5 | 1 | 0 | 2026-12-29 |
-| `^a\|b$` splits the anchors too: starts with a OR ends with b | 5 | 1 | 1 | 2026-12-29 |
-| Lazy `.*?` (`-P`) shortens each match; `-o` still prints every match on the line | 5 | 1 | 1 | 2026-12-29 |
+| `*` allows zero, on a group too: `^ls( -[a-z])*$` matches a bare "ls" | 4 | 4 | 0 | 2026-12-30 |
+| Greedy `.*` runs to the **last** stop character; `[^;]*` stops at the first (`user=[^;]*;`) | 5 | 3 | 0 | 2026-12-30 |
+| Lazy `.*?` (`-P`) shortens each match; `-o` prints every match, quotes or brackets in the pattern included | 5 | 2 | 0 | 2026-12-30 |
+| ⚡ `\1` = the same text as group 1, right there: `([a-z])\1` is a doubled letter | 6 | 2 | 1 | 2026-12-30 |
+| Copies in `(ab)+` must touch: a space ends the match, and `-o` prints each match on its own line | 5 | 1 | 0 | 2026-12-30 |
+| `?` = zero or one, never two: `^up[0-9]?$` misses "up12" | 4 | 1 | 0 | 2026-12-30 |
+| Whole word = `\b` on both sides: `\blog\b`; `(log)` only groups | 5 | 1 | 1 | 2026-12-30 |
+| Close every group: `(root\|jackie)`, or grep stops with "Unmatched (" | 5 | 1 | 1 | 2026-12-30 |
 
 ### Parked
 
@@ -126,6 +127,7 @@ Newest first. Full details live in [[Regex Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-30 Regex Quiz\|2026-12-30]] | 5 | 5 / 9 (56%) | none | Every written pattern right; cleared `^a\|b$`; greedy, `(ab)+` with `-o` and zero copies from `*` slipped when reading |
 | [[2026-12-29 Regex Quiz\|2026-12-29]] | 5 | 7 / 9 (78%) | none | Greedy, lazy and `^a\|b$` all fixed; cleared `-o`; `(log)` for a whole word, an unclosed `(`, zero copies from `*` |
 | [[2026-12-28 Regex Quiz\|2026-12-28]] | 5 | 6.5 / 9 (72%) | none | First L5 run; groups, OR and `\b` clean, cleared "exactly n"; greedy `.*` skipped, lazy half right |
 | [[2026-12-27 Regex Quiz\|2026-12-27]] | 4 | 7.5 / 9 (83%) | ⬆️ to 5 | Cleared syslog and closing sets; bare "x" from `*` and a missing `-o` slipped |

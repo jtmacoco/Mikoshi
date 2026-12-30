@@ -17,12 +17,12 @@ Study your level in [[Pattern Codex]], review [[Scanner Debrief]], then say **"j
 | Field | Value |
 |---|---|
 | Current level | 3 — Merc |
-| Sessions at this level | 9 |
+| Sessions at this level | 10 |
 | Streak (≥80%) | 0 |
-| Streak (<50%) | 0 |
-| ⚡ Preview hits at level | 8 |
-| Total sessions | 17 |
-| Last session | [[2026-12-29 Scanner Quiz]] (50%) |
+| Streak (<50%) | 1 |
+| ⚡ Preview hits at level | 9 |
+| Total sessions | 18 |
+| Last session | [[2026-12-30 Scanner Quiz]] (44%) |
 
 | Say | Runs |
 |---|---|
@@ -38,15 +38,16 @@ Patterns or confusions I missed. An item clears after 3 ✅ in separate sessions
 
 | Pattern / Confusion | Level | Times missed | ✅ since | Last seen |
 |---|---|---|---|---|
-| "Fewest / first to arrive" → BFS, not DFS | 3 | 11 | 0 | 2026-12-29 |
-| Missed: `n ≤ 20` → state the O(2ⁿ) budget | 3 | 5 | 0 | 2026-12-29 |
+| "Fewest / first to arrive" → BFS, not DFS | 3 | 13 | 0 | 2026-12-30 |
+| Missed: `n ≤ 20` → state the O(2ⁿ) budget | 3 | 5 | 1 | 2026-12-30 |
+| "Every node you can reach" → DFS/BFS, not backtracking | 3 | 4 | 0 | 2026-12-30 |
 | Loop in a two-way graph → union-find, not fast & slow | 3 | 4 | 2 | 2026-12-28 |
-| "Every node you can reach" → DFS/BFS, not backtracking | 3 | 3 | 0 | 2026-12-29 |
-| Topo sort vs union-find: one-way "needs" → topo sort | 3 | 3 | 2 | 2026-12-29 |
-| Missed: "every / all" + small n → backtracking | 3 | 3 | 2 | 2026-12-29 |
-| Missed: "connected groups" on a grid → flood fill | 3 | 3 | 2 | 2026-12-28 |
-| "Minimum" alone isn't a greedy clue → name the safe local choice | 3 | 2 | 1 | 2026-12-29 |
-| "Equal split" + small values → subset sum DP, not greedy | 4 | 1 | 1 | 2026-12-26 |
+| "Minimum" alone isn't a greedy clue → name the safe local choice | 3 | 3 | 0 | 2026-12-30 |
+| Topo sort vs union-find: one-way "needs" → topo sort | 3 | 3 | 2 | 2026-12-30 |
+| Missed: "every / all" + small n → backtracking | 3 | 3 | 2 | 2026-12-30 |
+| Missed: "connected groups" on a grid → flood fill | 3 | 3 | 2 | 2026-12-30 |
+| "Loop" in the story isn't a union-find clue → look at the question | 3 | 1 | 0 | 2026-12-30 |
+| "Equal split" + small values → subset sum DP, not greedy | 4 | 1 | 2 | 2026-12-30 |
 
 ### Parked
 
@@ -115,6 +116,7 @@ Newest first. Full details live in [[Scanner Results]].
 
 | Date | Level | Score | Change | Note |
 |---|---|---|---|---|
+| [[2026-12-30 Scanner Quiz]] | 3 | 4 / 9 (44%) | none | Backtracking with the 2ⁿ budget, topo sort, union-find and flood fill solid; "smallest number of trades" called topo sort; Gas Station and "everyone interviewed" called union-find; "fewest cameras" called BFS, not greedy; ⚡ knapsack DP ✅ |
 | [[2026-12-29 Scanner Quiz]] | 3 | 4.5 / 9 (50%) | none | Union-find, Course Schedule and greedy closest fit solid; fewest-steps questions called topo sort, union-find and backtracking; "never loaded from main" called topo sort; budget left out again; ⚡ string DP ✅ |
 | [[2026-12-28 Scanner Quiz]] | 3 | 6 / 9 (67%) | none | Topo sort, flood fill, union-find, greedy reach and heap solid; "how many vouchers" called union-find; budget left out again; "min stops" on a line called BFS, not greedy; "never get into" called backtracking; ⚡ grid DP ✅ |
 | [[2026-12-27 Scanner Quiz]] | 3 | 6 / 9 (67%) | none | Topo sort right again; intervals, flood fill and Clone Graph solid; "min presses" called greedy and "how many evenings" called union-find, both BFS; budget left out (n!); greedy without the safe choice; ⚡ 1D DP ✅ |
